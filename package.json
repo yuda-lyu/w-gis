@@ -1,6 +1,6 @@
 {
   "name": "w-gis",
-  "version": "1.1.54",
+  "version": "1.1.55",
   "main": "dist/w-gis.umd.js",
   "dependencies": {
     "@turf/turf": "^7.4.0",
@@ -12,10 +12,10 @@
     "polybooljs": "^1.2.2",
     "proj4": "^2.23.0",
     "robust-predicates": "^3.0.3",
-    "wsemi": "^1.9.87"
+    "wsemi": "^1.9.89"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.32"
+    "w-package-tools": "^1.1.33"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",
