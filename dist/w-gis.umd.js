@@ -1,5 +1,5 @@
 /*!
- * w-gis v1.1.54
+ * w-gis v1.1.55
  * (c) 2018-2021 yuda-lyu(semisphere)
  * Released under the MIT License.
  */
