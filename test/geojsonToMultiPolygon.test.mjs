@@ -228,6 +228,51 @@ describe(`geojsonToMultiPolygon`, function() {
         assert.strict.deepStrictEqual(geojsonToMultiPolygon(g, Object.assign(Object.create(null), { nonAreal: 'skip' })), [])
     })
 
+    it(`should judge opt as a plain object by its prototype without reading Symbol.toStringTag, and read only own keys (R-GJ1-f, dspec V4)`, function() {
+        let g = { type: 'LineString', coordinates: [[0, 0], [1, 1]] }
+        let isDefault = (opt) => {
+            let msg = getErrMsg(() => geojsonToMultiPolygon(g, opt))
+            return typeof msg === 'string' && msg.startsWith('invalid geojson: must be Polygon or MultiPolygon')
+        }
+
+        //原型為Object.prototype或null即為一般物件, 帶自訂Symbol.toStringTag者亦是(型別標籤不參與判定), 其nonAreal照讀
+        assert.strict.deepStrictEqual(geojsonToMultiPolygon(g, { [Symbol.toStringTag]: 'GeoOpt', nonAreal: 'skip' }), [], 'custom Symbol.toStringTag should not matter')
+        let args = (function() {
+            return arguments
+        })()
+        args.nonAreal = 'skip'
+        assert.strict.deepStrictEqual(geojsonToMultiPolygon(g, args), [], 'arguments object has Object.prototype and should be read')
+
+        //Symbol.toStringTag不被讀取(其getter拋錯亦不影響判定)
+        let n = 0
+        let oTag = Object.defineProperty({ nonAreal: 'skip' }, Symbol.toStringTag, {
+            get: () => {
+                n++
+                throw new Error('SECRET-TAG-GETTER')
+            },
+        })
+        assert.strict.deepStrictEqual(geojsonToMultiPolygon(g, oTag), [], 'throwing Symbol.toStringTag getter should not matter')
+        assert.strict.ok(n === 0, 'Symbol.toStringTag should not be read')
+
+        //自有屬性(含不可列舉者)照讀
+        assert.strict.deepStrictEqual(geojsonToMultiPolygon(g, Object.defineProperty({}, 'nonAreal', { value: 'skip', enumerable: false })), [], 'own non-enumerable key should be read')
+
+        //原型非Object.prototype亦非null者(類別實例、Map、以他物件為原型者)非一般物件, 即使帶有效之自有鍵亦整份視為未給; 繼承之鍵不讀
+        class Opt {
+            constructor() {
+                this.nonAreal = 'skip'
+            }
+        }
+        assert.strict.ok(isDefault(new Opt()), 'class instance should be treated as not given')
+        assert.strict.ok(isDefault(Object.assign(new Map([['nonAreal', 'skip']]), { nonAreal: 'skip' })), 'Map should be treated as not given')
+        assert.strict.ok(isDefault(Object.assign(Object.create({}), { nonAreal: 'skip' })), 'object with another prototype should be treated as not given')
+        assert.strict.ok(isDefault(Object.create({ nonAreal: 'skip' })), 'inherited key should not be read')
+
+        //一般物件帶自訂Symbol.toStringTag時, opt.debug照常生效
+        let ws = catchWarn(() => getErrMsg(() => geojsonToMultiPolygon(g, { [Symbol.toStringTag]: 'GeoOpt', nonAreal: 'x', debug: true })))
+        assert.strict.deepStrictEqual(ws, [`[w-gis geojsonToMultiPolygon] invalid opt.nonAreal: must be one of 'throw', 'skip', using default 'throw'`])
+    })
+
     it(`should warn without input value only when opt.debug is true and opt.nonAreal is not expected (R-GJ1-f)`, function() {
         let g = { type: 'Polygon', coordinates: cp([outerB]) }
         let secret = 'SECRET-OPT-VALUE'
@@ -512,25 +557,51 @@ describe(`geojsonToMultiPolygon`, function() {
         assert.strict.deepStrictEqual(geojsonToMultiPolygon(g), [[outerB], [outerC, holeC], [outerD], [outer, hole]])
     })
 
-    it(`should treat opt key whose reading throws as unset and not leak its error (R-GJ1-f)`, function() {
+    it(`should treat opt key whose reading throws as unset, warn only when opt.debug is true, and not leak its error (R-GJ1-f)`, function() {
         let S = 'SECRET-OPT-GETTER'
+        let n = 0
         let thrower = () => {
+            n++
             throw new Error(S)
         }
         let line = { type: 'LineString', coordinates: [[0, 0], [1, 1]] }
-        let o1 = Object.defineProperty({}, 'nonAreal', { enumerable: true, get: thrower })
-        let o2 = Object.defineProperty({ nonAreal: 'skip' }, 'debug', { enumerable: true, get: thrower })
-        let o3 = Object.defineProperty({ debug: true }, 'nonAreal', { enumerable: true, get: thrower })
+        let msgWarn = `[w-gis geojsonToMultiPolygon] invalid opt.nonAreal: must be one of 'throw', 'skip', using default 'throw'`
+        let isOwnErr = (msg) => typeof msg === 'string' && msg.startsWith('invalid geojson: must be Polygon or MultiPolygon') && !msg.includes(S)
+        let withThrowingNonAreal = (o) => Object.defineProperty(o, 'nonAreal', { enumerable: true, get: thrower })
 
-        //nonAreal讀取拋錯 → 視為未給(預設throw, 拋之為本函數之訊息而非getter之錯誤)
-        let msg = getErrMsg(() => geojsonToMultiPolygon(line, o1))
-        assert.strict.ok(typeof msg === 'string' && msg.startsWith('invalid geojson: must be Polygon or MultiPolygon') && !msg.includes(S), 'nonAreal getter')
+        //nonAreal讀取拋錯 → 視為未給(預設throw, 拋之為本函數之訊息而非getter之錯誤), getter只被呼叫1次(dspec V11每鍵只讀一次)
+        let msg = getErrMsg(() => geojsonToMultiPolygon(line, withThrowingNonAreal({})))
+        assert.strict.ok(isOwnErr(msg), 'nonAreal getter should give the own message without its error')
+        assert.strict.ok(n === 1, 'nonAreal getter should be called once')
 
-        //debug讀取拋錯 → 視為未給(false), nonAreal為skip仍有效
-        assert.strict.deepStrictEqual(geojsonToMultiPolygon(line, o2), [])
+        //debug讀取拋錯 → 視為未給(false), nonAreal為skip仍有效, 不警告
+        let r = null
+        let ws = catchWarn(() => {
+            r = geojsonToMultiPolygon(line, Object.defineProperty({ nonAreal: 'skip' }, 'debug', { enumerable: true, get: thrower }))
+        })
+        assert.strict.deepStrictEqual({ r, ws }, { r: [], ws: [] })
 
-        //debug為true而nonAreal讀取拋錯 → 視為未給且不警告(未給不屬非預期之值)
-        assert.strict.ok(catchWarn(() => getErrMsg(() => geojsonToMultiPolygon(line, o3))).length === 0, 'unset should not warn')
+        //opt.debug非true而nonAreal讀取拋錯 → 視為未給, 不警告
+        for (let debug of [undefined, false, 'true', 1]) {
+            ws = catchWarn(() => getErrMsg(() => geojsonToMultiPolygon(line, withThrowingNonAreal({ debug }))))
+            assert.strict.ok(ws.length === 0, 'reading throws without opt.debug true should not warn')
+        }
+
+        //opt.debug為true而nonAreal讀取拋錯 → 視為未給並警告1次(wsemi getOptReader: 讀取拋錯屬非預期之輸入), 訊息為固定詞彙而不含getter之錯誤內容, 仍拋本函數之訊息
+        let em = null
+        ws = catchWarn(() => {
+            em = getErrMsg(() => geojsonToMultiPolygon(line, withThrowingNonAreal({ debug: true })))
+        })
+        assert.strict.ok(ws.length === 1 && ws[0] === msgWarn, 'reading throws with opt.debug true should warn once with the fixed message')
+        assert.strict.ok(isOwnErr(em), 'reading throws with opt.debug true should still give the own message without its error')
+
+        //出口為opt.funLog時, reason為'unreadable'(值非預期時為'invalid')
+        let calls = []
+        let funLog = (m, i) => {
+            calls.push([m, i])
+        }
+        ws = catchWarn(() => getErrMsg(() => geojsonToMultiPolygon(line, withThrowingNonAreal({ debug: true, funLog }))))
+        assert.strict.deepStrictEqual({ calls, ws }, { calls: [[msgWarn, { fn: 'w-gis geojsonToMultiPolygon', reason: 'unreadable', key: 'nonAreal' }]], ws: [] })
     })
 
     it(`should read each position once and output the validated copy (R-GJ1-h)`, function() {

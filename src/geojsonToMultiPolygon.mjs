@@ -93,10 +93,10 @@ let cpPolygon = (pg, where) => {
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/geojsonToMultiPolygon.test.mjs Github}
  * @memberOf w-gis
  * @param {Object|String} geojson 輸入GeoJSON物件或其JSON字串(可含JSON5寫法)，可為FeatureCollection、Feature、Polygon、MultiPolygon、GeometryCollection，必給，無效(非物件、字串無法解析、type不支援、座標結構不符)時拋錯，錯誤訊息只指出位置與應有種類，不含輸入值
- * @param {Object} [opt={}] 輸入設定物件，非物件視為未給，各鍵之值非預期或讀取拋錯者視為該鍵未給，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，須為一般物件(原型為Object.prototype或null，不讀Symbol.toStringTag)，非一般物件(陣列、函數、Date、Map、類別實例等)或無法判定(已撤銷之Proxy)者整份視為未給；只讀自有屬性且每鍵只讀一次，各鍵之值非預期或讀取拋錯者視為該鍵未給，預設{}
  * @param {String} [opt.nonAreal='throw'] 輸入遇點或線類幾何(Point、MultiPoint、LineString、MultiLineString)之處置字串，'throw'為拋錯，'skip'為略過，其他值視為未給，預設'throw'
- * @param {Boolean} [opt.debug=false] 輸入opt之值無效而改用預設時是否輸出警告布林值(固定詞彙、不含輸入值，同一鍵每個行程只警告一次)，須恰為true才生效，其他值視為false，預設false
- * @param {Function} [opt.funLog=null] 輸入警告之出口函數，格式為(msg, { fn, reason, key })=>{}，其中fn為'w-gis geojsonToMultiPolygon'，僅opt.debug為true時使用，未給或非函數則以console.warn輸出，預設null
+ * @param {Boolean} [opt.debug=false] 輸入opt.nonAreal之值非預期或讀取拋錯而改用預設時是否輸出警告布林值(固定詞彙、不含輸入值與讀取時之錯誤內容，同一鍵每個行程只警告一次)，須恰為true才生效，其他值視為false，預設false
+ * @param {Function} [opt.funLog=null] 輸入警告之出口函數，格式為(msg, { fn, reason, key })=>{}，其中fn為'w-gis geojsonToMultiPolygon'，reason為'invalid'(值非預期)或'unreadable'(讀取拋錯)，僅opt.debug為true時使用，未給或非函數則以console.warn輸出，預設null
  * @returns {Array} 回傳MultiPolygon陣列，為[[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]]構成之陣列(每塊polygon之第1環為外環、其後為內環)；皆無有效幾何時回傳[]
  * @example
  *
@@ -143,12 +143,7 @@ let cpPolygon = (pg, where) => {
  */
 function geojsonToMultiPolygon(geojson, opt = {}) {
 
-    //opt, 非一般物件視為未給(isobj對任何輸入皆不拋錯)
-    if (!isobj(opt)) {
-        opt = {}
-    }
-
-    //rd, opt之取值(各鍵讀取拋錯視為未給)、種類檢測與opt.debug警告(dspec輸入參數之檢測機制K3、V11)一律經wsemi getOptReader(單一擁有者), 警告同一tag同一鍵每個行程只一次, 出口為opt.funLog或console.warn
+    //rd, opt本身之判定(須為一般物件: 原型為Object.prototype或null, 不讀Symbol.toStringTag; 非一般物件或不可讀者整份視為未給)、只讀自有屬性且每鍵只讀一次、各鍵讀取拋錯視為未給、種類檢測與opt.debug警告(值非預期或讀取拋錯; dspec輸入參數之檢測機制K3、V4、V11)一律經wsemi getOptReader(單一擁有者), 警告同一tag同一鍵每個行程只一次, 出口為opt.funLog或console.warn
     let rd = getOptReader('w-gis geojsonToMultiPolygon', opt)
 
     //nonAreal
