@@ -8,9 +8,9 @@
 		return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, 'default') ? x['default'] : x;
 	}
 
-	var tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINw$1 = {exports: {}};
+	var tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNw$1 = {exports: {}};
 
-	var tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINw=tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINw$1.exports;var hasRequiredTempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINw;function requireTempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINw(){if(hasRequiredTempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINw)return tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINw$1.exports;hasRequiredTempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINw=1;(function(module,exports){(function(global,factory){module.exports=factory(require$$0);})(tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINw,function(worker_threads){function getDefaultExportFromCjs(x){return x&&x.__esModule&&Object.prototype.hasOwnProperty.call(x,'default')?x['default']:x;}var eventemitter3={exports:{}};var hasRequiredEventemitter3;function requireEventemitter3(){if(hasRequiredEventemitter3)return eventemitter3.exports;hasRequiredEventemitter3=1;(function(module){var has=Object.prototype.hasOwnProperty,prefix='~';/**
+	var tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNw=tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNw$1.exports;var hasRequiredTempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNw;function requireTempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNw(){if(hasRequiredTempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNw)return tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNw$1.exports;hasRequiredTempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNw=1;(function(module,exports){(function(global,factory){module.exports=factory(require$$0);})(tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNw,function(worker_threads){function getDefaultExportFromCjs(x){return x&&x.__esModule&&Object.prototype.hasOwnProperty.call(x,'default')?x['default']:x;}var eventemitter3={exports:{}};var hasRequiredEventemitter3;function requireEventemitter3(){if(hasRequiredEventemitter3)return eventemitter3.exports;hasRequiredEventemitter3=1;(function(module){var has=Object.prototype.hasOwnProperty,prefix='~';/**
 				     * Constructor to create a storage for our `EE` objects.
 				     * An `Events` instance is a plain object whose properties are event names.
 				     *
@@ -187,14 +187,14 @@
 	//每支產物各註冊一次(runin為both者含兩個outer而註冊兩次), 只會把與本函式庫無關之宿主錯誤重印至stdout, 數量多時並觸發MaxListenersExceededWarning;
 	//宿主未捕捉錯誤之處置屬宿主(預設由Node印出並終止); worker之致命error與非主動exit已由wrapWorker之emitFatal整批reject pending;
 	//曾註冊吞噬型uncaughtException與unhandledRejection(只印不終止, 劫持宿主錯誤語意), 其後僅留uncaughtExceptionMonitor, 皆已移除, 勿再加回
-	var ww_default=ww;return ww_default;});})(tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINw$1);return tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINw$1.exports;}
+	var ww_default=ww;return ww_default;});})(tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNw$1);return tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNw$1.exports;}
 
-	var tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINwExports = requireTempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINw();
-	var nw = /*@__PURE__*/getDefaultExportFromCjs(tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykINwExports);
+	var tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNwExports = requireTempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNw();
+	var nw = /*@__PURE__*/getDefaultExportFromCjs(tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzNwExports);
 
-	var tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWw$1 = {exports: {}};
+	var tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWw$1 = {exports: {}};
 
-	var tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWw=tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWw$1.exports;var hasRequiredTempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWw;function requireTempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWw(){if(hasRequiredTempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWw)return tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWw$1.exports;hasRequiredTempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWw=1;(function(module,exports){(function(global,factory){module.exports=factory();})(tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWw,function(){/**
+	var tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWw=tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWw$1.exports;var hasRequiredTempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWw;function requireTempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWw(){if(hasRequiredTempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWw)return tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWw$1.exports;hasRequiredTempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWw=1;(function(module,exports){(function(global,factory){module.exports=factory();})(tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWw,function(){/**
 			   *  base64.ts
 			   *
 			   *  Licensed under the BSD 3-Clause License.
@@ -204,9 +204,9 @@
 			   *    http://en.wikipedia.org/wiki/Base64
 			   *
 			   * @author Dan Kogai (https://github.com/dankogai)
-			   */const version='3.9.6';/**
+			   */const version='3.9.8';/**
 			   * @deprecated use lowercase `version`.
-			   */const VERSION=version;const _TD=typeof TextDecoder==='function'?new TextDecoder('utf-8',{ignoreBOM:true}):undefined;const _TE=typeof TextEncoder==='function'?new TextEncoder():undefined;const b64ch='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';const b64chs=Array.prototype.slice.call(b64ch);const b64tab=(a=>{let tab={};a.forEach((c,i)=>tab[c]=i);return tab;})(b64chs);const b64re=/^(?:[A-Za-z\d+\/]{4})*?(?:[A-Za-z\d+\/]{2}(?:==)?|[A-Za-z\d+\/]{3}=?)?$/;const _fromCC=String.fromCharCode.bind(String);const _U8Afrom=typeof Uint8Array.from==='function'?Uint8Array.from.bind(Uint8Array):it=>new Uint8Array(Array.prototype.slice.call(it,0));const _mkUriSafe=src=>src.replace(/=/g,'').replace(/[+\/]/g,m0=>m0=='+'?'-':'_');const _tidyB64=s=>s.replace(/[^A-Za-z0-9\+\/]/g,'');/**
+			   */const VERSION=version;const _TD=typeof TextDecoder==='function'?new TextDecoder('utf-8',{ignoreBOM:true}):undefined;const _TE=typeof TextEncoder==='function'?new TextEncoder():undefined;const b64ch='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';const b64chs=Array.prototype.slice.call(b64ch);const b64tab=(a=>{let tab={};a.forEach((c,i)=>tab[c]=i);return tab;})(b64chs);const _fromCC=String.fromCharCode.bind(String);const _mkUriSafe=src=>src.replace(/=/g,'').replace(/[+\/]/g,m0=>m0=='+'?'-':'_');const _tidyB64=s=>s.replace(/[^A-Za-z0-9\+\/]/g,'');/**
 			   * polyfill version of `btoa`
 			   */const btoaPolyfill=bin=>{// console.log('polyfilled');
 	let u32,c0,c1,c2,asc='';const pad=bin.length%3;for(let i=0;i<bin.length;){if((c0=bin.charCodeAt(i++))>255||(c1=bin.charCodeAt(i++))>255||(c2=bin.charCodeAt(i++))>255)throw new TypeError('invalid character found');u32=c0<<16|c1<<8|c2;asc+=b64chs[u32>>18&63]+b64chs[u32>>12&63]+b64chs[u32>>6&63]+b64chs[u32&63];}return pad?asc.slice(0,pad-3)+"===".substring(pad):asc;};/**
@@ -243,16 +243,18 @@
 			   */const btou=b=>b.replace(re_btou,cb_btou);/**
 			   * polyfill version of `atob`
 			   */const atobPolyfill=asc=>{// console.log('polyfilled');
-	asc=asc.replace(/\s+/g,'');if(!b64re.test(asc))throw new TypeError('malformed base64.');asc+='=='.slice(2-(asc.length&3));let u24,r1,r2;let binArray=[];// use array to avoid minor gc in loop
+	asc=asc.replace(/\s+/g,'');// checked by hand: a regexp that matches the whole string overflows
+	// the stack on large input (#200)
+	const pad=asc.slice(-2)==='=='?2:asc.slice(-1)==='='?1:0;const len=asc.length-pad,rem=len&3;if(rem===1||pad&&pad+rem!==4||/[^A-Za-z\d+\/]/.test(asc.slice(0,len)))throw new TypeError('malformed base64.');asc+='=='.slice(2-(asc.length&3));let u24,r1,r2;let binArray=[];// use array to avoid minor gc in loop
 	for(let i=0;i<asc.length;){u24=b64tab[asc.charAt(i++)]<<18|b64tab[asc.charAt(i++)]<<12|(r1=b64tab[asc.charAt(i++)])<<6|(r2=b64tab[asc.charAt(i++)]);if(r1===64){binArray.push(_fromCC(u24>>16&255));}else if(r2===64){binArray.push(_fromCC(u24>>16&255,u24>>8&255));}else {binArray.push(_fromCC(u24>>16&255,u24>>8&255,u24&255));}}return binArray.join('');};/**
 			   * does what `window.atob` of web browsers do.
 			   * @param {String} asc Base64-encoded string
 			   * @returns {string} binary string
-			   */const _atob=typeof atob==='function'?asc=>atob(_tidyB64(asc)):atobPolyfill;//
-	const _toUint8Array=typeof Uint8Array.fromBase64==='function'?a=>Uint8Array.fromBase64(a):a=>_U8Afrom(_atob(a).split('').map(c=>c.charCodeAt(0)));/**
+			   */const _atob=typeof atob==='function'?asc=>atob(_tidyB64(asc)):atobPolyfill;const _atobTidied=typeof atob==='function'?asc=>atob(asc):atobPolyfill;//
+	const _toUint8Array=typeof Uint8Array.fromBase64==='function'?a=>Uint8Array.fromBase64(a):a=>{const bin=_atobTidied(a),l=bin.length,u8a=new Uint8Array(l);for(let i=0;i<l;i++)u8a[i]=bin.charCodeAt(i);return u8a;};/**
 			   * converts a Base64 string to a Uint8Array.
 			   */const toUint8Array=a=>_toUint8Array(_unURI(a));//
-	const _decode=_TD?a=>_TD.decode(_toUint8Array(a)):a=>btou(_atob(a));const _unURI=a=>_tidyB64(a.replace(/[-_]/g,m0=>m0=='-'?'+':'/'));/**
+	const _decode=_TD?a=>_TD.decode(_toUint8Array(a)):a=>btou(_atobTidied(a));const _unURI=a=>_tidyB64(a.replace(/[-_]/g,m0=>m0=='-'?'+':'/'));/**
 			   * converts a Base64 string to a UTF-8 string.
 			   * @param {String} src Base64 string.  Both normal and URL-safe are supported
 			   * @returns {string} UTF-8 string
@@ -446,10 +448,10 @@
 	//每支產物各註冊一次(runin為both者含兩個outer而註冊兩次), 只會把與本函式庫無關之宿主錯誤重印至stdout, 數量多時並觸發MaxListenersExceededWarning;
 	//宿主未捕捉錯誤之處置屬宿主(預設由Node印出並終止); worker之致命error與非主動exit已由wrapWorker之emitFatal整批reject pending;
 	//曾註冊吞噬型uncaughtException與unhandledRejection(只印不終止, 劫持宿主錯誤語意), 其後僅留uncaughtExceptionMonitor, 皆已移除, 勿再加回
-	var ww_default=ww;return ww_default;});})(tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWw$1);return tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWw$1.exports;}
+	var ww_default=ww;return ww_default;});})(tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWw$1);return tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWw$1.exports;}
 
-	var tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWwExports = requireTempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWw();
-	var ww = /*@__PURE__*/getDefaultExportFromCjs(tempH5jdPvElwwNr98lRED7b0Mh2ZxtNfykIWwExports);
+	var tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWwExports = requireTempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWw();
+	var ww = /*@__PURE__*/getDefaultExportFromCjs(tempYIB03att0yyj0wUCqwhzLCSKvzRBK3UzWwExports);
 
 	function isWindow() {
 	  return typeof window !== 'undefined' && typeof window.document !== 'undefined';
