@@ -2,9 +2,9 @@ import get from 'lodash-es/get.js'
 import each from 'lodash-es/each.js'
 import map from 'lodash-es/map.js'
 import size from 'lodash-es/size.js'
-import toNumber from 'lodash-es/toNumber.js'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
+import isearr from 'wsemi/src/isearr.mjs'
 import isarr from 'wsemi/src/isarr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 
@@ -14,7 +14,7 @@ import isbol from 'wsemi/src/isbol.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/ptsXYZVtoArr.test.mjs Github}
  * @memberOf w-gis
- * @param {Array} ps 輸入點陣列，為[{x:x1,y:y1,z:z1,v:v1},{x:x2,y:y2,z:z2,v:v2},...]點物件之陣列，或[[x1,y1,z1,v1],[x2,y2,z2,v2],...]點座標陣列之陣列
+ * @param {Array} ps 輸入點陣列，為[{x:x1,y:y1,z:z1,v:v1},{x:x2,y:y2,z:z2,v:v2},...]點物件之陣列，或[[x1,y1,z1,v1],[x2,y2,z2,v2],...]點座標陣列之陣列；x、y、z、v須為有效數字(含數字字串，回傳轉換後之數值)，任一無效(含Infinity、'0x10'、非數字字串)之點略過；非陣列或空陣列回傳[]
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件x座標鍵字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件y座標鍵字串，預設'y'
@@ -59,7 +59,7 @@ import isbol from 'wsemi/src/isbol.mjs'
 function ptsXYZVtoArr(ps, opt = {}) {
 
     //若無數據回傳空陣列
-    if (size(ps) <= 0) {
+    if (!isearr(ps)) {
         return []
     }
 
@@ -120,11 +120,11 @@ function ptsXYZVtoArr(ps, opt = {}) {
             t = get(v, keyV, null)
         }
         // console.log('x', x, 'y', y, 'z', z, 't', t)
-        if (isnum(x) && isnum(y) && isnum(z) && isnum(t)) {
-            x = toNumber(x)
-            y = toNumber(y)
-            z = toNumber(z)
-            t = toNumber(t)
+        if (isenum(x) && isenum(y) && isenum(z) && isenum(t)) {
+            x = Number(x) //檢測之值即使用之值(帳本R-NUM)
+            y = Number(y)
+            z = Number(z)
+            t = Number(t)
             rs.push({
                 x,
                 y,

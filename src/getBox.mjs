@@ -1,5 +1,4 @@
 import get from 'lodash-es/get.js'
-import isNumber from 'lodash-es/isNumber.js'
 import isearr from 'wsemi/src/isearr.mjs'
 import turf from './importTurf.mjs'
 import toMultiPoint from './toMultiPoint.mjs'
@@ -11,7 +10,7 @@ import toMultiPoint from './toMultiPoint.mjs'
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/getBox.test.mjs Github}
  * @memberOf w-gis
  * @param {Array} fts 輸入資料陣列，為多點(multiPoint)、線(line)、多線(multiLine)、面(polygon)、多面(multiPolygon)數據陣列
- * @returns {Object} 回傳外接矩形範圍物件
+ * @returns {Object} 回傳外接矩形範圍物件{xmin,ymin,xmax,ymax}，非有限數(含NaN、Infinity)者為null
  * @example
  *
  * let pgs
@@ -129,18 +128,10 @@ function getBox(fts) {
     let ymax = get(bx, 3, '')
 
     //check
-    if (!isNumber(xmin)) {
-        xmin = null
-    }
-    if (!isNumber(ymin)) {
-        ymin = null
-    }
-    if (!isNumber(xmax)) {
-        xmax = null
-    }
-    if (!isNumber(ymax)) {
-        ymax = null
-    }
+    xmin = Number.isFinite(xmin) ? xmin : null
+    ymin = Number.isFinite(ymin) ? ymin : null
+    xmax = Number.isFinite(xmax) ? xmax : null
+    ymax = Number.isFinite(ymax) ? ymax : null
 
     return {
         xmin,

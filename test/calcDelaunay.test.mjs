@@ -23,7 +23,11 @@ describe(`calcDelaunay`, function() {
             { n0: 5, n1: 0, n2: 7 },
             { n0: 0, n1: 1, n2: 7 },
             { n0: 5, n1: 6, n2: 0 },
-            { n0: 0, n1: 6, n2: 1 }
+            { n0: 0, n1: 6, n2: 1 },
+            //10點、凸包5點, 尤拉公式2n-2-h=13個三角形(帳本R-IDX; 原以點數為上限而漏列以下3個)
+            { n0: 4, n1: 6, n2: 5 },
+            { n0: 6, n1: 2, n2: 1 },
+            { n0: 1, n1: 2, n2: 7 }
         ]
     }
     it(`should return triangles when calcDelaunay(ps)`, function() {

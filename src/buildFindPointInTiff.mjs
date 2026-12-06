@@ -1,12 +1,13 @@
 import get from 'lodash-es/get.js'
 import floor from 'lodash-es/floor.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isab from 'wsemi/src/isab.mjs'
 import isu8arr from 'wsemi/src/isu8arr.mjs'
+import u8arr2ab from 'wsemi/src/u8arr2ab.mjs'
 import isblob from 'wsemi/src/isblob.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { fromArrayBuffer, fromBlob } from 'geotiff'
 import ptXYtoObj from './ptXYtoObj.mjs'
 
@@ -16,7 +17,7 @@ import ptXYtoObj from './ptXYtoObj.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/buildFindPointInTiff.test.mjs Github}
  * @memberOf w-gis
- * @returns {Object} 回傳函數物件，包含init、isInit、getPoint函數。init為初始化，輸入inp與opt，無輸出，isInit為回傳是否初始化布林值，無輸入。getPoint為查詢點位於點陣圖內數值，輸入p與opt。
+ * @returns {Object} 回傳函數物件，包含init、isInit、getPoint函數。init為初始化，輸入inp(ArrayBuffer、Uint8Array(只讀其byteOffset與byteLength所視範圍)或Blob)與opt(opt.type可指定'ab'、'u8a'、'blob'，其他非空字串拋錯)，無輸出，isInit為回傳是否初始化布林值，無輸入。getPoint為查詢點位於點陣圖內數值，輸入p([x,y]或{x,y}，x、y須為有效數字)與opt(opt.def為查無時之回傳字串，預設'unknow')；查詢點落於影像外或格值非有限數時回傳def。
  * @example
  *
  * import b642u8arr from 'wsemi/src/b642u8arr.mjs'
@@ -65,8 +66,8 @@ function Build() {
 
     async function init(inp, opt = {}) {
 
-        //type
-        let type = get(opt, 'type', '')
+        //type, 只讀opt之自有屬性(帳本R-OPT)
+        let type = getOptReader('w-gis buildFindPointInTiff init', opt)('type', '', isestr, 'a non-empty string', 'auto detection')
 
         let cvAb = async (inp) => {
 
@@ -90,8 +91,13 @@ function Build() {
 
         let cvU8a = async (inp) => {
 
-            //ab
-            let ab = inp.buffer
+            //check
+            if (!isu8arr(inp)) {
+                throw new Error(`invalid inp: must be a Uint8Array`)
+            }
+
+            //ab, 只取inp所視之範圍(byteOffset、byteLength), 不讀整個底層buffer(Node之小Buffer共用pool)
+            let ab = u8arr2ab(inp)
 
             //fromArrayBuffer
             let r = await fromArrayBuffer(ab)
@@ -112,7 +118,7 @@ function Build() {
                 tiff = await cvBlob(inp)
             }
             else {
-                throw new Error(`invalid type[${type}]`)
+                throw new Error(`invalid opt.type: must be one of 'ab', 'u8a', 'blob'`)
             }
         }
         else if (isab(inp)) {
@@ -176,25 +182,12 @@ function Build() {
             throw new Error('p need to be [x,y] or {x,y}')
         }
 
-        //x
-        let x = get(pt, 'x', '')
-        if (!isnum(x)) {
-            throw new Error('p[0] or p.x is not an effective number')
-        }
-        x = cdbl(x)
-
-        //y
-        let y = get(pt, 'y', '')
-        if (!isnum(y)) {
-            throw new Error('p[1] or p.y is not an effective number')
-        }
-        y = cdbl(y)
+        //x, y, ptXYtoObj已保證為有效數字(帳本R-NUM)
+        let x = pt.x
+        let y = pt.y
 
         //def
-        let def = get(opt, 'def', '')
-        if (!isestr(def)) {
-            def = 'unknow'
-        }
+        let def = getOptReader('w-gis buildFindPointInTiff getPoint', opt)('def', 'unknow', isestr, 'a non-empty string', `'unknow'`)
 
         let _x = x - origin[0]
         let _y = y - origin[1]
@@ -213,11 +206,11 @@ function Build() {
         let data = await image.readRasters({ window: [ix, iy, ix + 1, iy + 1] })
         // console.log('data', data)
 
-        //v
+        //v, 非有限數(NaN、±Infinity)回def
         let v = def
         let _v = get(data, '0.0', '') //回傳為陣列, 第1個[0]是R, [1]為G, [2]為B
-        if (isnum(_v)) {
-            v = cdbl(_v)
+        if (isenum(_v)) {
+            v = Number(_v)
         }
 
         return v

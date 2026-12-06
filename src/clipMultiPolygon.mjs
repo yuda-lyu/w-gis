@@ -1,7 +1,7 @@
 import get from 'lodash-es/get.js'
-import size from 'lodash-es/size.js'
 import isarr from 'wsemi/src/isarr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
+import isarr0 from 'wsemi/src/isarr0.mjs'
 import turf from './importTurf.mjs'
 import fixCloseMultiPolygon from './fixCloseMultiPolygon.mjs'
 import distilMultiPolygon from './distilMultiPolygon.mjs'
@@ -102,7 +102,7 @@ function clipMultiPolygon(pgs1, pgs2, opt = {}) {
     }
 
     //check pgs2
-    if (isarr(pgs2) && size(pgs2) === 0) {
+    if (isarr0(pgs2)) {
         pgs1 = fixCloseMultiPolygon(pgs1, { supposeType })
         return pgs1
     }

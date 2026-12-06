@@ -141,3 +141,20 @@
 - **2026-11-27 t677 收斂改用 `getOptReader`**:①wsemi 之警告去重表為行程內共用(同 tag 同鍵一次),故既有「同一測試內多次呼叫各期待一則警告」之案須先 `getOptReader.resetWarned()`(`catchWarn` 預設重設,驗「每行程一次」之案以 `keep` 參數不重設);②`getOptReader` 對陣列、函式、`Date` 之鍵照讀,與 R-GJ1-f「非一般物件整份視為未給」不同,`isobj(opt)` 守門須保留(拿掉之變異被「帶有效鍵之函式 opt」案殺);③`rd(key, def, check, desc, defDesc)` 之警告字樣為 `[tag] invalid opt.key: must be desc, using default defDesc`,取 desc=`one of 'throw', 'skip'`、defDesc=`'throw'` 即與自寫版逐字相同;④測試掃描器掃全部 `src/*.mjs`(64 檔)而非單檔,並以正例自測。
 - **流程**:Git Bash 呼叫 `decision-log.mjs` 時任務資料夾須寫 `C:/…` 正斜線(反斜線被 shell 吞掉而得「任務資料夾不存在」);`sed -i` 被守門 hook 擋下,改 Edit;eslint 之 `no-new-wrappers` 擋 `new String(...)`,測試以 `Object('skip')` 取得字串包裝物件.
 - **2026-12-01 gis800 跟 wsemi 1.9.91 之 `getOptReader`**:①上條 ② 已失效:1.9.91 起 `getOptReader` 依 dspec V4 以原型判定一般物件(陣列、函式、`Date`、`Map`、類別實例皆整份視為未給),`isobj(opt)` 守門成冗餘且以型別標籤判定而與 V4 不一致(帶自訂 `Symbol.toStringTag` 之一般物件、`arguments` 物件被誤當非物件,並會讀 `Symbol.toStringTag`),故移除;判斷依據是「拿掉守門之變異對舊測試等價(舊測試全綠)」,再補只有 V4 判定抓得到之案.**使用端為補依賴之缺口而加之守門,於帳本與經驗寫明「依賴補上即移除」之觸發條件**,否則依賴補上後守門靜默變成第二套不一致之判定.②1.9.91 起 `opt.debug` 為 `true` 時讀取拋錯之鍵亦警告(同一固定字樣,`funLog` 之 `reason` 為 `'unreadable'`),舊案「讀取拋錯不警告」轉紅;依賴之 README〈Next release〉逐條對照本庫測試中「不警告」「讀取拋錯」之斷言即可預先找到.
+
+## 2026-12-06 gs951(缺陷修正與入口檢測收斂)
+
+- **全套約 35 秒**(`npm test`,595→651 案),本套件不必拆分測試範圍.
+- **既有測試也可能是缺陷輸出之指紋**:`calcDelaunay` 之測試與 JSDoc 範例只列 10 個三角形(實際 13 個,迴圈以點數為上限).修三角形類缺陷時以尤拉公式 `2n−2−h` 作獨立參考,即可判定舊期望值是否截斷.
+- **d3-delaunay 之佔位**:相異點不足 3 個時 `triangles` 為 `[h0,-1,-1]` 或 `[h0,h1,h1]`(`dist/d3-delaunay.mjs:1449-1458`),列三角形時須濾掉;`cellPolygon(i)` 對重合點回 null(`_cell` 之 `inedges[i] === -1`),對超出點數之 i 回垃圾而非 null,故迴圈要以點數為界,不能靠回傳值判終.
+- **會不終止之舊碼取修前紅**:鏡像根內以字串替換為每個網格迴圈加次數上限(`loop-cap`),不實跑舊碼;新測試中可能不終止之案以子行程加 30 秒逾時呼叫(`test/tools/runCall.mjs`),變異批次亦套迴圈上限.
+- **終止判定**:`dx > max(|起|, |訖|) × Number.EPSILON` 可擋「間距相對座標過小而累加不改變座標」之不終止(僅 `gt: 0` 擋不住,如 xmin=1e20、dx=1).
+- **改 `ptsX*toArr` 之有效值判定會同時改變查詢點行為**:`interp2NaturalNeighbor` 既有測試以 `Infinity` 查詢點走「告知」路徑,收斂後 `Infinity` 被略過,要保住該路徑須改用有限而內部座標溢位之查詢點(原始點縮至約 1e-30、查詢 1e300).
+- **R-OPT 收斂時之鍵名一致性**:本套件自 `opt` 解析 `keyX` 等後又把整份 `...opt` 轉傳下層者,須以解析值覆蓋(`{ ...opt, keyX, keyY, keyZ }`),否則非一般物件 opt 之原值只在下層生效而兩層不一致.
+- **外審(opencode deepseek 免費版)**:模型仍會呼叫 `bash`(`wc`、`echo`)而被拒結束;提示詞明寫禁用 shell 並給 `continueLoopOnDeny: true` 後可完成,收回時須檢查回覆確有審查內容.
+
+## 2026-12-06 gs951b(`calcVoronoi` 佔位對位、kriging 錯誤原因)
+
+- **d3-delaunay 之代表指標**:重合座標只有一個指標在三角網內(有區塊),`Delaunay.find` 回的就是它(實測:全重合至 200 點〔delaunator 超過 20 元素改用快速排序仍為指標 0〕、隨機大量重複 13,062 次查詢 0 例外),故以 `[]` 佔位即能保證 `polygons[funFindIn(p)]` 含 p,不需另做代表指標對映.
+- **「略過」與「佔位」**:輸出陣列若與輸入(有效點)指標有對應承諾或有回傳指標之查詢函數,無結果之項須佔位;略過會讓其後全部錯位.
+- **`{ err }` 回傳之下游**:`pmSeries` 走訪 `{ err: '…' }` 物件時對字串寫屬性,拋 `Cannot create property 'z' on string '<err 原文>'`——原因成雜訊且 err 原文進訊息;接受注入函數回傳值之處須先判 `{ err }`.

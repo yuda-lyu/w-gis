@@ -11,7 +11,7 @@ describe(`getPointDepth`, function() {
     oin[k] = {
         p: [[[[[1, 2.5], [1.1, 2.3]]]]],
     }
-    out[k] = { err: /invalid p\[\[\[\[\[\[1,2\.5\],\[1\.1,2\.3\]\]\]\]\]\]/ }
+    out[k] = { err: { message: 'invalid p: must be coordinates with a point depth from 0 to 3' } } //帳本R-MSG: 訊息不含輸入值
     it(`should throw error when getPointDepth(depth too deep)`, function() {
         k = 0
         assert.throws(() => {
@@ -71,7 +71,7 @@ describe(`getPointDepth`, function() {
     oin[k] = {
         p: [{ x: 1, y: 2.5 }],
     }
-    out[k] = { err: /invalid p\[\[\{"x":1,"y":2\.5\}\]\]/ }
+    out[k] = { err: { message: 'invalid p: must be coordinates with a point depth from 0 to 3' } }
     it(`should throw error when getPointDepth(object point)`, function() {
         k = 5
         assert.throws(() => {

@@ -23,7 +23,7 @@ import size from 'lodash-es/size.js'
  *     r = err.message
  * }
  * console.log(r)
- * // => invalid p[[[[[[1,2.5],[1.1,2.3]]]]]]
+ * // => invalid p: must be coordinates with a point depth from 0 to 3
  *
  * p = [[[[1, 2.5], [1.1, 2.3]]]]
  * r = getPointDepth(p)
@@ -53,7 +53,7 @@ import size from 'lodash-es/size.js'
  *     r = err.message
  * }
  * console.log(r)
- * // => invalid p[[{"x":1,"y":2.5}]]
+ * // => invalid p: must be coordinates with a point depth from 0 to 3
  *
  */
 function getPointDepth(p) {
@@ -84,7 +84,7 @@ function getPointDepth(p) {
     // console.log('v1', v1, 'ip1', ip1, 't2', t2)
     // console.log('v2', v2, 'ip2', ip2, 't3', t3)
     // console.log('v3', v3, 'ip3', ip3, 't4', t4)
-    throw new Error(`invalid p[${JSON.stringify(p)}]`)
+    throw new Error(`invalid p: must be coordinates with a point depth from 0 to 3`)
 }
 
 

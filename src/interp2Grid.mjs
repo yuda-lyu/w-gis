@@ -1,16 +1,24 @@
-import get from 'lodash-es/get.js'
 import size from 'lodash-es/size.js'
 import isearr from 'wsemi/src/isearr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
-import ispint from 'wsemi/src/ispint.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
+import iseint from 'wsemi/src/iseint.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import ispm from 'wsemi/src/ispm.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
-import cint from 'wsemi/src/cint.mjs'
+import iseobj from 'wsemi/src/iseobj.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import pmSeries from 'wsemi/src/pmSeries.mjs'
 import _kriging from './interp2Kriging.mjs'
+
+
+//內建interp2Kriging回{ err }之全部固定詞彙(不含輸入值, 可寫入錯誤訊息)
+let KRIGING_ERRORS = [
+    'psSrc is not an effective array',
+    'psTar is not an effective object or array',
+    'psSrc has no effective data',
+    'psTar has no effective data',
+]
 
 
 /**
@@ -19,18 +27,18 @@ import _kriging from './interp2Kriging.mjs'
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/interp2Grid.test.mjs Github}
  * @memberOf w-gis
  * @param {Array} pts 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列
- * @param {Number} xmin 輸入網格x向最小座標數字
- * @param {Number} xmax 輸入網格x向最大座標數字
- * @param {Number} dx 輸入網格x向間距數字
- * @param {Number} ymin 輸入網格y向最小座標數字
- * @param {Number} ymax 輸入網格y向最大座標數字
- * @param {Number} dy 輸入網格y向間距數字
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Number} xmin 輸入網格x向最小座標數字，須為有效數字(數字字串轉值使用)
+ * @param {Number} xmax 輸入網格x向最大座標數字，須為有效數字且不小於xmin
+ * @param {Number} dx 輸入網格x向間距數字，須大於0且足以使x座標累加前進(大於|xmin|、|xmax|較大者乘Number.EPSILON)
+ * @param {Number} ymin 輸入網格y向最小座標數字，須為有效數字
+ * @param {Number} ymax 輸入網格y向最大座標數字，須為有效數字且不小於ymin
+ * @param {Number} dy 輸入網格y向間距數字，須大於0且足以使y座標累加前進
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件之x座標欄位字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y座標欄位字串，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z座標或值欄位字串，預設'z'
  * @param {String} [opt.modePick='min'] 輸入挑選方式字串，可選'min'、'max'，預設'min'
- * @param {Function} [opt.funValid=(x,y)=>{return true}] 輸入確認點座標(x,y)是否有效函數，回傳布林值，可使用Promise回傳，預設(x,y)=>{return true}
+ * @param {Function} [opt.funValid=(x,y)=>{return true}] 輸入確認點座標(x,y)是否有效函數，回傳布林值，可使用Promise回傳，回傳假值之格點為遮罩格：不送入funKriging與funAdjust，grds內其值為null(returnGrid為false時不列入)，預設(x,y)=>{return true}
  * @param {Function} [opt.funKriging=interp2Kriging] 輸入克利金處理函數，預設使用內建interp2Kriging
  * @param {Number} [opt.scale=1] 輸入當funKriging使用interp2Kriging時，正規化範圍數值，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，預設1
  * @param {String} [opt.method='friedrich'] 輸入當funKriging使用interp2Kriging時，後端引擎字串，可選'friedrich'(Gaussian Process Regression，核函數)、'invall'(經典Ordinary Kriging，半變異圖擬合)，預設'friedrich'
@@ -44,7 +52,7 @@ import _kriging from './interp2Kriging.mjs'
  * @param {Function} [opt.funAdjust=(x,y,z)=>{return z}] 輸入內插後值調整函數，用於修正不合理值或做後處理，回傳布林值，可使用Promise回傳，預設(x,y,z)=>{return z}
  * @param {Boolean} [opt.returnGrid=true] 輸入是否回傳規則網格物件布林值，若false則回傳內插後點物件陣列，預設true
  * @param {Boolean} [opt.inverseKeyY=false] 輸入是否反轉y方向索引布林值，用於輸出grds之y向(列)順序，預設false
- * @returns {Object} 回傳規則網格物件，物件內grds為規則網格之二維陣列
+ * @returns {Object} 回傳規則網格物件，物件內grds為規則網格之二維陣列(遮罩格為null)，zmin、zmax只取有效數字之格值(null等不參與)，無任何有效值時為null；參數無效時reject，訊息為固定詞彙(例如'invalid dx: must be a positive number')，不含輸入值；funKriging回傳{ err }時reject：err為內建interp2Kriging之固定訊息者訊息為'funKriging returned an error: <err>'(例如數據點全無效時'funKriging returned an error: psSrc has no effective data')，其他err(自給funKriging者可能含資料值)訊息僅'funKriging returned an error'；兩者皆將原err置於Error之errKriging欄位
  * @example
  *
  * let ps
@@ -89,116 +97,101 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
         throw new Error(`no pts`)
     }
 
-    //check xmin
-    if (!isnum(xmin)) {
-        throw new Error(`xmin[${xmin}] is not an effective number`)
+    //check xmin, 網格參數須為有效數字(帳本R-NUM), 取轉換值使用; 訊息不含輸入值(帳本R-MSG)
+    if (!isenum(xmin)) {
+        throw new Error(`invalid xmin: must be a valid number`)
     }
-    xmin = cdbl(xmin)
+    xmin = Number(xmin)
 
     //check xmax
-    if (!isnum(xmax)) {
-        throw new Error(`xmax[${xmax}] is not an effective number`)
+    if (!isenum(xmax)) {
+        throw new Error(`invalid xmax: must be a valid number`)
     }
-    xmax = cdbl(xmax)
+    xmax = Number(xmax)
 
     //check dx
-    if (!isnum(dx)) {
-        throw new Error(`dx[${dx}] is not an effective number`)
+    if (!isenum(dx, { gt: 0 })) {
+        throw new Error(`invalid dx: must be a positive number`)
     }
-    dx = cdbl(dx)
+    dx = Number(dx)
 
     //check xmin>xmax
     if (xmin > xmax) {
-        throw new Error(`xmin[${xmin}]>xmax[${xmax}]`)
+        throw new Error(`invalid xmin: must be less than or equal to xmax`)
+    }
+
+    //check dx可前進(帳本R-GRID): 間距相對座標量級過小時累加不改變座標, 迴圈不終止
+    if (!(dx > Math.max(Math.abs(xmin), Math.abs(xmax)) * Number.EPSILON)) {
+        throw new Error(`invalid dx: must be large enough to advance the x coordinate`)
     }
 
     //check ymin
-    if (!isnum(ymin)) {
-        throw new Error(`ymin[${ymin}] is not an effective number`)
+    if (!isenum(ymin)) {
+        throw new Error(`invalid ymin: must be a valid number`)
     }
-    ymin = cdbl(ymin)
+    ymin = Number(ymin)
 
     //check ymax
-    if (!isnum(ymax)) {
-        throw new Error(`ymax[${ymax}] is not an effective number`)
+    if (!isenum(ymax)) {
+        throw new Error(`invalid ymax: must be a valid number`)
     }
-    ymax = cdbl(ymax)
+    ymax = Number(ymax)
 
     //check dy
-    if (!isnum(dy)) {
-        throw new Error(`dy[${dy}] is not an effective number`)
+    if (!isenum(dy, { gt: 0 })) {
+        throw new Error(`invalid dy: must be a positive number`)
     }
-    dy = cdbl(dy)
+    dy = Number(dy)
 
     //check ymin>ymax
     if (ymin > ymax) {
-        throw new Error(`ymin[${ymin}]>ymax[${ymax}]`)
+        throw new Error(`invalid ymin: must be less than or equal to ymax`)
     }
+
+    //check dy可前進(帳本R-GRID)
+    if (!(dy > Math.max(Math.abs(ymin), Math.abs(ymax)) * Number.EPSILON)) {
+        throw new Error(`invalid dy: must be large enough to advance the y coordinate`)
+    }
+
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis interp2Grid', opt)
 
     //keyX
-    let keyX = get(opt, 'keyX')
-    if (!isestr(keyX)) {
-        keyX = 'x'
-    }
+    let keyX = rd('keyX', 'x', isestr, 'a non-empty string', `'x'`)
 
     //keyY
-    let keyY = get(opt, 'keyY')
-    if (!isestr(keyY)) {
-        keyY = 'y'
-    }
+    let keyY = rd('keyY', 'y', isestr, 'a non-empty string', `'y'`)
 
     //keyZ
-    let keyZ = get(opt, 'keyZ')
-    if (!isestr(keyZ)) {
-        keyZ = 'z'
-    }
+    let keyZ = rd('keyZ', 'z', isestr, 'a non-empty string', `'z'`)
 
     //funValid
-    let funValid = get(opt, 'funValid')
-    if (!isfun(funValid)) {
-        funValid = () => {
-            return true
-        }
-    }
+    let funValid = rd('funValid', () => true, isfun, 'a function', 'a function returning true')
 
     //funKriging
-    let funKriging = get(opt, 'funKriging')
-    if (!isfun(funKriging)) {
-        funKriging = _kriging
-    }
+    let funKriging = rd('funKriging', _kriging, isfun, 'a function', 'interp2Kriging')
 
     //variogram_model
-    let variogram_model = get(opt, 'variogram_model')
+    let variogram_model = rd.read('variogram_model')
     if (!isestr(variogram_model)) {
         variogram_model = 'spherical'
     }
 
     //nlags
-    let nlags = get(opt, 'nlags')
-    if (!ispint(nlags)) {
+    let nlags = rd.read('nlags')
+    if (!iseint(nlags, { min: 1 })) {
         nlags = 9
     }
-    nlags = cint(nlags)
+    nlags = Number(nlags)
 
     //funAdjust
-    let funAdjust = get(opt, 'funAdjust')
-    if (!isfun(funAdjust)) {
-        funAdjust = (x, y, z) => {
-            return z
-        }
-    }
+    let funAdjust = rd('funAdjust', (x, y, z) => z, isfun, 'a function', 'a function returning z')
 
     //returnGrid
-    let returnGrid = get(opt, 'returnGrid')
-    if (!isbol(returnGrid)) {
-        returnGrid = true
-    }
+    let returnGrid = rd('returnGrid', true, isbol, 'a boolean', 'true')
 
     //inverseKeyY
-    let inverseKeyY = get(opt, 'inverseKeyY')
-    if (!isbol(inverseKeyY)) {
-        inverseKeyY = false
-    }
+    let inverseKeyY = rd('inverseKeyY', false, isbol, 'a boolean', 'false')
 
     //xnum
     let xnum = 0
@@ -212,10 +205,9 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
         ynum++
     }
 
-    //vpts
+    //vpts, 只收funValid通過之格點; kpInx記錄格點於vpts(即ipts)之指標(帳本R-IDX), 遮罩格不記錄
     let vpts = []
     let kpInx = {}
-    let k = -1
     let ix = -1
     for (let x = xmin; x <= xmax; x += dx) {
         ix++
@@ -223,7 +215,6 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
         let iy = -1
         for (let y = ymin; y <= ymax; y += dy) {
             iy++
-            k++
 
             //funValid
             let b = funValid(x, y)
@@ -236,6 +227,9 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
                 continue
             }
 
+            //save
+            kpInx[`${ix}:${iy}`] = vpts.length
+
             //push
             vpts.push({
                 [keyX]: x,
@@ -243,27 +237,23 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
                 [keyZ]: '',
             })
 
-            //save
-            kpInx[`${ix}:${iy}`] = k
-
         }
     }
     // console.log('rs', rs)
 
     //check
     if (size(vpts) === 0) {
-        console.log(xmin, xmax, dx, ymin, ymax, dy)
         throw new Error(`no vpts`)
     }
 
-    //funKriging
+    //funKriging, 鍵名以本函數解析後者為準(opt其餘鍵原樣轉傳)
     let ipts = await funKriging(pts, vpts, {
+
+        ...opt,
 
         keyX,
         keyY,
         keyZ,
-
-        ...opt,
 
         //interp2Kriging設定參數
         // scale,
@@ -276,6 +266,13 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
         // nlags,
 
     })
+
+    //funKriging回{ err }時拒絕(帳本R-MSG): 內建interp2Kriging之err皆為固定詞彙(KRIGING_ERRORS), 附於訊息; 其他err來自使用端自給之funKriging而可能含資料值, 不寫入訊息; 原值一律置於errKriging欄位
+    if (iseobj(ipts) && ipts.err !== undefined && ipts.err !== null) {
+        let e = new Error(KRIGING_ERRORS.includes(ipts.err) ? `funKriging returned an error: ${ipts.err}` : `funKriging returned an error`)
+        e.errKriging = ipts.err
+        throw e
+    }
 
     //調整不合理值
     ipts = await pmSeries(ipts, async (m) => {
@@ -300,9 +297,10 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
         rs = ipts
     }
     else {
+        //grds之遮罩格為null; zmin、zmax只取有效數字之格值(null不當0), 全部無效時為null
         let grds = []
-        let zmin = 1e20
-        let zmax = -1e20
+        let zmin = null
+        let zmax = null
         for (let iy = 0; iy < ynum; iy++) {
             grds[iy] = []
             let _iy = iy
@@ -311,9 +309,13 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
             }
             for (let ix = 0; ix < xnum; ix++) {
                 let k = kpInx[`${ix}:${_iy}`]
-                grds[iy][ix] = ipts[k][keyZ]
-                zmin = Math.min(zmin, ipts[k][keyZ])
-                zmax = Math.max(zmax, ipts[k][keyZ])
+                let z = k === undefined ? null : ipts[k][keyZ]
+                grds[iy][ix] = z
+                if (isenum(z)) {
+                    let v = Number(z)
+                    zmin = zmin === null ? v : Math.min(zmin, v)
+                    zmax = zmax === null ? v : Math.max(zmax, v)
+                }
             }
         }
         rs = {

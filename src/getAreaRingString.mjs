@@ -2,9 +2,9 @@ import get from 'lodash-es/get.js'
 import size from 'lodash-es/size.js'
 import each from 'lodash-es/each.js'
 import isearr from 'wsemi/src/isearr.mjs'
+import isarr from 'wsemi/src/isarr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 
 
 /**
@@ -14,7 +14,7 @@ import cdbl from 'wsemi/src/cdbl.mjs'
  * @memberOf w-gis
  * @param {Array} rs 輸入RingString資料陣列，為[[x1,y1],[x2,y2],...]構成之陣列
  * @param {Object} [opt={}] 輸入設定物件，預設{}
- * @param {Boolean} [opt.useAbs=true] 輸入面積是否取絕對值，預設true
+ * @param {Boolean} [opt.useAbs=true] 輸入面積是否取絕對值，預設true；rs內非「長度2之陣列且兩元素皆為有效數字」之項略過
  * @returns {Number} 回傳面積數字
  * @example
  *
@@ -71,11 +71,11 @@ function getAreaRingString(rs, opt = {}) {
     //ers
     let ers = []
     each(rs, (v) => {
-        if (size(v) === 2) {
-            if (isnum(v[0]) && isnum(v[1])) {
+        if (isarr(v) && v.length === 2) { //字串等非陣列不當座標點(帳本R-NUM)
+            if (isenum(v[0]) && isenum(v[1])) {
                 ers.push([
-                    cdbl(v[0]),
-                    cdbl(v[1]),
+                    Number(v[0]),
+                    Number(v[1]),
                 ])
             }
         }

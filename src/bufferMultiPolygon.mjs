@@ -1,8 +1,7 @@
 import get from 'lodash-es/get.js'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import turf from './importTurf.mjs'
 import fixCloseMultiPolygon from './fixCloseMultiPolygon.mjs'
 import distilMultiPolygon from './distilMultiPolygon.mjs'
@@ -14,7 +13,7 @@ import distilMultiPolygon from './distilMultiPolygon.mjs'
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/bufferMultiPolygon.test.mjs Github}
  * @memberOf w-gis
  * @param {Array} pgs 輸入MultiPolygon資料陣列，為[[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]]構成之陣列
- * @param {Number} w 輸入Buffer寬度數字
+ * @param {Number} w 輸入Buffer寬度數字，須為有效數字(含數字字串; Infinity、'0x10'等無效)，無效拋'invalid w: must be a valid number'
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.supposeType='polygons'] 輸入提取模式字串，當數據座標深度為2時，使用polygons代表每個其內多邊形為獨立polygon，若為ringStrings則表示其內多邊形為交錯的ringString(代表聯集與剔除)，預設'polygons'。注意GeoJSON之Polygon座標(第1環為外環、其後為內環)須使用ringStrings，用預設polygons會使各環成為獨立polygon而內環成為實心；讀GeoJSON時建議先以geojsonToMultiPolygon依type轉換
  * @param {String} [opt.units='degrees'] 輸入Buffer寬度單位，可選'degrees'、'radians'、'meters'、'kilometers'、'feet'、'miles'，預設'degrees'
@@ -140,10 +139,10 @@ function bufferMultiPolygon(pgs, w, opt = {}) {
     }
 
     //check w
-    if (!isnum(w)) {
-        throw new Error(`invalid w[${w}]`)
+    if (!isenum(w)) {
+        throw new Error(`invalid w: must be a valid number`)
     }
-    w = cdbl(w)
+    w = Number(w)
 
     //supposeType
     let supposeType = get(opt, 'supposeType')

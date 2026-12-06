@@ -1,9 +1,7 @@
 import get from 'lodash-es/get.js'
-import isnum from 'wsemi/src/isnum.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import turf from './importTurf.mjs'
 import fixCloseMultiPolygon from './fixCloseMultiPolygon.mjs'
 import ptXYtoObj from './ptXYtoObj.mjs'
@@ -63,19 +61,9 @@ function isPointInPolygons(p, pgs, opt = {}) {
         throw new Error('p needs to be [x,y] or {x,y}')
     }
 
-    //x
-    let x = get(pt, 'x', '')
-    if (!isnum(x)) {
-        throw new Error('p[0] or p.x is not an effective number')
-    }
-    x = cdbl(x)
-
-    //y
-    let y = get(pt, 'y', '')
-    if (!isnum(y)) {
-        throw new Error('p[1] or p.y is not an effective number')
-    }
-    y = cdbl(y)
+    //x, y, ptXYtoObj已保證為有效數字(帳本R-NUM)
+    let x = pt.x
+    let y = pt.y
 
     //check
     if (!isearr(pgs)) {

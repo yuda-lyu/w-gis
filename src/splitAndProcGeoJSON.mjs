@@ -8,6 +8,7 @@ import isearr from 'wsemi/src/isearr.mjs'
 import isobj from 'wsemi/src/isobj.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
+import j2o from 'wsemi/src/j2o.mjs'
 import flattenMultiPolygon from './flattenMultiPolygon.mjs'
 
 
@@ -195,12 +196,11 @@ function splitGeoJSON(geoIn) {
 
     // 支援 JSON 字串輸入
     if (isestr(geoIn)) {
-        try {
-            geoIn = JSON.parse(geoIn)
-        }
-        catch (e) {
+        let r = j2o(geoIn, { returnWithStateAndMsg: true })
+        if (r.state === 'error') {
             return result
         }
+        geoIn = r.msg
     }
 
     // 非物件直接回傳空結果

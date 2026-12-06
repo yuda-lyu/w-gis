@@ -1,6 +1,7 @@
 import b642str from 'wsemi/src/b642str.mjs'
 import isWindow from 'wsemi/src/isWindow.mjs'
 import getGlobal from 'wsemi/src/getGlobal.mjs'
+import getErrorMessage from 'wsemi/src/getErrorMessage.mjs'
 import b64 from './_turfCoreBrowser.mjs'
 
 
@@ -44,7 +45,7 @@ function injectTurf(g, code) {
 
     }
     catch (err) {
-        msg = String(err && err.message ? err.message : err)
+        msg = getErrorMessage(err)
     }
 
     //restore

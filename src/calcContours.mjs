@@ -9,10 +9,9 @@ import cloneDeep from 'lodash-es/cloneDeep.js'
 import isearr from 'wsemi/src/isearr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
-import ispnum from 'wsemi/src/ispnum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import oc from 'wsemi/src/color.mjs'
 import { tricontour } from 'd3-tricontour'
 import ptsXYZtoArr from './ptsXYZtoArr.mjs'
@@ -99,11 +98,11 @@ function getContours(pts, thresholds) {
  * @param {Boolean} [opt.withStyle=false] 輸入是否給予樣式布林值，若returnGeojson給予true也會強制給予樣式，預設false
  * @param {Function} [opt.kpGradientColor={0: 'rgb(255, 255, 255)',0.2: 'rgb(254, 178, 76)',0.4: 'rgb(252, 78, 42)',0.6: 'rgb(220, 58, 38)',0.8: 'rgb(200, 40, 23)',1: 'rgb(180, 30, 60)'}] 輸入內插顏色用梯度物件，預設{0: 'rgb(255, 255, 255)',0.2: 'rgb(254, 178, 76)',0.4: 'rgb(252, 78, 42)',0.6: 'rgb(220, 58, 38)',0.8: 'rgb(200, 40, 23)',1: 'rgb(180, 30, 60)'}
  * @param {Function} [opt.funGetFillColor=null] 輸入內插面顏色用函數，輸入為(k,n)，分別代表當前等值線指標與最大指標(也就是等值線數-1)，不提供函數時使用預設kpGradientColor進行內插，預設null
- * @param {Number} [opt.fillOpacity=0.2] 輸入面顏色透明度數字，預設0.2
+ * @param {Number} [opt.fillOpacity=0.2] 輸入面顏色透明度數字，0至1，0為有效值，超出範圍或非有效數字改用預設0.2
  * @param {Number} [opt.lineColor=''] 輸入線顏色字串，若有funGetLineColor則優先使用，若無則預設使用面顏色，預設''
  * @param {Function} [opt.funGetLineColor=null] 輸入內插線顏色用函數，若有給予則覆蓋lineColor，輸入為(k,n)，分別代表當前等值線指標與最大指標(也就是等值線數-1)，不提供函數時使用預設為面顏色，預設null
- * @param {Number} [opt.lineOpacity=1] 輸入線顏色透明度數字，預設1
- * @param {Number} [opt.lineWidth=1] 輸入線寬度數字，預設1
+ * @param {Number} [opt.lineOpacity=1] 輸入線顏色透明度數字，0至1，0為有效值，超出範圍或非有效數字改用預設1
+ * @param {Number} [opt.lineWidth=1] 輸入線寬度數字，0以上，0為有效值，負值或非有效數字改用預設1
  * @param {Boolean} [opt.returnGeojson=false] 輸入是否回傳GeoJSON布林值，若為true會強制withStyle給予true，預設false
  * @param {Boolean} [opt.inverseCoordinate=false] 輸入是否交換經緯度布林值，因GeoJSON之各點為經緯度，而Leaflet為緯經度，若座標來源與輸出須交換經緯度則使用此設定。預設false
  * @returns {Array|Object} 回傳點物件陣列或點物件，若使用returnWithVariogram=true則回傳物件資訊，若發生錯誤則回傳錯誤訊息物件
@@ -645,56 +644,48 @@ function calcContours(points, opt = {}) {
         }
     }
 
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis calcContours', opt)
+
     //keyX
-    let keyX = get(opt, 'keyX')
-    if (!isestr(keyX)) {
-        keyX = 'x'
-    }
+    let keyX = rd('keyX', 'x', isestr, 'a non-empty string', `'x'`)
 
     //keyY
-    let keyY = get(opt, 'keyY')
-    if (!isestr(keyY)) {
-        keyY = 'y'
-    }
+    let keyY = rd('keyY', 'y', isestr, 'a non-empty string', `'y'`)
 
     //keyZ
-    let keyZ = get(opt, 'keyZ')
-    if (!isestr(keyZ)) {
-        keyZ = 'z'
-    }
+    let keyZ = rd('keyZ', 'z', isestr, 'a non-empty string', `'z'`)
 
     //withStyle
-    let withStyle = get(opt, 'withStyle')
-    if (!isbol(withStyle)) {
-        withStyle = false
-    }
+    let withStyle = rd('withStyle', false, isbol, 'a boolean', 'false')
 
     //returnGeojson
-    let returnGeojson = get(opt, 'returnGeojson')
-    if (!isbol(returnGeojson)) {
-        returnGeojson = false
-    }
+    let returnGeojson = rd('returnGeojson', false, isbol, 'a boolean', 'false')
 
     //inverseCoordinate
-    let inverseCoordinate = get(opt, 'inverseCoordinate')
-    if (!isbol(inverseCoordinate)) {
-        inverseCoordinate = false
-    }
+    let inverseCoordinate = rd('inverseCoordinate', false, isbol, 'a boolean', 'false')
 
     //ptsXYZtoArr
-    points = ptsXYZtoArr(points, { ...opt, returnObjArray: false })
+    points = ptsXYZtoArr(points, { ...opt, keyX, keyY, keyZ, returnObjArray: false })
+
+    //check, 清理後無有效數據點
+    if (!isearr(points)) {
+        return {
+            err: 'points has no effective data'
+        }
+    }
 
     //containInner
-    let containInner = get(opt, 'containInner', null)
+    let containInner = rd.read('containInner')
 
     //clipInner
-    let clipInner = get(opt, 'clipInner', null)
+    let clipInner = rd.read('clipInner')
 
     //clipOuter
-    let clipOuter = get(opt, 'clipOuter', null)
+    let clipOuter = rd.read('clipOuter')
 
     //thresholds
-    let thresholds = get(opt, 'thresholds', null)
+    let thresholds = rd.read('thresholds')
 
     //useThresholds
     let useThresholds = isearr(thresholds)
@@ -719,8 +710,6 @@ function calcContours(points, opt = {}) {
 
     //check
     if (!isearr(contours)) {
-        console.log('points', points)
-        console.log('thresholds', thresholds)
         return {
             err: 'can not calculate contours'
         }
@@ -760,7 +749,7 @@ function calcContours(points, opt = {}) {
 
         //實際數據有超出contours的最大值, 添加虛擬polyline
         if (pmax < valueMax) {
-            console.log('非預期: pmax < valueMax', pmax < valueMax, pmax, valueMax)
+            console.log('非預期: pmax < valueMax')
             polylines.push({
                 mode: 'virtualEnd',
                 sepZone: '',
@@ -773,7 +762,7 @@ function calcContours(points, opt = {}) {
 
         //實際數據有低於contours的最小值, 添加虛擬polyline
         if (pmin > valueMin) {
-            console.log('非預期: pmin > valueMin', pmin > valueMin, pmin, valueMin)
+            console.log('非預期: pmin > valueMin')
             let pl = {
                 mode: 'virtualStart',
                 sepZone: '',
@@ -826,14 +815,7 @@ function calcContours(points, opt = {}) {
             latLngs = latLngs0
         }
         else {
-            try {
-                latLngs = clipMultiPolygon(latLngs0, latLngs1)
-            }
-            catch (err) {
-                console.log('latLngs0', latLngs0)
-                console.log('latLngs1', latLngs1)
-                throw new Error(err)
-            }
+            latLngs = clipMultiPolygon(latLngs0, latLngs1)
         }
 
         //p
@@ -896,14 +878,7 @@ function calcContours(points, opt = {}) {
             if (isearr(clipInner)) {
 
                 //clipMultiPolygon
-                try {
-                    latLngs = clipMultiPolygon(polygonSet.latLngs, clipInner)
-                }
-                catch (err) {
-                    console.log('polygonSet.latLngs', polygonSet.latLngs)
-                    console.log('clipInner', clipInner)
-                    throw new Error(err)
-                }
+                latLngs = clipMultiPolygon(polygonSet.latLngs, clipInner)
 
             }
             else {
@@ -966,7 +941,6 @@ function calcContours(points, opt = {}) {
             }
         })
         if (areaInd === null) {
-            console.log('polygonSets', polygonSets)
             return {
                 err: 'can not calculate centroid of contour'
             }
@@ -983,7 +957,7 @@ function calcContours(points, opt = {}) {
     if (withStyle || returnGeojson) {
 
         //kpGradientColor
-        let kpGradientColor = get(opt, 'kpGradientColor', null)
+        let kpGradientColor = rd.read('kpGradientColor')
         if (!iseobj(kpGradientColor)) {
             kpGradientColor = {
                 0: 'rgb(255, 255, 255)',
@@ -996,7 +970,7 @@ function calcContours(points, opt = {}) {
         }
 
         //funGetFillColor
-        let funGetFillColor = get(opt, 'funGetFillColor', null)
+        let funGetFillColor = rd.read('funGetFillColor')
         if (!isfun(funGetFillColor)) {
             let fun = oc.interp(kpGradientColor)
             funGetFillColor = (k, n) => {
@@ -1011,35 +985,20 @@ function calcContours(points, opt = {}) {
             }
         }
 
-        //fillOpacity
-        let fillOpacity = get(opt, 'fillOpacity', null)
-        if (!ispnum(fillOpacity)) {
-            fillOpacity = 0.2
-        }
-        fillOpacity = cdbl(fillOpacity)
+        //fillOpacity, 0至1, 0為有效值(帳本R-NUM)
+        let fillOpacity = rd.num('fillOpacity', 0.2, { use: 'ratio' }, 'a number from 0 to 1')
 
         //lineColor
-        let lineColor = get(opt, 'lineColor', null)
-        if (!isestr(lineColor)) {
-            lineColor = ''
-        }
+        let lineColor = rd('lineColor', '', isestr, 'a non-empty string', `''`)
 
         //funGetLineColor
-        let funGetLineColor = get(opt, 'funGetLineColor', null)
+        let funGetLineColor = rd.read('funGetLineColor')
 
-        //lineOpacity
-        let lineOpacity = get(opt, 'lineOpacity', null)
-        if (!ispnum(lineOpacity)) {
-            lineOpacity = 1
-        }
-        lineOpacity = cdbl(lineOpacity)
+        //lineOpacity, 0至1, 0為有效值
+        let lineOpacity = rd.num('lineOpacity', 1, { use: 'ratio' }, 'a number from 0 to 1')
 
-        //lineWidth
-        let lineWidth = get(opt, 'lineWidth', null)
-        if (!ispnum(lineWidth)) {
-            lineWidth = 1
-        }
-        lineWidth = cdbl(lineWidth)
+        //lineWidth, 0以上, 0為有效值
+        let lineWidth = rd.num('lineWidth', 1, { use: 'nonnegative' }, 'a non-negative number')
 
         //add style
         let ub = polygonSets.length - 1

@@ -604,7 +604,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="buildFindPointInTiff.mjs.html">buildFindPointInTiff.mjs</a>, <a href="buildFindPointInTiff.mjs.html#line58">line 58</a>
+        <a href="buildFindPointInTiff.mjs.html">buildFindPointInTiff.mjs</a>, <a href="buildFindPointInTiff.mjs.html#line59">line 59</a>
     </li></ul></dd>
     
 
@@ -674,7 +674,7 @@
 
         
 <div class="param-desc">
-    <p>回傳函數物件，包含init、isInit、getPoint函數。init為初始化，輸入inp與opt，無輸出，isInit為回傳是否初始化布林值，無輸入。getPoint為查詢點位於點陣圖內數值，輸入p與opt。</p>
+    <p>回傳函數物件，包含init、isInit、getPoint函數。init為初始化，輸入inp(ArrayBuffer、Uint8Array(只讀其byteOffset與byteLength所視範圍)或Blob)與opt(opt.type可指定'ab'、'u8a'、'blob'，其他非空字串拋錯)，無輸出，isInit為回傳是否初始化布林值，無輸入。getPoint為查詢點位於點陣圖內數值，輸入p([x,y]或{x,y}，x、y須為有效數字)與opt(opt.def為查無時之回傳字串，預設'unknow')；查詢點落於影像外或格值非有限數時回傳def。</p>
 </div>
 
 
@@ -718,7 +718,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="aggregatePoints.mjs.html">aggregatePoints.mjs</a>, <a href="aggregatePoints.mjs.html#line90">line 90</a>
+        <a href="aggregatePoints.mjs.html">aggregatePoints.mjs</a>, <a href="aggregatePoints.mjs.html#line89">line 89</a>
     </li></ul></dd>
     
 
@@ -828,7 +828,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入點物件陣列</p></td>
+            <td class="description last"><p>輸入點物件陣列；各點之x、y、z(依opt.keyX、keyY、keyZ)須為有效數字(含數字字串，分格與挑選以轉換值計算)，任一無效之點(含null、非數字字串、NaN、Infinity)略過、不輸出；回傳者為原點物件(不轉換其欄位)</p></td>
         </tr>
 
     
@@ -864,7 +864,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入網格x向最小座標數字</p></td>
+            <td class="description last"><p>輸入網格x向最小座標數字，須為有效數字</p></td>
         </tr>
 
     
@@ -900,7 +900,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入網格x向間距數字</p></td>
+            <td class="description last"><p>輸入網格x向間距數字，須大於0</p></td>
         </tr>
 
     
@@ -936,7 +936,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入網格y向最小座標數字</p></td>
+            <td class="description last"><p>輸入網格y向最小座標數字，須為有效數字</p></td>
         </tr>
 
     
@@ -972,7 +972,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入網格y向間距數字</p></td>
+            <td class="description last"><p>輸入網格y向間距數字，須大於0</p></td>
         </tr>
 
     
@@ -1012,7 +1012,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -1228,7 +1228,7 @@
 
         
 <div class="param-desc">
-    <p>回傳點物件陣列</p>
+    <p>回傳點物件陣列；ops非有效陣列拋'no ops'，xmin、ymin非有效數字或dx、dy非正數拋錯(固定訊息，不含輸入值)</p>
 </div>
 
 
@@ -1272,7 +1272,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="bufferMultiPolygon.mjs.html">bufferMultiPolygon.mjs</a>, <a href="bufferMultiPolygon.mjs.html#line135">line 135</a>
+        <a href="bufferMultiPolygon.mjs.html">bufferMultiPolygon.mjs</a>, <a href="bufferMultiPolygon.mjs.html#line134">line 134</a>
     </li></ul></dd>
     
 
@@ -1418,7 +1418,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入Buffer寬度數字</p></td>
+            <td class="description last"><p>輸入Buffer寬度數字，須為有效數字(含數字字串; Infinity、'0x10'等無效)，無效拋'invalid w: must be a valid number'</p></td>
         </tr>
 
     
@@ -1638,7 +1638,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcContours.mjs.html">calcContours.mjs</a>, <a href="calcContours.mjs.html#line639">line 639</a>
+        <a href="calcContours.mjs.html">calcContours.mjs</a>, <a href="calcContours.mjs.html#line638">line 638</a>
     </li></ul></dd>
     
 
@@ -2188,7 +2188,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入面顏色透明度數字，預設0.2</p></td>
+            <td class="description last"><p>輸入面顏色透明度數字，0至1，0為有效值，超出範圍或非有效數字改用預設0.2</p></td>
         </tr>
 
     
@@ -2308,7 +2308,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入線顏色透明度數字，預設1</p></td>
+            <td class="description last"><p>輸入線顏色透明度數字，0至1，0為有效值，超出範圍或非有效數字改用預設1</p></td>
         </tr>
 
     
@@ -2348,7 +2348,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入線寬度數字，預設1</p></td>
+            <td class="description last"><p>輸入線寬度數字，0以上，0為有效值，負值或非有效數字改用預設1</p></td>
         </tr>
 
     
@@ -2501,7 +2501,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcDelaunay.mjs.html">calcDelaunay.mjs</a>, <a href="calcDelaunay.mjs.html#line65">line 65</a>
+        <a href="calcDelaunay.mjs.html">calcDelaunay.mjs</a>, <a href="calcDelaunay.mjs.html#line69">line 69</a>
     </li></ul></dd>
     
 
@@ -2548,7 +2548,7 @@
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>let pslet olet rps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 283 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371, ext: 'abc' }, { x: 814, y: 252 }]r = calcDelaunay(ps)console.log(r)// => {//   triangles: [//     { n0: 5, n1: 7, n2: 9 },//     { n0: 7, n1: 3, n2: 9 },//     { n0: 9, n1: 3, n2: 5 },//     { n0: 8, n1: 4, n2: 3 },//     { n0: 3, n1: 4, n2: 5 },//     { n0: 7, n1: 8, n2: 3 },//     { n0: 5, n1: 0, n2: 7 },//     { n0: 0, n1: 1, n2: 7 },//     { n0: 5, n1: 6, n2: 0 },//     { n0: 0, n1: 6, n2: 1 }//   ]// }ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 283 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371, ext: 'abc' }, { x: 814, y: 252 }]o = calcDelaunay(ps, { withFinder: true })r = o.funFindIn({ x: 1151, y: 371 })console.log(r)// => 8r = o.funFindIn({ x: 1071, y: 371 }, { returnPoint: true })console.log(r)// => { x: 1151, y: 371, ext: 'abc' }r = o.funFindIn({ x: 1061, y: 371 })console.log(r)// => 4</code></pre>
+    <pre class="prettyprint"><code>let pslet olet rps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 283 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371, ext: 'abc' }, { x: 814, y: 252 }]r = calcDelaunay(ps)console.log(r)// => {//   triangles: [//     { n0: 5, n1: 7, n2: 9 },//     { n0: 7, n1: 3, n2: 9 },//     { n0: 9, n1: 3, n2: 5 },//     { n0: 8, n1: 4, n2: 3 },//     { n0: 3, n1: 4, n2: 5 },//     { n0: 7, n1: 8, n2: 3 },//     { n0: 5, n1: 0, n2: 7 },//     { n0: 0, n1: 1, n2: 7 },//     { n0: 5, n1: 6, n2: 0 },//     { n0: 0, n1: 6, n2: 1 },//     { n0: 4, n1: 6, n2: 5 },//     { n0: 6, n1: 2, n2: 1 },//     { n0: 1, n1: 2, n2: 7 }//   ]// }ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 283 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371, ext: 'abc' }, { x: 814, y: 252 }]o = calcDelaunay(ps, { withFinder: true })r = o.funFindIn({ x: 1151, y: 371 })console.log(r)// => 8r = o.funFindIn({ x: 1071, y: 371 }, { returnPoint: true })console.log(r)// => { x: 1151, y: 371, ext: 'abc' }r = o.funFindIn({ x: 1061, y: 371 })console.log(r)// => 4</code></pre>
 
 
 
@@ -2611,7 +2611,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列</p></td>
+            <td class="description last"><p>輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列；x、y非有效數字之點略過</p></td>
         </tr>
 
     
@@ -2651,7 +2651,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -2794,7 +2794,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入是否多回傳查詢x,y座標所在網格函數布林值，預設false</p></td>
+            <td class="description last"><p>輸入是否多回傳查詢x,y座標所在網格函數布林值，預設false。回傳之funFindIn(p, opt)查詢最近點：p.x、p.y須為有效數字(否則拋固定訊息之錯誤)；預設回傳該點於有效點(略過無效點後，順序同輸入)中之指標，opt.returnPoint為true時回傳對應之原始點</p></td>
         </tr>
 
     
@@ -2867,7 +2867,7 @@
 
         
 <div class="param-desc">
-    <p>回傳三角網格資訊物件，triangles為三角網格之節點指標，若發生錯誤則回傳錯誤訊息物件</p>
+    <p>回傳三角網格資訊物件，triangles列出全部三角形，各三角形之n0、n1、n2為有效點(略過無效點後，順序同輸入；全部點有效時即輸入指標)之指標，相異點不足3個時為空陣列；若無任何有效點則回傳錯誤訊息物件{err}</p>
 </div>
 
 
@@ -3021,7 +3021,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列</p></td>
+            <td class="description last"><p>輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列；x、y非有效數字之點略過</p></td>
         </tr>
 
     
@@ -3061,7 +3061,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -3204,7 +3204,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入自動計算外框邊界的x,y上下限放大比例，預設1.1</p></td>
+            <td class="description last"><p>輸入自動計算外框邊界的x,y上下限放大比例，須大於0，無效改用預設1.1</p></td>
         </tr>
 
     
@@ -3217,7 +3217,7 @@
             <td class="type">
             
                 
-<span class="param-type">Array</span>
+<span class="param-type">Object</span>
 
 
 
@@ -3239,12 +3239,12 @@
             
                 <td class="default">
                 
-                    <code>[]</code>
+                    <code>null</code>
                 
                 </td>
             
 
-            <td class="description last"><p>輸入外框邊界，為左上右下的2點座標，若有輸入則強制取消scaleBox，預設[]</p></td>
+            <td class="description last"><p>輸入外框邊界物件{xb0,yb0,xb1,yb1}(左下與右上之座標)，若有輸入非空物件則強制取消scaleBox，四值皆須為有效數字否則拋錯，預設null</p></td>
         </tr>
 
     
@@ -3284,7 +3284,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入是否多回傳查詢x,y座標所在網格函數布林值，預設false</p></td>
+            <td class="description last"><p>輸入是否多回傳查詢x,y座標所在網格函數布林值，預設false。回傳之funFindIn(p, opt)查詢最近點：p.x、p.y須為有效數字(否則拋固定訊息之錯誤)；預設回傳該點於有效點(略過無效點後，順序同輸入)中之指標，opt.returnPoint為true時回傳對應之原始點</p></td>
         </tr>
 
     
@@ -3357,7 +3357,7 @@
 
         
 <div class="param-desc">
-    <p>回傳多邊形網格資訊物件，nodes為多邊形網格之節點，polygons為多邊形網格之節點指標，其位置係基於points產生，故順序亦對應points，若發生錯誤則回傳錯誤訊息物件</p>
+    <p>回傳多邊形網格資訊物件，nodes為多邊形網格之節點，polygons依有效點(略過無效點後，順序同輸入)之順序列出各點區塊之節點指標，polygons[i]恆對應第i個有效點(與funFindIn回傳之指標一致)；重合點只有其中一個(即funFindIn回傳者)有區塊，區塊整個落在外框外之點亦無區塊，無區塊之點以空陣列[]佔位；若無任何有效點則回傳錯誤訊息物件{err}</p>
 </div>
 
 
@@ -3727,7 +3727,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="clipPolygon.mjs.html">clipPolygon.mjs</a>, <a href="clipPolygon.mjs.html#line73">line 73</a>
+        <a href="clipPolygon.mjs.html">clipPolygon.mjs</a>, <a href="clipPolygon.mjs.html#line74">line 74</a>
     </li></ul></dd>
     
 
@@ -3976,7 +3976,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入 polybooljs 計算容許誤差</p></td>
+            <td class="description last"><p>輸入 polybooljs 計算容許誤差，須大於0，無效改用預設</p></td>
         </tr>
 
     
@@ -4196,7 +4196,7 @@
 
             
 
-            <td class="description last"><p>輸入座標(x,y)陣列</p></td>
+            <td class="description last"><p>輸入座標(x,y)陣列，長度須為2且兩元素皆為有效數字(含數字字串，轉值後使用)；其餘(非陣列含{x,y}物件與TypedArray、長度非2、元素無效)一律拋錯'invalid ps: must be an array of 2 valid numbers'</p></td>
         </tr>
 
     
@@ -4490,7 +4490,7 @@ console.log(r)
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="findPointInKpBoxPolygons.mjs.html">findPointInKpBoxPolygons.mjs</a>, <a href="findPointInKpBoxPolygons.mjs.html#line60">line 60</a>
+        <a href="findPointInKpBoxPolygons.mjs.html">findPointInKpBoxPolygons.mjs</a>, <a href="findPointInKpBoxPolygons.mjs.html#line58">line 58</a>
     </li></ul></dd>
     
 
@@ -4939,7 +4939,7 @@ console.log(r)
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="findPointInKpFeature.mjs.html">findPointInKpFeature.mjs</a>, <a href="findPointInKpFeature.mjs.html#line116">line 116</a>
+        <a href="findPointInKpFeature.mjs.html">findPointInKpFeature.mjs</a>, <a href="findPointInKpFeature.mjs.html#line114">line 114</a>
     </li></ul></dd>
     
 
@@ -5388,7 +5388,7 @@ console.log(r)
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="findPointInKpPolygons.mjs.html">findPointInKpPolygons.mjs</a>, <a href="findPointInKpPolygons.mjs.html#line58">line 58</a>
+        <a href="findPointInKpPolygons.mjs.html">findPointInKpPolygons.mjs</a>, <a href="findPointInKpPolygons.mjs.html#line56">line 56</a>
     </li></ul></dd>
     
 
@@ -6387,7 +6387,7 @@ console.log(r)
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="fixGeometryMultiPolygon.mjs.html">fixGeometryMultiPolygon.mjs</a>, <a href="fixGeometryMultiPolygon.mjs.html#line152">line 152</a>
+        <a href="fixGeometryMultiPolygon.mjs.html">fixGeometryMultiPolygon.mjs</a>, <a href="fixGeometryMultiPolygon.mjs.html#line151">line 151</a>
     </li></ul></dd>
     
 
@@ -6640,7 +6640,7 @@ console.log(r)
                 </td>
             
 
-            <td class="description last"><p>輸入Buffer寬度數字，預設0.0001</p></td>
+            <td class="description last"><p>輸入Buffer寬度數字，須為有效數字(含數字字串; Infinity、'0x10'等無效)，無效改用預設0.0001</p></td>
         </tr>
 
     
@@ -6758,7 +6758,7 @@ console.log(r)
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="flattenMultiPolygon.mjs.html">flattenMultiPolygon.mjs</a>, <a href="flattenMultiPolygon.mjs.html#line93">line 93</a>
+        <a href="flattenMultiPolygon.mjs.html">flattenMultiPolygon.mjs</a>, <a href="flattenMultiPolygon.mjs.html#line94">line 94</a>
     </li></ul></dd>
     
 
@@ -8424,7 +8424,7 @@ console.log(JSON.stringify(r))
                 </td>
             
 
-            <td class="description last"><p>輸入面積是否取絕對值，預設true</p></td>
+            <td class="description last"><p>輸入面積是否取絕對值，預設true；rs內非「長度2之陣列且兩元素皆為有效數字」之項略過</p></td>
         </tr>
 
     
@@ -8501,7 +8501,7 @@ console.log(JSON.stringify(r))
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getBox.mjs.html">getBox.mjs</a>, <a href="getBox.mjs.html#line110">line 110</a>
+        <a href="getBox.mjs.html">getBox.mjs</a>, <a href="getBox.mjs.html#line109">line 109</a>
     </li></ul></dd>
     
 
@@ -8621,7 +8621,7 @@ console.log(JSON.stringify(r))
 
         
 <div class="param-desc">
-    <p>回傳外接矩形範圍物件</p>
+    <p>回傳外接矩形範圍物件{xmin,ymin,xmax,ymax}，非有限數(含NaN、Infinity)者為null</p>
 </div>
 
 
@@ -8665,7 +8665,7 @@ console.log(JSON.stringify(r))
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getBoxFromGeojson.mjs.html">getBoxFromGeojson.mjs</a>, <a href="getBoxFromGeojson.mjs.html#line114">line 114</a>
+        <a href="getBoxFromGeojson.mjs.html">getBoxFromGeojson.mjs</a>, <a href="getBoxFromGeojson.mjs.html#line113">line 113</a>
     </li></ul></dd>
     
 
@@ -8911,7 +8911,7 @@ console.log(JSON.stringify(r))
 
         
 <div class="param-desc">
-    <p>回傳外接矩形範圍物件</p>
+    <p>回傳外接矩形範圍物件{xmin,ymin,xmax,ymax}，非有限數(含NaN、Infinity)者為null</p>
 </div>
 
 
@@ -10162,7 +10162,7 @@ console.log(JSON.stringify(r))
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>let plet rtry {    p = [[[[[1, 2.5], [1.1, 2.3]]]]]    r = getPointDepth(p)}catch (err) {    r = err.message}console.log(r)// => invalid p[[[[[[1,2.5],[1.1,2.3]]]]]]p = [[[[1, 2.5], [1.1, 2.3]]]]r = getPointDepth(p)console.log(r)// => 3p = [[[[1, 2.5]]]]r = getPointDepth(p)console.log(r)// => 3p = [[[1, 2.5]]]r = getPointDepth(p)console.log(r)// => 2p = [[1, 2.5]]r = getPointDepth(p)console.log(r)// => 1try {    p = [{ x: 1, y: 2.5 }]    r = getPointDepth(p)}catch (err) {    r = err.message}console.log(r)// => invalid p[[{"x":1,"y":2.5}]]</code></pre>
+    <pre class="prettyprint"><code>let plet rtry {    p = [[[[[1, 2.5], [1.1, 2.3]]]]]    r = getPointDepth(p)}catch (err) {    r = err.message}console.log(r)// => invalid p: must be coordinates with a point depth from 0 to 3p = [[[[1, 2.5], [1.1, 2.3]]]]r = getPointDepth(p)console.log(r)// => 3p = [[[[1, 2.5]]]]r = getPointDepth(p)console.log(r)// => 3p = [[[1, 2.5]]]r = getPointDepth(p)console.log(r)// => 2p = [[1, 2.5]]r = getPointDepth(p)console.log(r)// => 1try {    p = [{ x: 1, y: 2.5 }]    r = getPointDepth(p)}catch (err) {    r = err.message}console.log(r)// => invalid p: must be coordinates with a point depth from 0 to 3</code></pre>
 
 
 
@@ -11599,7 +11599,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="interp2Grid.mjs.html">interp2Grid.mjs</a>, <a href="interp2Grid.mjs.html#line85">line 85</a>
+        <a href="interp2Grid.mjs.html">interp2Grid.mjs</a>, <a href="interp2Grid.mjs.html#line93">line 93</a>
     </li></ul></dd>
     
 
@@ -11745,7 +11745,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
                 </td>
             
 
-            <td class="description last"><p>輸入網格x向最小座標數字</p></td>
+            <td class="description last"><p>輸入網格x向最小座標數字，須為有效數字(數字字串轉值使用)</p></td>
         </tr>
 
     
@@ -11781,7 +11781,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
                 </td>
             
 
-            <td class="description last"><p>輸入網格x向最大座標數字</p></td>
+            <td class="description last"><p>輸入網格x向最大座標數字，須為有效數字且不小於xmin</p></td>
         </tr>
 
     
@@ -11817,7 +11817,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
                 </td>
             
 
-            <td class="description last"><p>輸入網格x向間距數字</p></td>
+            <td class="description last"><p>輸入網格x向間距數字，須大於0且足以使x座標累加前進(大於|xmin|、|xmax|較大者乘Number.EPSILON)</p></td>
         </tr>
 
     
@@ -11853,7 +11853,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
                 </td>
             
 
-            <td class="description last"><p>輸入網格y向最小座標數字</p></td>
+            <td class="description last"><p>輸入網格y向最小座標數字，須為有效數字</p></td>
         </tr>
 
     
@@ -11889,7 +11889,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
                 </td>
             
 
-            <td class="description last"><p>輸入網格y向最大座標數字</p></td>
+            <td class="description last"><p>輸入網格y向最大座標數字，須為有效數字且不小於ymin</p></td>
         </tr>
 
     
@@ -11925,7 +11925,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
                 </td>
             
 
-            <td class="description last"><p>輸入網格y向間距數字</p></td>
+            <td class="description last"><p>輸入網格y向間距數字，須大於0且足以使y座標累加前進</p></td>
         </tr>
 
     
@@ -11965,7 +11965,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -12188,7 +12188,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
                 </td>
             
 
-            <td class="description last"><p>輸入確認點座標(x,y)是否有效函數，回傳布林值，可使用Promise回傳，預設(x,y)=&gt;{return true}</p></td>
+            <td class="description last"><p>輸入確認點座標(x,y)是否有效函數，回傳布林值，可使用Promise回傳，回傳假值之格點為遮罩格：不送入funKriging與funAdjust，grds內其值為null(returnGrid為false時不列入)，預設(x,y)=&gt;{return true}</p></td>
         </tr>
 
     
@@ -12741,7 +12741,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
 
         
 <div class="param-desc">
-    <p>回傳規則網格物件，物件內grds為規則網格之二維陣列</p>
+    <p>回傳規則網格物件，物件內grds為規則網格之二維陣列(遮罩格為null)，zmin、zmax只取有效數字之格值(null等不參與)，無任何有效值時為null；參數無效時reject，訊息為固定詞彙(例如'invalid dx: must be a positive number')，不含輸入值；funKriging回傳{ err }時reject：err為內建interp2Kriging之固定訊息者訊息為'funKriging returned an error: <err>'(例如數據點全無效時'funKriging returned an error: psSrc has no effective data')，其他err(自給funKriging者可能含資料值)訊息僅'funKriging returned an error'；兩者皆將原err置於Error之errKriging欄位</p>
 </div>
 
 
@@ -12788,7 +12788,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="interp2Kriging.mjs.html">interp2Kriging.mjs</a>, <a href="interp2Kriging.mjs.html#line237">line 237</a>
+        <a href="interp2Kriging.mjs.html">interp2Kriging.mjs</a>, <a href="interp2Kriging.mjs.html#line235">line 235</a>
     </li></ul></dd>
     
 
@@ -12898,7 +12898,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
                 </td>
             
 
-            <td class="description last"><p>輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列</p></td>
+            <td class="description last"><p>輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列；x、y、z非有效數字(含Infinity、'0x10')之點略過，內插值非有限數時z為null</p></td>
         </tr>
 
     
@@ -13541,10 +13541,10 @@ delaunator之結果有反向(折疊)之三角形(極小群時可發生)而簡單
 (4)內插點與原始點座標相同(浮點相等)者: 該原始點權重1, method為'vertex', 仍呼叫funInterpFragment與funInterpFragments; 回傳z為該原始點之z經正規化往返(浮點可有極小誤差);
 (5)原始點座標相同(浮點相等)者只保留輸入順序最後一個參與內插(同1.1.27「同座標有多個原始點者取最後一個」), 其餘不會出現在回呼中; 座標不同者(含極近者)皆參與內插;
 (6)原始點不足3個相異點或全部共線(凸包寬度不大於正方形邊長之1e-9倍): opt.limitInsideHull為true時除與原始點座標相同者外皆回傳z為null(同1.1.27); 為false時沿原始點所在直線線性內插(直線取x或y範圍較大之軸上兩端點之連線; 內插點與原始點皆投影至該直線, 取前後兩投影位置之原始點依位置線性分配權重, 投影位置相同之原始點均分, 超出兩端者取端點; 只有1個相異點時為該點), method為'line';
-(7)原始點之座標範圍溢位或含非有限數(如Infinity)、或內插點之內部座標非有限數者無法判斷, 回傳z為null, 並呼叫opt.funInterpError;
+(7)原始點之座標範圍溢位、或內插點之內部座標非有限數者無法判斷, 回傳z為null, 並呼叫opt.funInterpError(原始點與內插點之x、y、z含非有效數字〔含Infinity〕者於清理時即略過, 見(10));
 (8)內插點重複(座標相同)者各自計算, 各indTar皆呼叫回呼; 回呼回傳值影響該點之z, 有狀態之回呼(依呼叫次數或順序而變)其結果隨呼叫順序而變;
 (9)回呼之ps只列權重大於0之原始點(故可只有1個, 如與原始點同座標或投影落於凸包頂點); 線性權重之method('vertex'、'hullEdge'、'projection'、'line')無面積可言, area等於areaRatio, areaTotal為1;
-(10)indSrc為psSrc中x、y、z皆為數字之有效點依原順序之指標, indTar為psTar中x、y皆為數字之有效點依原順序之指標(同1.1.27);
+(10)indSrc為psSrc中x、y、z皆為有效數字(含數字字串; Infinity、'0x10'等無效)之點依原順序之指標, indTar為psTar中x、y皆為有效數字之點依原順序之指標, 其餘點略過、不輸出;
 (11)凸包內外之判定: 由最近原始點周圍之三角形以精確orient2d走訪至包含內插點之三角形, 走出凸包邊者為凸包外, 恰在凸包邊上者為凸包邊上; 凸包外者之容許值以至最近凸包邊(線段)之歐氏距離判定; 無凸包面積(共線)之判定同1.1.27(_makeHullTester);
 (12)翻邊修正達上限仍有違反Delaunay條件之邊(精確判定下不應發生)時, 除與原始點同座標者外一律回傳null並呼叫opt.funInterpError(reason為'triangulationNotDelaunay'); 回呼函數拋錯時該點回傳null並以console.log輸出錯誤(同1.1.27); funInterpFragment或funInterpFragments回傳非有限數(含NaN、Infinity、null、字串)時該點回傳null(1.1.27會輸出NaN、Infinity或把null當0加總);
 (13)內部座標之絕對值超過1e100(遠在凸包外)之內插點直接投影(同(3)), 不經三角網走訪(免判定式運算溢位)</p>
@@ -13554,7 +13554,7 @@ delaunator之結果有反向(折疊)之三角形(極小群時可發生)而簡單
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="interp2NaturalNeighbor.mjs.html">interp2NaturalNeighbor.mjs</a>, <a href="interp2NaturalNeighbor.mjs.html#line414">line 414</a>
+        <a href="interp2NaturalNeighbor.mjs.html">interp2NaturalNeighbor.mjs</a>, <a href="interp2NaturalNeighbor.mjs.html#line413">line 413</a>
     </li></ul></dd>
     
 
@@ -14168,7 +14168,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="interp2Normalize.mjs.html">interp2Normalize.mjs</a>, <a href="interp2Normalize.mjs.html#line55">line 55</a>
+        <a href="interp2Normalize.mjs.html">interp2Normalize.mjs</a>, <a href="interp2Normalize.mjs.html#line53">line 53</a>
     </li></ul></dd>
     
 
@@ -14541,7 +14541,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，預設1</p></td>
+            <td class="description last"><p>輸入正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，非有效數字改用預設1，小於等於0拋錯</p></td>
         </tr>
 
     
@@ -14618,7 +14618,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="interp2Raster.mjs.html">interp2Raster.mjs</a>, <a href="interp2Raster.mjs.html#line78">line 78</a>
+        <a href="interp2Raster.mjs.html">interp2Raster.mjs</a>, <a href="interp2Raster.mjs.html#line77">line 77</a>
     </li></ul></dd>
     
 
@@ -14728,7 +14728,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列</p></td>
+            <td class="description last"><p>輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列；x、y、z須為有效數字(含數字字串)，網格範圍取有效之x、y，無任何有效x或y時reject('invalid ops: must contain valid x and y coordinates')</p></td>
         </tr>
 
     
@@ -14768,7 +14768,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -14991,7 +14991,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入網格x向間距數字，預設0.000979087，基於WGS84經緯度之數據點，代表約100m</p></td>
+            <td class="description last"><p>輸入網格x向間距數字，須大於0，無效改用預設0.000979087，基於WGS84經緯度之數據點，代表約100m</p></td>
         </tr>
 
     
@@ -15031,7 +15031,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入網格y向間距數字，預設0.000906247，基於WGS84經緯度之數據點，代表約100m</p></td>
+            <td class="description last"><p>輸入網格y向間距數字，須大於0，無效改用預設0.000906247，基於WGS84經緯度之數據點，代表約100m</p></td>
         </tr>
 
     
@@ -15071,7 +15071,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入先聚合時網格x向間距數字，預設opt.dx*2</p></td>
+            <td class="description last"><p>輸入先聚合時網格x向間距數字，須大於0，未給或無效改用opt.dx*2</p></td>
         </tr>
 
     
@@ -15111,7 +15111,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入先聚合時網格y向間距數字，預設opt.dy*2</p></td>
+            <td class="description last"><p>輸入先聚合時網格y向間距數字，須大於0，未給或無效改用opt.dy*2</p></td>
         </tr>
 
     
@@ -15544,7 +15544,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
 
         
 <div class="param-desc">
-    <p>回傳規則網格物件，物件內grds為規則網格之二維陣列</p>
+    <p>回傳規則網格物件，物件內grds為規則網格之二維陣列；funKriging回傳{ err }時reject(同interp2Grid：訊息'funKriging returned an error'，內建interp2Kriging之固定訊息附於其後，原err置於Error之errKriging欄位)</p>
 </div>
 
 
@@ -15914,7 +15914,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="intersectPolygon.mjs.html">intersectPolygon.mjs</a>, <a href="intersectPolygon.mjs.html#line79">line 79</a>
+        <a href="intersectPolygon.mjs.html">intersectPolygon.mjs</a>, <a href="intersectPolygon.mjs.html#line80">line 80</a>
     </li></ul></dd>
     
 
@@ -16163,7 +16163,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入 polybooljs 計算容許誤差</p></td>
+            <td class="description last"><p>輸入 polybooljs 計算容許誤差，須大於0，無效改用預設</p></td>
         </tr>
 
     
@@ -17220,7 +17220,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="isPointInPolygons.mjs.html">isPointInPolygons.mjs</a>, <a href="isPointInPolygons.mjs.html#line56">line 56</a>
+        <a href="isPointInPolygons.mjs.html">isPointInPolygons.mjs</a>, <a href="isPointInPolygons.mjs.html#line54">line 54</a>
     </li></ul></dd>
     
 
@@ -17669,7 +17669,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="normalizeArray.mjs.html">normalizeArray.mjs</a>, <a href="normalizeArray.mjs.html#line294">line 294</a>
+        <a href="normalizeArray.mjs.html">normalizeArray.mjs</a>, <a href="normalizeArray.mjs.html#line293">line 293</a>
     </li></ul></dd>
     
 
@@ -17763,7 +17763,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
 
             
 
-            <td class="description last"><p>輸入資料陣列，為[x1,x2,...]之一維陣列，或[[x1,y1],[x2,y2],...]之二維陣列</p></td>
+            <td class="description last"><p>輸入資料陣列，為[x1,x2,...]之一維陣列，或[[x1,y1],[x2,y2],...]之二維陣列；非有效數字(含Infinity、'0x10')之元素(二維時為整列)略過，數字字串轉值</p></td>
         </tr>
 
     
@@ -17836,7 +17836,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="ptXYtoObj.mjs.html">ptXYtoObj.mjs</a>, <a href="ptXYtoObj.mjs.html#line35">line 35</a>
+        <a href="ptXYtoObj.mjs.html">ptXYtoObj.mjs</a>, <a href="ptXYtoObj.mjs.html#line34">line 34</a>
     </li></ul></dd>
     
 
@@ -17949,7 +17949,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入點陣列或點物件，為[x,y]或{x,y}</p></td>
+            <td class="description last"><p>輸入點陣列或點物件，為[x,y]或{x,y}；x、y須為有效數字(含數字字串，回傳轉換後之數值)，任一無效(含Infinity、'0x10')回傳{}</p></td>
         </tr>
 
     
@@ -18279,7 +18279,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入點陣列，為[{x:x1,y:y1,z:z1,v:v1},{x:x2,y:y2,z:z2,v:v2},...]點物件之陣列，或[[x1,y1,z1,v1],[x2,y2,z2,v2],...]點座標陣列之陣列</p></td>
+            <td class="description last"><p>輸入點陣列，為[{x:x1,y:y1,z:z1,v:v1},{x:x2,y:y2,z:z2,v:v2},...]點物件之陣列，或[[x1,y1,z1,v1],[x2,y2,z2,v2],...]點座標陣列之陣列；x、y、z、v須為有效數字(含數字字串，回傳轉換後之數值)，任一無效(含Infinity、'0x10'、非數字字串)之點略過；非陣列或空陣列回傳[]</p></td>
         </tr>
 
     
@@ -18769,7 +18769,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列，或[[x1,y1,z1],[x2,y2,z2],...]點座標陣列之陣列</p></td>
+            <td class="description last"><p>輸入點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列，或[[x1,y1,z1],[x2,y2,z2],...]點座標陣列之陣列；x、y、z須為有效數字(含數字字串，回傳轉換後之數值)，任一無效(含Infinity、'0x10'、非數字字串)之點略過；非陣列或空陣列回傳[]</p></td>
         </tr>
 
     
@@ -19219,7 +19219,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入點陣列，為[{x:x1,y:y1},{x:x2,y:y2},...]點物件之陣列，或[[x1,y1],[x2,y2],...]點座標陣列之陣列</p></td>
+            <td class="description last"><p>輸入點陣列，為[{x:x1,y:y1},{x:x2,y:y2},...]點物件之陣列，或[[x1,y1],[x2,y2],...]點座標陣列之陣列；x、y須為有效數字(含數字字串，回傳轉換後之數值)，任一無效(含Infinity、'0x10'、非數字字串)之點略過；非陣列或空陣列回傳[]</p></td>
         </tr>
 
     
@@ -19629,7 +19629,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入點陣列，為[{x:x1},{x:x2},...]點物件之陣列，或[[x1],[x2],...]點座標陣列之陣列</p></td>
+            <td class="description last"><p>輸入點陣列，為[{x:x1},{x:x2},...]點物件之陣列，或[[x1],[x2],...]點座標陣列之陣列；x須為有效數字(含數字字串，回傳轉換後之數值)，任一無效(含Infinity、'0x10'、非數字字串)之點略過；非陣列或空陣列回傳[]</p></td>
         </tr>
 
     
@@ -19889,7 +19889,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="simplifyMultiPolygon.mjs.html">simplifyMultiPolygon.mjs</a>, <a href="simplifyMultiPolygon.mjs.html#line131">line 131</a>
+        <a href="simplifyMultiPolygon.mjs.html">simplifyMultiPolygon.mjs</a>, <a href="simplifyMultiPolygon.mjs.html#line130">line 130</a>
     </li></ul></dd>
     
 
@@ -20142,7 +20142,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入簡化容許值數字，代表點到線的最大允許距離，故跟座標係有關，預設0.005</p></td>
+            <td class="description last"><p>輸入簡化容許值數字，代表點到線的最大允許距離，故跟座標係有關，非有效數字改用預設0.005</p></td>
         </tr>
 
     
@@ -20259,7 +20259,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="splineMultiPolygon.mjs.html">splineMultiPolygon.mjs</a>, <a href="splineMultiPolygon.mjs.html#line36">line 36</a>
+        <a href="splineMultiPolygon.mjs.html">splineMultiPolygon.mjs</a>, <a href="splineMultiPolygon.mjs.html#line35">line 35</a>
     </li></ul></dd>
     
 
@@ -20512,7 +20512,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入曲線解析度數字，代表每段曲線細分多少距離，預設10000</p></td>
+            <td class="description last"><p>輸入曲線解析度數字，代表每段曲線細分多少距離，非有效數字改用預設10000</p></td>
         </tr>
 
     
@@ -20552,7 +20552,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入曲線緊繃程度數字，0為平滑，代表取最小彎曲度，1為折線，代表切線指定很長會比較有彎度，預設0.05</p></td>
+            <td class="description last"><p>輸入曲線緊繃程度數字，0為平滑，代表取最小彎曲度，1為折線，代表切線指定很長會比較有彎度，非有效數字改用預設0.05</p></td>
         </tr>
 
     
@@ -21573,7 +21573,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="unionPolygon.mjs.html">unionPolygon.mjs</a>, <a href="unionPolygon.mjs.html#line79">line 79</a>
+        <a href="unionPolygon.mjs.html">unionPolygon.mjs</a>, <a href="unionPolygon.mjs.html#line80">line 80</a>
     </li></ul></dd>
     
 
@@ -21822,7 +21822,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入 polybooljs 計算容許誤差</p></td>
+            <td class="description last"><p>輸入 polybooljs 計算容許誤差，須大於0，無效改用預設</p></td>
         </tr>
 
     
@@ -21899,14 +21899,14 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
 <p>座標系統: opt.typeModel為'geographic'時寫入GTModelTypeGeoKey=2與GeographicTypeGeoKey(GeoTIFF 1.1之GeodeticCRSGeoKey), 為'projected'時寫入GTModelTypeGeoKey=1與ProjectedCSTypeGeoKey(GeoTIFF 1.1之ProjectedCRSGeoKey), 值皆為opt.typeGeoKey; 不檢查代碼是否確為地理或投影座標系統</p>
 <p>輸出為單波段、不壓縮之32位元浮點數(IEEE float32)GeoTIFF, 像素值即grds之值(可為小數、負數或大於255), 惟精度為float32(例如0.1讀回為0.10000000149011612)</p>
 <p>grds之值依Float32Array轉型: null寫為0, undefined與NaN寫為NaN; 不寫NoData標籤(GDAL_NODATA)</p>
-<p>參數無效時回傳reject且不寫檔: xmin、ymin非數字, dx、dy非正數, xnum、ynum非正整數, opt.typeModel非'geographic'或'projected', 或opt.typeModel為'projected'而opt.typeGeoKey非1至65535之整數</p>
+<p>參數無效時回傳reject且不寫檔: xmin、ymin非有效數字(數字或十進位數字字串; Infinity、'0x10'無效), dx、dy非大於0之有效數字, xnum、ynum非正整數, opt.typeModel非'geographic'或'projected', 或opt.typeModel為'projected'而opt.typeGeoKey非1至65535之整數; 訊息為固定詞彙(例如'invalid dx: must be a positive number'), 不含輸入值</p>
 <p>Unit Test: <a href="https://github.com/yuda-lyu/w-gis/blob/master/test/unit-writeTiff.test.mjs">Github</a></p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="writeTiff.mjs.html">writeTiff.mjs</a>, <a href="writeTiff.mjs.html#line65">line 65</a>
+        <a href="writeTiff.mjs.html">writeTiff.mjs</a>, <a href="writeTiff.mjs.html#line63">line 63</a>
     </li></ul></dd>
     
 
@@ -22558,7 +22558,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sat Dec 05 2026 16:00:40 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 11:28:47 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

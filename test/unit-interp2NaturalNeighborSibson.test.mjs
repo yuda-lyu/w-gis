@@ -558,16 +558,18 @@ describe(`interp2NaturalNeighbor 回呼、選項與查詢點之例外(外審 agy
         try {
             console.warn = (...a) => warns.push(a.join(' '))
             console.log = (...a) => logs.push(a.join(' '))
-            let qs = [{ x: 243, y: 207 }, { x: Infinity, y: 207 }]
+            //原始點縮為約1e-30之範圍, 使有限之查詢座標1e300經內部座標換算溢位(帳本R-NN2-g; Infinity查詢點依R-NUM已略過)
+            let tiny = ps.map((p) => ({ x: p.x * 1e-33, y: p.y * 1e-33, z: p.z }))
+            let qs = [{ x: 243e-33, y: 207e-33 }, { x: 1e300, y: 207e-33 }]
             for (let v of ['f', 1, {}, null]) {
                 warns = []
-                let r = fn(ps, qs, { funInterpError: v })
+                let r = fn(tiny, qs, { funInterpError: v })
                 assert.strict.equal(r[1].z, null)
                 assert.strict.equal(warns.length, 1, `funInterpError=${v}`)
                 assert.ok(warns[0].includes('nonFiniteCoordinate:1'), warns[0])
             }
             warns = []
-            let r = fn(ps, qs, {
+            let r = fn(tiny, qs, {
                 funInterpError: () => {
                     throw new Error('cb')
                 }
@@ -583,15 +585,19 @@ describe(`interp2NaturalNeighbor 回呼、選項與查詢點之例外(外審 agy
         }
     })
 
-    //spec: JSDoc 可內插範圍(10): indTar為psTar中x、y皆為數字之有效點依原順序之指標(無效點略過, 同1.1.27); (7)座標非有限數者null並告知
-    it(`查詢點陣列含無效點: 非數字者略過(輸出不含), Infinity者為null並告知nonFiniteCoordinate`, async function() {
+    //spec: JSDoc 可內插範圍(10): indTar為psTar中x、y皆為有效數字之點依原順序之指標(非有效數字含Infinity者略過); (7)內部座標非有限數者null並告知
+    it(`查詢點陣列含無效點: 非有效數字者(含Infinity)略過, 內部座標溢位者為null並告知nonFiniteCoordinate`, async function() {
         let fn = await getFn()
         let errs = []
-        let r = fn(ps, [{ x: 243, y: 207 }, { x: NaN, y: 207 }, { x: 'a', y: 207 }, { x: Infinity, y: 207 }, { x: 283, y: 207 }], { funInterpError: (e) => errs.push(e) })
-        assert.strict.equal(r.length, 3)
-        assert.strict.deepStrictEqual(r.map((v) => v.x), [243, Infinity, 283])
-        assert.strict.equal(r[1].z, null)
-        assert.ok(Number.isFinite(r[0].z) && Number.isFinite(r[2].z))
+        let r = fn(ps, [{ x: 243, y: 207 }, { x: NaN, y: 207 }, { x: 'a', y: 207 }, { x: Infinity, y: 207 }, { x: '0x10', y: 207 }, { x: 283, y: 207 }], { funInterpError: (e) => errs.push(e) })
+        assert.strict.deepStrictEqual(r.map((v) => v.x), [243, 283])
+        assert.ok(Number.isFinite(r[0].z) && Number.isFinite(r[1].z))
+        assert.strict.equal(errs.length, 0)
+        let tiny = ps.map((p) => ({ x: p.x * 1e-33, y: p.y * 1e-33, z: p.z }))
+        let r2 = fn(tiny, [{ x: 243e-33, y: 207e-33 }, { x: 'a', y: 207e-33 }, { x: 1e300, y: 207e-33 }], { funInterpError: (e) => errs.push(e) })
+        assert.strict.equal(r2.length, 2)
+        assert.ok(Number.isFinite(r2[0].z))
+        assert.strict.equal(r2[1].z, null)
         assert.strict.deepStrictEqual(errs.map((e) => [e.indTar, e.reason]), [[1, 'nonFiniteCoordinate']])
     })
 

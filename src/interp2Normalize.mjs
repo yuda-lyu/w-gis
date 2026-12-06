@@ -2,10 +2,8 @@ import get from 'lodash-es/get.js'
 import map from 'lodash-es/map.js'
 import min from 'lodash-es/min.js'
 import max from 'lodash-es/max.js'
-import isNumber from 'lodash-es/isNumber.js'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import normalizeArray from './normalizeArray.mjs'
 
 
@@ -23,7 +21,7 @@ import normalizeArray from './normalizeArray.mjs'
  * @param {String} [opt.keyY='y'] 輸入點物件之y欄位字串，為座標，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z欄位字串，為觀測值，預設'z'
  * @param {String} [opt.keyInd='ind'] 輸入點物件之ind欄位字串，正規化後可反查原始數據之指標，預設'ind'
- * @param {Number} [opt.scale=1] 輸入正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，預設1
+ * @param {Number} [opt.scale=1] 輸入正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，非有效數字改用預設1，小於等於0拋錯
  * @returns {Object} 回傳正規化數據物件
  * @example
  *
@@ -80,10 +78,7 @@ function interp2Normalize(ps, opt = {}) {
 
     //scale
     let scale = get(opt, 'scale')
-    if (!isnum(scale)) {
-        scale = 1
-    }
-    scale = cdbl(scale)
+    scale = isenum(scale) ? Number(scale) : 1
     if (scale <= 0) {
         throw new Error(`scale need >= 0`)
     }
@@ -125,9 +120,10 @@ function interp2Normalize(ps, opt = {}) {
 
     //nv
     let nv = (v, dir) => {
-        if (!isNumber(v)) {
+        if (!isenum(v)) {
             return null
         }
+        v = Number(v)
         if (st[dir].range <= 0) {
             return v
         }
@@ -136,9 +132,10 @@ function interp2Normalize(ps, opt = {}) {
 
     //inv
     let inv = (iv, dir) => {
-        if (!isNumber(iv)) {
+        if (!isenum(iv)) {
             return null
         }
+        iv = Number(iv)
         if (scale <= 0) {
             return iv
         }

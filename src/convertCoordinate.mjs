@@ -1,5 +1,5 @@
-import size from 'lodash-es/size.js'
-import isearr from 'wsemi/src/isearr.mjs'
+import isarr from 'wsemi/src/isarr.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import haskey from 'wsemi/src/haskey.mjs'
 import proj4 from 'proj4'
 
@@ -56,7 +56,7 @@ proj4.defs([
  * @memberOf w-gis
  * @param {String} cdFrom 輸入來源座標系統字串
  * @param {String} cdTo 輸入轉出座標系統字串
- * @param {Array} ps 輸入座標(x,y)陣列
+ * @param {Array} ps 輸入座標(x,y)陣列，長度須為2且兩元素皆為有效數字(含數字字串，轉值後使用)；其餘(非陣列含{x,y}物件與TypedArray、長度非2、元素無效)一律拋錯'invalid ps: must be an array of 2 valid numbers'
  * @returns {Array} 回傳轉換之座標陣列
  * @example
  *
@@ -222,10 +222,16 @@ proj4.defs([
  */
 function convertCoordinate(cdFrom, cdTo, ps) {
 
-    //check
-    if (!isearr(ps) && size(ps) !== 2) {
-        throw new Error('ps is not an array(length=2)')
+    //check, ps須為長度2之有效數字陣列, 取轉換值使用(帳本R-NUM), 守門先於proj4; 訊息不含輸入值(帳本R-MSG)
+    if (!isarr(ps) || ps.length !== 2) {
+        throw new Error('invalid ps: must be an array of 2 valid numbers')
     }
+    let px = ps[0]
+    let py = ps[1]
+    if (!isenum(px) || !isenum(py)) {
+        throw new Error('invalid ps: must be an array of 2 valid numbers')
+    }
+    ps = [Number(px), Number(py)]
 
     //kp
     let kp = {

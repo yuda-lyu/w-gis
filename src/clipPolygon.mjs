@@ -1,7 +1,8 @@
 import get from 'lodash-es/get.js'
-import size from 'lodash-es/size.js'
 import isarr from 'wsemi/src/isarr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
+import isarr0 from 'wsemi/src/isarr0.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import polybooljs from 'polybooljs'
 import toPolygon from './toPolygon.mjs'
 import fixClosePolygon from './fixClosePolygon.mjs'
@@ -15,7 +16,7 @@ import fixClosePolygon from './fixClosePolygon.mjs'
  * @param {Array} pgs1 輸入第1個Polygon資料陣列，為[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]構成之陣列
  * @param {Array} pgs2 輸入第2個Polygon資料陣列，為[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]構成之陣列
  * @param {Object} [opt={}] 輸入設定物件，預設{}
- * @param {Number} [opt.epsilon=0.000000000001] 輸入 polybooljs 計算容許誤差
+ * @param {Number} [opt.epsilon=0.000000000001] 輸入 polybooljs 計算容許誤差，須大於0，無效改用預設
  * @returns {Array} 回傳Polygon陣列
  * @example
  *
@@ -78,7 +79,7 @@ function clipPolygon(pgs1, pgs2, opt = {}) {
     }
 
     //check pgs2
-    if (isarr(pgs2) && size(pgs2) === 0) {
+    if (isarr0(pgs2)) {
         pgs1 = fixClosePolygon(pgs1)
         return pgs1
     }
@@ -86,8 +87,9 @@ function clipPolygon(pgs1, pgs2, opt = {}) {
         throw new Error(`invalid pgs2`)
     }
 
-    //epsilon
-    let epsilon = get(opt, 'epsilon', 0.000000000001)
+    //epsilon, 須大於0之有效數字, 否則改用預設(polybooljs以全域值保存, 無效值若直接寫入會沿用前次呼叫之值)
+    let epsilon = get(opt, 'epsilon')
+    epsilon = isenum(epsilon, { gt: 0 }) ? Number(epsilon) : 0.000000000001
 
     //toPolygon
     pgs1 = toPolygon(pgs1)

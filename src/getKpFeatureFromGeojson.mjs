@@ -167,7 +167,7 @@ function getKpFeatureFromGeojson(geojson, opt = {}) {
         //kp
         if (isestr(k)) {
             if (haskey(kp, k)) {
-                console.log(`duplicate key[${k}], set to '${k}_${ind}'`)
+                console.log(`features[${ind}]: duplicate key, set with the index suffix`) //不回顯鍵值(帳本R-MSG)
                 kp[`${k}_${ind}`] = v
             }
             else {
@@ -178,10 +178,7 @@ function getKpFeatureFromGeojson(geojson, opt = {}) {
             kp[def] = v
         }
         else {
-            console.log('feature', v)
-            console.log('keysPick', keysPick)
-            console.log('def', def)
-            console.log(`can not get keysPick[${keysPick}] in the feature, or invalid opt.keysPick or invalid opt.def`)
+            console.log(`features[${ind}]: can not get opt.keysPick in the feature, or invalid opt.keysPick or invalid opt.def`)
         }
 
     })

@@ -1,9 +1,8 @@
 import get from 'lodash-es/get.js'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 
 
 /**
@@ -11,7 +10,7 @@ import cdbl from 'wsemi/src/cdbl.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/ptXYtoObj.test.mjs Github}
  * @memberOf w-gis
- * @param {Array|Object} p 輸入點陣列或點物件，為[x,y]或{x,y}
+ * @param {Array|Object} p 輸入點陣列或點物件，為[x,y]或{x,y}；x、y須為有效數字(含數字字串，回傳轉換後之數值)，任一無效(含Infinity、'0x10')回傳{}
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件x座標鍵字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件y座標鍵字串，預設'y'
@@ -64,16 +63,16 @@ function ptXYtoObj(p, opt = {}) {
     }
 
     //check
-    if (!isnum(x)) {
+    if (!isenum(x)) {
         // throw new Error(`x from p[0] or p['${keyX}'] is not an effective number`)
         return {}
     }
-    if (!isnum(y)) {
+    if (!isenum(y)) {
         // throw new Error(`y from p[1] or p['${keyY}'] is not an effective number`)
         return {}
     }
-    x = cdbl(x)
-    y = cdbl(y)
+    x = Number(x) //檢測之值即使用之值(帳本R-NUM)
+    y = Number(y)
 
     return { x, y }
 }

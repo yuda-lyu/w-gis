@@ -16,6 +16,7 @@
 | `interp2NaturalNeighbor` 凸包內之 Sibson 精確權重(Liang & Hale;delaunator＋robust-predicates;內部座標不捨入;偵測＋BigInt 備援;`opt.funInterpError`;回呼 `method`、`ps` 只列權重 >0) | 完成(2026-11-14 gis145,未提交未發布);破壞性變更見帳本第三節 | R-NN2(L6 已修) | `test/unit-interp2NaturalNeighborSibson.test.mjs`(判準 `test/tools/sibsonExactRef.mjs`)、`test/interp2NaturalNeighbor.test.mjs` |
 | `interp2NaturalNeighbor` 之 `funInterpFragments` 回呼收到之 `msg.funInv`(將正規化 z 還原為原始 z 之尺度,僅供讀取;回傳值仍須為正規化值):原內部呼叫 `inv(vv, 2)` 拋 TypeError(`st` 改以字母為鍵時漏改),已改 `inv(vv, 'z')` | 完成(2026-11-13 gis-l7,未發布);L7 已修 | L7 | `test/unit-interp2NaturalNeighborFunInv.test.mjs` |
 | `geojsonToMultiPolygon`(新增,非破壞):依 GeoJSON 之 type 把 FeatureCollection、Feature、Polygon、MultiPolygon、GeometryCollection(物件或 JSON/JSON5 字串)轉成 MultiPolygon 座標,Polygon 之內環保留為同一塊之洞;null／未給 geometry 與空座標略過;點線類預設拋錯、`opt.nonAreal: 'skip'` 略過;回傳複本;輸入無效拋固定訊息且不含輸入值.`toMultiPolygon`、`isPointInPolygons` 之 `opt.supposeType` 補 JSDoc(行為不變);另 15 檔同句 JSDoc 於 t665b 補同一註記(17 列皆含,純註解) | 完成(2026-11-26 t665、t665b,未提交未發布);暫行項見帳本 R-GJ1「暫行與待辦」 | R-GJ1(a~k) | `test/geojsonToMultiPolygon.test.mjs` |
+| 數值入口以有效數字判定、過濾／遮罩後索引對位、網格間距、錯誤訊息不回顯值、缺陷同檔之 opt 讀取;`calcDelaunay` 列全部三角形、`interp2Raster` `dxAgr` 預設 `dx×2`、`convertCoordinate` 只收長度 2 座標 | 完成(2026-12-06 gs951,未提交未發布);破壞性變更見 README〈Breaking changes〉與帳本第三節 | R-NUM、R-IDX、R-GRID、R-MSG、R-OPT | `test/unit-entryGuards.test.mjs` |
 | 其餘等值線、內插、多邊形運算等函數 | 既有 | — | `test/<函數名>.test.mjs` |
 
 ## 二、發布與建置(`toolg/`)
@@ -30,7 +31,8 @@
 - `interp2NaturalNeighbor` 之「空腔結構不符」與「精確備援亦不過」兩條路徑無法以公開介面構造(壓力 116,186 點 0 次),只由程式審查與變異覆蓋其上游;下游 w-maplibregl-vue、w-leaflet-vue 之 `AppCTRContourSetInterp2.vue` 示範頁(經 `dist/interp2.wk.umd.js`,`method: 'naturalNeighbor'`)之等值線會隨凸包內之值改變(無 e2e 案例涵蓋).
 - `geojsonToMultiPolygon`(R-GJ1)之 opt 讀取經 wsemi `getOptReader`(2026-11-27 起;警告每行程每鍵一次、支援 `opt.funLog`);2026-12-01 起依 wsemi 1.9.91:`opt` 本身之一般物件判定亦交 `getOptReader`(dspec V4,本函數之 `isobj(opt)` 守門已移除),`opt.debug` 時 `nonAreal` 讀取拋錯亦警告(`reason: 'unreadable'`),見帳本 R-GJ1-f;暫行項:含高程之位置交既有深度推定函數會拋錯;`findPointInKpFeature` 之 JSDoc 列有 `opt.supposeType` 而程式碼不讀(已於該列註記「並未使用此選項」,移除該列待另案),`buildFindPointInKpBoxPolygons`、`findPointInKpBoxPolygons` 之程式碼讀 `opt.supposeType` 而 JSDoc 無該列(未補).
 - `arrGroupByMaxmin`、`arrLookupByMaxmin`、`strTruncate`:本套件 `src/` 內 0 站點(2026-11-02 盤點,指令見 R-I1),本輪無須處理.
-- `src/ptsXtoArr.mjs`、`src/ptsXYtoArr.mjs` 仍以 `isnum`＋`toNumber` 判定(公開模組,供 `calcDelaunay`、`calcVoronoi`、`interp2NaturalNeighbor`、`interp2Kriging` 使用),不屬本輪範圍;`interp1` 已不再使用.
+- 入口檢測收斂之餘項(排程第 951 項後續輪):`get(opt, …)` 改 `getOptReader`(37 檔、95 處,帳本 R-OPT)、18 檔重複之 `opt.supposeType` 列舉檢查抽為套件內函數;`interp1` 之單值檢測待 wsemi `chkValue`(排程第 920 項).
+- 已知但未修(gs951 觀察):格點數極大時耗盡記憶體(帳本 R-GRID);`flattenMultiPolygon`、`invCoord*` 之層數訊息仍帶層數(非輸入值).
 
 ## 四、最近一次驗證
 
@@ -43,4 +45,6 @@
 - 2026-11-26(任務 20261126141013 t665b,未提交未發布):另 15 檔 `opt.supposeType` 之 JSDoc 補同句註記(每檔 `git diff -U0` 只有 1 行註解,行尾 CRLF 不變);盤點 `git grep -n "@param .*opt.supposeType" -- src | grep -v geojsonToMultiPolygon` 為 0 行(17 列皆含);eslint 對 19 個改動檔 0 錯誤;`npm test` 全套 591 passing、0 failing、0 pending(與 t665 相同,純註解不增減案數).
 - 2026-11-27(任務 20261127030143 t677,未提交未發布):`geojsonToMultiPolygon` 之 opt 讀取改用 wsemi 1.9.82 `getOptReader`(刪自寫 `pickOpt`,`isCoord` 簡化為 `Number.isFinite(v)`);`npm test` 全套 594 passing、0 failing(新增 3 案);新測試對修前 src(鏡像根)為 3 紅、23 綠;變異 10 項全被殺;eslint 0 錯誤;`dist/`、`docs/` 未動.
 - 2026-12-01(任務 20261201135047 gis800,未提交未發布;wsemi 1.9.91):R-GJ1-f 之「讀取拋錯」案改依 wsemi 新行為(`opt.debug` 為 `true` 時警告 1 次、`reason: 'unreadable'`;非 `true` 不警告),新增 dspec V4 一般物件判定案並移除 `isobj(opt)` 守門;`test/geojsonToMultiPolygon.test.mjs` 27 案全綠,修前:舊斷言對修前與修後 src 皆紅 1 案、新 V4 案對修前 src 紅;變異 4 個全被殺;全套結果見該任務報告.
-- `package.json` 版本:1.1.57(本輪未改版號).
+- 2026-12-06(任務 20261206082210 gs951,未提交未發布;wsemi 1.9.104):`npm test` 全套 653 passing、0 failing(較修前 595 增 `unit-entryGuards` 58 案);新測試對修前 src(網格迴圈加次數上限)首版 55 紅、1 綠(`returnGrid: false` 之行為保持案),外審後補之 `getBox` 混合字串、`scaleBox` 負值案對修前碼先紅;變異 23 項全被殺;有效輸入之前後對拍 41 組除 `interp2Raster` 全預設值(`dxAgr` 改 `dx×2`)外 0 差異;eslint 改動檔 0 錯誤;外審 oc-deepseek 完成;`dist/`、`docs/` 未重建(發布時依 `script.txt`).
+- 2026-12-06(任務 20261206082210 gs951b,未提交未發布):`calcVoronoi` 無區塊點以 `[]` 佔位(`polygons[i]` 恆對應第 i 個有效點);`funKriging` 回 `{ err }` 時 `interp2Grid`／`interp2Raster` 以固定訊息 reject 並附 `errKriging`;`npm test` 全套 658 passing、0 failing(較 gs951 之 653 增 5 案);新案對 gs951 版 7 案紅;變異 29 項(含 gs951 之 23 項)全被殺.
+- `package.json` 版本:1.1.64(本輪未改版號).

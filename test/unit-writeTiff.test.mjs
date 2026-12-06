@@ -75,14 +75,14 @@ describe(`unit-writeTiff`, function() {
     it(`should reject an invalid opt.typeModel with a clear message and write nothing (R-WT, D12)`, async function() {
         for (let [name, typeModel] of [['proj', 'proj'], ['upper', 'Projected'], ['empty', ''], ['null', null], ['number', 1]]) {
             let fp = path.resolve(fd, `model-${name}.tif`)
-            await rejectsWithoutFile(writeTiff(...g, grds, fp, { typeModel }), fp, `opt.typeModel[${typeModel}] must be 'geographic' or 'projected'`)
+            await rejectsWithoutFile(writeTiff(...g, grds, fp, { typeModel }), fp, `invalid opt.typeModel: must be one of 'geographic', 'projected'`)
         }
     })
 
     it(`should reject opt.typeModel projected without a valid opt.typeGeoKey and write nothing (R-WT, D12)`, async function() {
         for (let [name, typeGeoKey] of [['absent', undefined], ['zero', 0], ['text', 'abc'], ['over-short', 65536]]) {
             let fp = path.resolve(fd, `proj-${name}.tif`)
-            await rejectsWithoutFile(writeTiff(...g, grds, fp, { typeModel: 'projected', typeGeoKey }), fp, `opt.typeGeoKey[${typeGeoKey}] must be an integer CRS code from 1 to 65535 when opt.typeModel is 'projected'`)
+            await rejectsWithoutFile(writeTiff(...g, grds, fp, { typeModel: 'projected', typeGeoKey }), fp, `invalid opt.typeGeoKey: must be an integer from 1 to 65535 when opt.typeModel is 'projected'`)
         }
     })
 
@@ -132,12 +132,12 @@ describe(`unit-writeTiff`, function() {
 
     it(`should reject invalid grid arguments used for the origin and write nothing (R-WT, D12)`, async function() {
         for (let [name, args, message] of [
-            ['xmin', ['abc', 12, 3, 1, 20, 21, 2, 1], 'xmin[abc] is not an effective number'],
-            ['ymin', [10, 12, 3, 1, null, 21, 2, 1], 'ymin[null] is not an effective number'],
-            ['dx', [10, 12, 3, 0, 20, 21, 2, 1], 'dx[0] is not a positive number'],
-            ['dy', [10, 12, 3, 1, 20, 21, 2, -1], 'dy[-1] is not a positive number'],
-            ['xnum', [10, 12, 0, 1, 20, 21, 2, 1], 'xnum[0] is not a positive integer'],
-            ['ynum', [10, 12, 3, 1, 20, 21, 1.5, 1], 'ynum[1.5] is not a positive integer'],
+            ['xmin', ['abc', 12, 3, 1, 20, 21, 2, 1], 'invalid xmin: must be a valid number'],
+            ['ymin', [10, 12, 3, 1, null, 21, 2, 1], 'invalid ymin: must be a valid number'],
+            ['dx', [10, 12, 3, 0, 20, 21, 2, 1], 'invalid dx: must be a positive number'],
+            ['dy', [10, 12, 3, 1, 20, 21, 2, -1], 'invalid dy: must be a positive number'],
+            ['xnum', [10, 12, 0, 1, 20, 21, 2, 1], 'invalid xnum: must be a positive integer'],
+            ['ynum', [10, 12, 3, 1, 20, 21, 1.5, 1], 'invalid ynum: must be a positive integer'],
         ]) {
             let fp = path.resolve(fd, `arg-${name}.tif`)
             await rejectsWithoutFile(writeTiff(...args, grds, fp), fp, message)

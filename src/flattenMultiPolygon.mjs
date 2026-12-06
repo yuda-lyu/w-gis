@@ -1,6 +1,7 @@
 import get from 'lodash-es/get.js'
 import each from 'lodash-es/each.js'
 import isearr from 'wsemi/src/isearr.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import getPointDepth from './getPointDepth.mjs'
 import fixCloseMultiPolygon from './fixCloseMultiPolygon.mjs'
 import polybooljs from 'polybooljs'
@@ -103,8 +104,9 @@ function flattenMultiPolygon(pgs, opt = {}) {
         supposeType = 'polygons'
     }
 
-    //epsilon
-    let epsilon = get(opt, 'epsilon', 0.000000000001)
+    //epsilon, 須大於0之有效數字, 否則改用預設(polybooljs以全域值保存, 無效值若直接寫入會沿用前次呼叫之值)
+    let epsilon = get(opt, 'epsilon')
+    epsilon = isenum(epsilon, { gt: 0 }) ? Number(epsilon) : 0.000000000001
 
     //fixCloseMultiPolygon裡面已有toMultiPolygon故不用另外呼叫處理
 

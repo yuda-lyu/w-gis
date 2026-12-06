@@ -2,9 +2,9 @@ import get from 'lodash-es/get.js'
 import each from 'lodash-es/each.js'
 import map from 'lodash-es/map.js'
 import size from 'lodash-es/size.js'
-import toNumber from 'lodash-es/toNumber.js'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
+import isearr from 'wsemi/src/isearr.mjs'
 import isarr from 'wsemi/src/isarr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 
@@ -14,7 +14,7 @@ import isbol from 'wsemi/src/isbol.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/ptsXtoArr.test.mjs Github}
  * @memberOf w-gis
- * @param {Array} ps 輸入點陣列，為[{x:x1},{x:x2},...]點物件之陣列，或[[x1],[x2],...]點座標陣列之陣列
+ * @param {Array} ps 輸入點陣列，為[{x:x1},{x:x2},...]點物件之陣列，或[[x1],[x2],...]點座標陣列之陣列；x須為有效數字(含數字字串，回傳轉換後之數值)，任一無效(含Infinity、'0x10'、非數字字串)之點略過；非陣列或空陣列回傳[]
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件x座標鍵字串，預設'x'
  * @param {String} [opt.keyInd='ind'] 輸入點物件指標鍵字串，預設'ind'
@@ -56,7 +56,7 @@ import isbol from 'wsemi/src/isbol.mjs'
 function ptsXtoArr(ps, opt = {}) {
 
     //若無數據回傳空陣列
-    if (size(ps) <= 0) {
+    if (!isearr(ps)) {
         return []
     }
 
@@ -82,8 +82,8 @@ function ptsXtoArr(ps, opt = {}) {
     let rs = []
     each(ps, (v, k) => {
         let x = null
-        if (isnum(v)) {
-            x = toNumber(v)
+        if (isenum(v)) {
+            x = v
         }
         else if (isarr(v) && size(v) >= 1) {
             x = get(v, 0)
@@ -91,8 +91,8 @@ function ptsXtoArr(ps, opt = {}) {
         else {
             x = get(v, keyX, null)
         }
-        if (isnum(x)) {
-            x = toNumber(x)
+        if (isenum(x)) {
+            x = Number(x) //檢測之值即使用之值(帳本R-NUM)
             rs.push({
                 x,
                 [keyInd]: k,

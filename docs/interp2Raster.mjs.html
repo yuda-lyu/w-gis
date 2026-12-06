@@ -47,12 +47,11 @@
         <article>
             <pre class="prettyprint source linenums"><code>import get from 'lodash-es/get.js'
 import each from 'lodash-es/each.js'
-import isNumber from 'lodash-es/isNumber.js'
 import isearr from 'wsemi/src/isearr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import _kriging from './interp2Kriging.mjs'
 import aggregatePoints from './aggregatePoints.mjs'
 import interp2Grid from './interp2Grid.mjs'
@@ -63,16 +62,16 @@ import interp2Grid from './interp2Grid.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/interp2Raster.test.mjs Github}
  * @memberOf w-gis
- * @param {Array} ops 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Array} ops 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列；x、y、z須為有效數字(含數字字串)，網格範圍取有效之x、y，無任何有效x或y時reject('invalid ops: must contain valid x and y coordinates')
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件之x欄位字串，為座標，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y欄位字串，為座標，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z欄位字串，為觀測值，預設'z'
  * @param {String} [opt.modePick='min'] 輸入挑選方式字串，可選'min'、'max'，預設'min'
- * @param {Number} [opt.dx=0.000979087] 輸入網格x向間距數字，預設0.000979087，基於WGS84經緯度之數據點，代表約100m
- * @param {Number} [opt.dy=0.000906247] 輸入網格y向間距數字，預設0.000906247，基於WGS84經緯度之數據點，代表約100m
- * @param {Number} [opt.dxAgr=opt.dx*2] 輸入先聚合時網格x向間距數字，預設opt.dx*2
- * @param {Number} [opt.dyAgr=opt.dy*2] 輸入先聚合時網格y向間距數字，預設opt.dy*2
+ * @param {Number} [opt.dx=0.000979087] 輸入網格x向間距數字，須大於0，無效改用預設0.000979087，基於WGS84經緯度之數據點，代表約100m
+ * @param {Number} [opt.dy=0.000906247] 輸入網格y向間距數字，須大於0，無效改用預設0.000906247，基於WGS84經緯度之數據點，代表約100m
+ * @param {Number} [opt.dxAgr=opt.dx*2] 輸入先聚合時網格x向間距數字，須大於0，未給或無效改用opt.dx*2
+ * @param {Number} [opt.dyAgr=opt.dy*2] 輸入先聚合時網格y向間距數字，須大於0，未給或無效改用opt.dy*2
  * @param {Function} [opt.funValid=(x,y)=>{return true}] 輸入確認點座標(x,y)是否有效函數，回傳布林值，可使用Promise回傳，預設(x,y)=>{return true}
  * @param {Function} [opt.funKriging=interp2Kriging] 輸入克利金處理函數，預設使用內建interp2Kriging
  * @param {Function} [opt.funAdjust=(x,y,z)=>{return z}] 輸入內插後值調整函數，用於修正不合理值或做後處理，回傳布林值，可使用Promise回傳，預設(x,y,z)=>{return z}
@@ -83,7 +82,7 @@ import interp2Grid from './interp2Grid.mjs'
  * @param {Number} [opt.alpha=100] 輸入當funKriging使用interp2Kriging時，自動擬合參數alpha數值，僅method='invall'時有效，預設100
  * @param {Number} [opt.ls=0.5] 輸入當funKriging使用interp2Kriging時，friedrich核函數lengthscale數值(對應正規化後值域)，僅method='friedrich'時有效，預設0.5
  * @param {Number} [opt.noise=0.01] 輸入當funKriging使用interp2Kriging時，friedrich觀測噪音標準差(對應正規化後值域)，僅method='friedrich'時有效，預設0.01
- * @returns {Object} 回傳規則網格物件，物件內grds為規則網格之二維陣列
+ * @returns {Object} 回傳規則網格物件，物件內grds為規則網格之二維陣列；funKriging回傳{ err }時reject(同interp2Grid：訊息'funKriging returned an error'，內建interp2Kriging之固定訊息附於其後，原err置於Error之errKriging欄位)
  * @example
  *
  * let ps
@@ -132,101 +131,68 @@ async function interp2Raster(ops, opt = {}) {
         throw new Error(`ops`)
     }
 
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis interp2Raster', opt)
+
     //keyX
-    let keyX = get(opt, 'keyX')
-    if (!isestr(keyX)) {
-        keyX = 'x'
-    }
+    let keyX = rd('keyX', 'x', isestr, 'a non-empty string', `'x'`)
 
     //keyY
-    let keyY = get(opt, 'keyY')
-    if (!isestr(keyY)) {
-        keyY = 'y'
-    }
+    let keyY = rd('keyY', 'y', isestr, 'a non-empty string', `'y'`)
 
     //keyZ
-    let keyZ = get(opt, 'keyZ')
-    if (!isestr(keyZ)) {
-        keyZ = 'z'
-    }
+    let keyZ = rd('keyZ', 'z', isestr, 'a non-empty string', `'z'`)
 
-    //dx
-    let dx = get(opt, 'dx')
-    if (!isnum(dx)) {
-        dx = dlng
-    }
-    dx = cdbl(dx)
+    //dx, 網格與聚合間距須大於0, 無效(含非正數)改用預設(帳本R-GRID)
+    let dx = rd.num('dx', dlng, { gt: 0 }, 'a positive number')
 
     //dy
-    let dy = get(opt, 'dy')
-    if (!isnum(dy)) {
-        dy = dlat
-    }
-    dy = cdbl(dy)
+    let dy = rd.num('dy', dlat, { gt: 0 }, 'a positive number')
 
-    //dxAgr
-    let dxAgr = get(opt, 'dxAgr')
-    if (!isnum(dxAgr)) {
-        dxAgr = dy * 2
-    }
-    dxAgr = cdbl(dxAgr)
+    //dxAgr, 預設dx*2
+    let dxAgr = rd.num('dxAgr', dx * 2, { gt: 0 }, 'a positive number')
 
-    //dyAgr
-    let dyAgr = get(opt, 'dyAgr')
-    if (!isnum(dyAgr)) {
-        dyAgr = dy * 2
-    }
-    dyAgr = cdbl(dyAgr)
+    //dyAgr, 預設dy*2
+    let dyAgr = rd.num('dyAgr', dy * 2, { gt: 0 }, 'a positive number')
 
     //modePick
-    let modePick = get(opt, 'modePick')
-    if (modePick !== 'min' &amp;&amp; modePick !== 'max') {
-        modePick = 'min'
-    }
+    let modePick = rd('modePick', 'min', (v) => v === 'min' || v === 'max', `one of 'min', 'max'`, `'min'`)
 
     //funValid
-    let funValid = get(opt, 'funValid')
-    if (!isfun(funValid)) {
-        funValid = () => {
-            return true
-        }
-    }
+    let funValid = rd('funValid', () => true, isfun, 'a function', 'a function returning true')
 
     //funKriging
-    let funKriging = get(opt, 'funKriging')
-    if (!isfun(funKriging)) {
-        funKriging = _kriging
-    }
+    let funKriging = rd('funKriging', _kriging, isfun, 'a function', 'interp2Kriging')
 
     //funAdjust
-    let funAdjust = get(opt, 'funAdjust')
-    if (!isfun(funAdjust)) {
-        funAdjust = (x, y, z) => {
-            return z
-        }
-    }
+    let funAdjust = rd('funAdjust', (x, y, z) => z, isfun, 'a function', 'a function returning z')
 
-    //xmin, xmax, ymin, ymax
-    let xmin = 1e20
-    let xmax = -1e20
-    let ymin = 1e20
-    let ymax = -1e20
+    //xmin, xmax, ymin, ymax, 只取有效數字(含數字字串, 取轉換值)
+    let xmin = null
+    let xmax = null
+    let ymin = null
+    let ymax = null
     each(ops, (m) => {
         let v
 
         v = get(m, keyX)
-        if (isNumber(v)) {
-            xmin = Math.min(v, xmin)
-            xmax = Math.max(v, xmax)
+        if (isenum(v)) {
+            v = Number(v)
+            xmin = xmin === null ? v : Math.min(v, xmin)
+            xmax = xmax === null ? v : Math.max(v, xmax)
         }
 
         v = get(m, keyY)
-        if (isNumber(v)) {
-            ymin = Math.min(v, ymin)
-            ymax = Math.max(v, ymax)
+        if (isenum(v)) {
+            v = Number(v)
+            ymin = ymin === null ? v : Math.min(v, ymin)
+            ymax = ymax === null ? v : Math.max(v, ymax)
         }
 
     })
+    if (xmin === null || ymin === null) {
+        throw new Error(`invalid ops: must contain valid x and y coordinates`)
+    }
     // console.log('xmin', xmin, 'xmax', xmax)
     // console.log('ymin', ymin, 'ymax', ymax)
 
@@ -242,6 +208,9 @@ async function interp2Raster(ops, opt = {}) {
     //rg
     let rg = await interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, {
         ...opt, //須提供自定義參數給funKriging使用
+        keyX,
+        keyY,
+        keyZ,
         funKriging,
         funValid,
         funAdjust,
@@ -285,7 +254,7 @@ export default interp2Raster
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sat Dec 05 2026 16:00:40 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 11:28:47 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

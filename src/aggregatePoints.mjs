@@ -1,11 +1,10 @@
-import get from 'lodash-es/get.js'
 import each from 'lodash-es/each.js'
 import size from 'lodash-es/size.js'
 import sortBy from 'lodash-es/sortBy.js'
-import isnum from 'wsemi/src/isnum.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import haskey from 'wsemi/src/haskey.mjs'
 
 
@@ -14,17 +13,17 @@ import haskey from 'wsemi/src/haskey.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/aggregatePoints.test.mjs Github}
  * @memberOf w-gis
- * @param {Array} ops 輸入點物件陣列
- * @param {Number} xmin 輸入網格x向最小座標數字
- * @param {Number} dx 輸入網格x向間距數字
- * @param {Number} ymin 輸入網格y向最小座標數字
- * @param {Number} dy 輸入網格y向間距數字
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Array} ops 輸入點物件陣列；各點之x、y、z(依opt.keyX、keyY、keyZ)須為有效數字(含數字字串，分格與挑選以轉換值計算)，任一無效之點(含null、非數字字串、NaN、Infinity)略過、不輸出；回傳者為原點物件(不轉換其欄位)
+ * @param {Number} xmin 輸入網格x向最小座標數字，須為有效數字
+ * @param {Number} dx 輸入網格x向間距數字，須大於0
+ * @param {Number} ymin 輸入網格y向最小座標數字，須為有效數字
+ * @param {Number} dy 輸入網格y向間距數字，須大於0
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件之x座標欄位字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y座標欄位字串，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z座標或值欄位字串，預設'z'
  * @param {String} [opt.modePick='min'] 輸入挑選方式字串，可選'min'、'max'，預設'min'
- * @returns {Array} 回傳點物件陣列
+ * @returns {Array} 回傳點物件陣列；ops非有效陣列拋'no ops'，xmin、ymin非有效數字或dx、dy非正數拋錯(固定訊息，不含輸入值)
  * @example
  *
  * let ops
@@ -94,53 +93,44 @@ function aggregatePoints(ops, xmin, dx, ymin, dy, opt = {}) {
         throw new Error(`no ops`)
     }
 
-    //check xmin
-    if (!isnum(xmin)) {
-        throw new Error(`invalid xmin[${xmin}]`)
+    //check xmin, 網格參數須為有效數字(帳本R-NUM), 取轉換值使用; 訊息不含輸入值(帳本R-MSG)
+    if (!isenum(xmin)) {
+        throw new Error(`invalid xmin: must be a valid number`)
     }
-    xmin = cdbl(xmin)
+    xmin = Number(xmin)
 
-    //check dx
-    if (!isnum(dx)) {
-        throw new Error(`invalid dx[${dx}]`)
+    //check dx, 間距須大於0(帳本R-GRID)
+    if (!isenum(dx, { gt: 0 })) {
+        throw new Error(`invalid dx: must be a positive number`)
     }
-    dx = cdbl(dx)
+    dx = Number(dx)
 
     //check ymin
-    if (!isnum(ymin)) {
-        throw new Error(`invalid ymin[${ymin}]`)
+    if (!isenum(ymin)) {
+        throw new Error(`invalid ymin: must be a valid number`)
     }
-    ymin = cdbl(ymin)
+    ymin = Number(ymin)
 
     //check dy
-    if (!isnum(dy)) {
-        throw new Error(`invalid dy[${dy}]`)
+    if (!isenum(dy, { gt: 0 })) {
+        throw new Error(`invalid dy: must be a positive number`)
     }
-    dy = cdbl(dy)
+    dy = Number(dy)
+
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis aggregatePoints', opt)
 
     //keyX
-    let keyX = get(opt, 'keyX')
-    if (!isestr(keyX)) {
-        keyX = 'x'
-    }
+    let keyX = rd('keyX', 'x', isestr, 'a non-empty string', `'x'`)
 
     //keyY
-    let keyY = get(opt, 'keyY')
-    if (!isestr(keyY)) {
-        keyY = 'y'
-    }
+    let keyY = rd('keyY', 'y', isestr, 'a non-empty string', `'y'`)
 
     //keyZ
-    let keyZ = get(opt, 'keyZ')
-    if (!isestr(keyZ)) {
-        keyZ = 'z'
-    }
+    let keyZ = rd('keyZ', 'z', isestr, 'a non-empty string', `'z'`)
 
     //modePick
-    let modePick = get(opt, 'modePick')
-    if (modePick !== 'min' && modePick !== 'max') {
-        modePick = 'min'
-    }
+    let modePick = rd('modePick', 'min', (v) => v === 'min' || v === 'max', `one of 'min', 'max'`, `'min'`)
 
     //pts
     let pts = []
@@ -150,12 +140,26 @@ function aggregatePoints(ops, xmin, dx, ymin, dy, opt = {}) {
         let kp = {}
         each(ops, (m, km) => {
 
+            //check, x、y、z須為有效數字, 無效點略過; 其後一律用轉換值(帳本R-NUM)
+            if (m === null || m === undefined) {
+                return
+            }
+            let x = m[keyX]
+            let y = m[keyY]
+            let z = m[keyZ]
+            if (!isenum(x) || !isenum(y) || !isenum(z)) {
+                return
+            }
+            x = Number(x)
+            y = Number(y)
+            z = Number(z)
+
             //ix, iy
-            let ix = (m[keyX] - xmin) / dx
+            let ix = (x - xmin) / dx
             ix = Math.floor(ix)
-            let iy = (m[keyY] - ymin) / dy
+            let iy = (y - ymin) / dy
             iy = Math.floor(iy)
-            // console.log('ix', ix, 'iy', iy, m[keyZ])
+            // console.log('ix', ix, 'iy', iy, z)
 
             //key
             let key = `${ix}:${iy}`
@@ -168,7 +172,7 @@ function aggregatePoints(ops, xmin, dx, ymin, dy, opt = {}) {
             //push
             kp[key].push({
                 km,
-                z: m[keyZ],
+                z,
             })
 
         })

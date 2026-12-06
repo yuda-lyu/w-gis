@@ -462,12 +462,17 @@ describe(`interp2NaturalNeighbor opt.limitInsideHull(R-NN1)`, function() {
                 assert.strict.deepStrictEqual(errs, ['nonFiniteSourceCoordinate'])
             }
         })
-        it(`原始點含Infinity(正規化範圍為無限, 無法判斷凸包): 預設與false時內插點皆為null(1.1.27之false為無意義之2.5)`, function() {
-            let bad = [...tri, { x: Infinity, y: 5, z: 4 }]
+        //spec: 帳本R-NUM、R-NN1-d2: 非有效數字之原始點(含Infinity)於清理時略過, 結果同未含該點
+        it(`原始點含Infinity者略過: 結果同不含該點之原始點集, 不呼叫funInterpError`, function() {
+            let bad = [...tri, { x: Infinity, y: 5, z: 4 }, { x: 3, y: '0x10', z: 4 }]
             let errs = []
-            assert.strict.deepStrictEqual(interp2NaturalNeighbor(bad, [{ x: 2, y: 2 }, { x: 6, y: 6 }], { funInterpError: (e) => errs.push(e.reason) }).map(v => v.z), [null, null])
-            assert.strict.deepStrictEqual(interp2NaturalNeighbor(bad, [{ x: 2, y: 2 }, { x: 6, y: 6 }], { limitInsideHull: false, funInterpError: (e) => errs.push(e.reason) }).map(v => v.z), [null, null])
-            assert.strict.equal(errs.length, 4)
+            let ps = [{ x: 2, y: 2 }, { x: 6, y: 6 }]
+            for (let opt of [{}, { limitInsideHull: false }]) {
+                let r = interp2NaturalNeighbor(bad, ps, { ...opt, funInterpError: (e) => errs.push(e.reason) })
+                assert.strict.deepStrictEqual(r, interp2NaturalNeighbor(tri, ps, opt))
+                assert.ok(typeof r[0].z === 'number', '前提: 凸包內之點有值')
+            }
+            assert.strict.equal(errs.length, 0)
         })
     })
 

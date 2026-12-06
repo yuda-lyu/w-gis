@@ -1,13 +1,11 @@
 import get from 'lodash-es/get.js'
 import each from 'lodash-es/each.js'
 import size from 'lodash-es/size.js'
-import isNumber from 'lodash-es/isNumber.js'
 import isestr from 'wsemi/src/isestr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import haskey from 'wsemi/src/haskey.mjs'
 import ptsXYtoArr from './ptsXYtoArr.mjs'
 import ptsXYZtoArr from './ptsXYZtoArr.mjs'
@@ -27,7 +25,7 @@ import { GaussianProcess, Exponential, SquaredExp } from './kriging-friedrich/in
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/interp2Kriging.test.mjs Github}
  * @memberOf w-gis
- * @param {Array} psSrc 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列
+ * @param {Array} psSrc 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列；x、y、z非有效數字(含Infinity、'0x10')之點略過，內插值非有限數時z為null
  * @param {Array|Object} psTar 輸入二維座標點陣列或點物件，為[{x:x1,y:y1},{x:x2,y:y2},...]點物件之陣列，或{x:x1,y:y1}點物件
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件之x欄位字串，為座標，預設'x'
@@ -274,12 +272,9 @@ function interp2Kriging(psSrc, psTar, opt = {}) {
         keyZ = 'z'
     }
 
-    //scale
+    //scale, 非有效數字改用預設(帳本R-NUM)
     let scale = get(opt, 'scale')
-    if (!isnum(scale)) {
-        scale = 1
-    }
-    scale = cdbl(scale)
+    scale = isenum(scale) ? Number(scale) : 1
 
     //method
     let method = get(opt, 'method')
@@ -295,31 +290,19 @@ function interp2Kriging(psSrc, psTar, opt = {}) {
 
     //krigingSigma2
     let krigingSigma2 = get(opt, 'sigma2')
-    if (!isnum(krigingSigma2)) {
-        krigingSigma2 = 0
-    }
-    krigingSigma2 = cdbl(krigingSigma2)
+    krigingSigma2 = isenum(krigingSigma2) ? Number(krigingSigma2) : 0
 
     //krigingAlpha
     let krigingAlpha = get(opt, 'alpha')
-    if (!isnum(krigingAlpha)) {
-        krigingAlpha = 100
-    }
-    krigingAlpha = cdbl(krigingAlpha)
+    krigingAlpha = isenum(krigingAlpha) ? Number(krigingAlpha) : 100
 
     //ls, friedrich核函數lengthscale
     let ls = get(opt, 'ls')
-    if (!isnum(ls)) {
-        ls = 0.5
-    }
-    ls = cdbl(ls)
+    ls = isenum(ls) ? Number(ls) : 0.5
 
     //noise, friedrich觀測噪音標準差
     let noise = get(opt, 'noise')
-    if (!isnum(noise)) {
-        noise = 0.01
-    }
-    noise = cdbl(noise)
+    noise = isenum(noise) ? Number(noise) : 0.01
 
     //returnWithVariogram
     let returnWithVariogram = get(opt, 'returnWithVariogram')
@@ -448,22 +431,22 @@ function interp2Kriging(psSrc, psTar, opt = {}) {
         //x, nx
         let x = p.x
         let nx = nv(x, 'x')
-        if (!isNumber(nx)) {
-            throw new Error(`invalid nx[${nx}]`) //x,y預期都是有值
+        if (!isenum(nx)) {
+            throw new Error(`invalid nx: must be a valid number`) //x,y預期都是有值
         }
 
         //y, ny
         let y = p.y
         let ny = nv(y, 'y')
-        if (!isNumber(ny)) {
-            throw new Error(`invalid ny[${ny}]`) //x,y預期都是有值
+        if (!isenum(ny)) {
+            throw new Error(`invalid ny: must be a valid number`) //x,y預期都是有值
         }
 
         //nz, z
         let nz = kpdt(nx, ny)
         let z = inv(nz, 'z')
-        if (!isNumber(z)) {
-            z = null //z須支援可能無法內插
+        if (!isenum(z)) {
+            z = null //z須支援可能無法內插; NaN、±Infinity亦為null
         }
 
         // console.log('x', x, 'y', y, 'z', z)
