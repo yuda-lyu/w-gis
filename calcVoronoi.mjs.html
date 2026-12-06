@@ -57,8 +57,8 @@ import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import ptsXYtoArr from './ptsXYtoArr.mjs'
 import { Delaunay } from 'd3-delaunay'
 
@@ -68,15 +68,15 @@ import { Delaunay } from 'd3-delaunay'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/calcVoronoi.test.mjs Github}
  * @memberOf w-gis
- * @param {Array} points 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Array} points 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列；x、y非有效數字之點略過
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件之x欄位字串，為座標，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y欄位字串，為座標，預設'y'
- * @param {Number} [opt.scaleBox=1.1] 輸入自動計算外框邊界的x,y上下限放大比例，預設1.1
- * @param {Array} [opt.box=[]] 輸入外框邊界，為左上右下的2點座標，若有輸入則強制取消scaleBox，預設[]
- * @param {Boolean} [opt.withFinder=false] 輸入是否多回傳查詢x,y座標所在網格函數布林值，預設false
+ * @param {Number} [opt.scaleBox=1.1] 輸入自動計算外框邊界的x,y上下限放大比例，須大於0，無效改用預設1.1
+ * @param {Object} [opt.box=null] 輸入外框邊界物件{xb0,yb0,xb1,yb1}(左下與右上之座標)，若有輸入非空物件則強制取消scaleBox，四值皆須為有效數字否則拋錯，預設null
+ * @param {Boolean} [opt.withFinder=false] 輸入是否多回傳查詢x,y座標所在網格函數布林值，預設false。回傳之funFindIn(p, opt)查詢最近點：p.x、p.y須為有效數字(否則拋固定訊息之錯誤)；預設回傳該點於有效點(略過無效點後，順序同輸入)中之指標，opt.returnPoint為true時回傳對應之原始點
  * @param {Boolean} [opt.withInst=false] 輸入是否多回傳D3的Voronoi建構物件布林值，預設false
- * @returns {Object} 回傳多邊形網格資訊物件，nodes為多邊形網格之節點，polygons為多邊形網格之節點指標，其位置係基於points產生，故順序亦對應points，若發生錯誤則回傳錯誤訊息物件
+ * @returns {Object} 回傳多邊形網格資訊物件，nodes為多邊形網格之節點，polygons依有效點(略過無效點後，順序同輸入)之順序列出各點區塊之節點指標，polygons[i]恆對應第i個有效點(與funFindIn回傳之指標一致)；重合點只有其中一個(即funFindIn回傳者)有區塊，區塊整個落在外框外之點亦無區塊，無區塊之點以空陣列[]佔位；若無任何有效點則回傳錯誤訊息物件{err}
  * @example
  *
  * let ps
@@ -209,57 +209,44 @@ function calcVoronoi(points, opt = {}) {
         throw new Error(`no points`)
     }
 
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis calcVoronoi', opt)
+
     //keyX
-    let keyX = get(opt, 'keyX')
-    if (!isestr(keyX)) {
-        keyX = 'x'
-    }
+    let keyX = rd('keyX', 'x', isestr, 'a non-empty string', `'x'`)
 
     //keyY
-    let keyY = get(opt, 'keyY')
-    if (!isestr(keyY)) {
-        keyY = 'y'
-    }
+    let keyY = rd('keyY', 'y', isestr, 'a non-empty string', `'y'`)
 
     //scaleBox
-    let scaleBox = get(opt, 'scaleBox')
-    if (!isnum(scaleBox)) {
-        scaleBox = 1.1
-    }
-    scaleBox = cdbl(scaleBox)
+    let scaleBox = rd.num('scaleBox', 1.1, { gt: 0 }, 'a positive number')
 
-    //box
-    let box = get(opt, 'box', {})
-    let xb0 = get(box, 'xb0', '')
-    let yb0 = get(box, 'yb0', '')
-    let xb1 = get(box, 'xb1', '')
-    let yb1 = get(box, 'yb1', '')
-    if (iseobj(box)) {
-        if (!isnum(xb0)) {
-            throw new Error(`xb0[${xb0}] is not a number`)
+    //box, 給非空物件即須四值皆為有效數字, 取轉換值使用(帳本R-NUM)
+    let box = rd.read('box')
+    let useBox = iseobj(box)
+    let xb0 = null
+    let yb0 = null
+    let xb1 = null
+    let yb1 = null
+    if (useBox) {
+        let getBoxValue = (key) => {
+            let v = get(box, key)
+            if (!isenum(v)) {
+                throw new Error(`invalid opt.box.${key}: must be a valid number`)
+            }
+            return Number(v)
         }
-        if (!isnum(yb0)) {
-            throw new Error(`yb0[${yb0}] is not a number`)
-        }
-        if (!isnum(xb1)) {
-            throw new Error(`xb1[${xb1}] is not a number`)
-        }
-        if (!isnum(yb1)) {
-            throw new Error(`yb1[${yb1}] is not a number`)
-        }
+        xb0 = getBoxValue('xb0')
+        yb0 = getBoxValue('yb0')
+        xb1 = getBoxValue('xb1')
+        yb1 = getBoxValue('yb1')
     }
 
     //withFinder
-    let withFinder = get(opt, 'withFinder')
-    if (!isbol(withFinder)) {
-        withFinder = false
-    }
+    let withFinder = rd('withFinder', false, isbol, 'a boolean', 'false')
 
     //withInst
-    let withInst = get(opt, 'withInst')
-    if (!isbol(withInst)) {
-        withInst = false
-    }
+    let withInst = rd('withInst', false, isbol, 'a boolean', 'false')
 
     //pointsOri
     let pointsOri = cloneDeep(points)
@@ -304,7 +291,7 @@ function calcVoronoi(points, opt = {}) {
     let yrange = ymax - ymin
 
     //xb0,yb0,xb1,yb1 by scaleBox
-    if (!iseobj(box)) {
+    if (!useBox) {
         xb0 = xcenter - xrange / 2 * scaleBox
         xb1 = xcenter + xrange / 2 * scaleBox
         yb0 = ycenter - yrange / 2 * scaleBox
@@ -323,15 +310,14 @@ function calcVoronoi(points, opt = {}) {
     let iniVor = intDny.voronoi(vbox)
     // console.log('iniVor', iniVor)
 
-    //pps
+    //pps, 逐一取各有效點之區塊; 重合點(僅其一有區塊)與區塊落在外框之外者無區塊(cellPolygon回null), 以[]佔位而不中斷, 使pps[i]恆對應points[i](帳本R-IDX)
     let pps = []
     if (true) {
-        let i = -1
-        while (true) {
-            i++
+        for (let i = 0; i &lt; size(points); i++) {
             let ps = iniVor.cellPolygon(i)
-            if (!isnum(get(ps, `0.0`))) {
-                break
+            if (!isenum(get(ps, `0.0`))) {
+                pps.push([])
+                continue
             }
             pps.push(ps)
         }
@@ -391,23 +377,21 @@ function calcVoronoi(points, opt = {}) {
     //funFindIn
     let funFindIn = (p, opt = {}) => {
         if (!iseobj(p)) {
-            throw new Error(`p[${p}] is not an effective object`)
+            throw new Error(`invalid p: must be a non-empty object`)
         }
         let x = get(p, 'x')
-        if (!isnum(x)) {
-            throw new Error(`x[${x}] is not a number`)
+        if (!isenum(x)) {
+            throw new Error(`invalid x: must be a valid number`)
         }
         let y = get(p, 'y')
-        if (!isnum(y)) {
-            throw new Error(`y[${y}] is not a number`)
+        if (!isenum(y)) {
+            throw new Error(`invalid y: must be a valid number`)
         }
-        let returnPoint = get(opt, 'returnPoint')
-        if (!isbol(returnPoint)) {
-            returnPoint = false
-        }
-        let r = intDny.find(x, y) //基於Delaunay查找最近點
+        let rdf = getOptReader('w-gis calcVoronoi funFindIn', opt)
+        let returnPoint = rdf('returnPoint', false, isbol, 'a boolean', 'false')
+        let r = intDny.find(Number(x), Number(y)) //基於Delaunay查找最近點, r為有效點(points)之指標
         if (returnPoint) {
-            r = get(pointsOri, r)
+            r = get(pointsOri, get(points, [r, keyInd])) //以有效點之原指標取原始點(帳本R-IDX)
         }
         return r
     }
@@ -444,7 +428,7 @@ export default calcVoronoi
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sat Dec 05 2026 16:00:40 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 11:28:47 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
