@@ -8,6 +8,89 @@ A tool for geotech analysis.
 [![npm download](https://img.shields.io/npm/dm/w-gis.svg)](https://npmjs.org/package/w-gis) 
 [![jsdelivr download](https://img.shields.io/jsdelivr/npm/hm/w-gis.svg)](https://www.jsdelivr.com/package/npm/w-gis)
 
+## 定位
+地理空間運算函數集:座標轉換、等值線、內插與多邊形運算
+
+## 何時用 / 不適用
+- 適用:臺灣常用座標互轉:WGS84、TWD97、TWD67 經緯度,TWD97／TWD67 二度分帶(121 帶;119 帶原始碼註明待驗證),虎子山 UTM 六度分帶(代號 `UTMTM6`,非 WGS84 之 UTM)
+- 適用:由散點做內插(自然鄰點、克利金)、三角網、Voronoi 與等值線
+- 適用:多邊形之裁切、聯集、交集、緩衝、面積與點位所在區域判斷
+- 適用:由 GeoTIFF 查值或寫出 GeoTIFF
+- 不適用:網頁地圖顯示請用 `w-leaflet-vue` 或 `w-maplibregl-vue`
+- 不適用:土壤分類、CPT 與液化分析請用 `w-geo`
+- 不適用:三維克利金內插請用 `w-kriging`(僅限 Windows)
+
+## API 一覽
+<!-- wpt:api:start -->
+
+| 名稱 | 參數 | 說明 |
+| --- | --- | --- |
+| aggregatePoints | ops, xmin, dx, ymin, dy, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.modePick] | 依照規則網格提取點數據 |
+| bufferMultiPolygon | pgs, w, [opt], [opt.supposeType], [opt.units] | 針對MultiPolygon進行Buffer處理 |
+| buildFindPointInGeojson |  | 判斷點陣列[x,y]或點物件{x,y}是否位於某一特徵(Feature)內之字典物件，若有則回傳該特徵之鍵名，若無則回傳def值 |
+| buildFindPointInKpBoxPolygons |  | 判斷點陣列[x,y]或點物件{x,y}是否位於某一多邊形與其邊界內之字典物件，若有則回傳該特徵之鍵名，若無則回傳def值 |
+| buildFindPointInKpPolygons |  | 判斷點陣列[x,y]或點物件{x,y}是否位於某一多邊形內之字典物件，若有則回傳該多邊形之鍵名，若無則回傳def值 |
+| buildFindPointInTiff |  | 查詢點陣列[x,y]或點物件{x,y}於指定Tiff點陣圖內數值，若無則回傳def值 |
+| calcContours | points, [opt.keyX], [opt.keyY], [opt.keyZ], [opt.containInner], [opt.clipInner], [opt.clipOuter], [opt.thresholds], [opt.withStyle], [opt.kpGradientColor], [opt.funGetFillColor], [opt.fillOpacity], [opt.lineColor], [opt.funGetLineColor], [opt.lineOpacity], [opt.lineWidth], [opt.returnGeojson], [opt.inverseCoordinate] | 不規則點基於三角化網格計算等值線圖 |
+| calcDelaunay | points, [opt], [opt.keyX], [opt.keyY], [opt.withFinder], [opt.withInst] | 計算Delaunay三角網格 |
+| calcVoronoi | points, [opt], [opt.keyX], [opt.keyY], [opt.scaleBox], [opt.box], [opt.withFinder], [opt.withInst] | 計算Voronoi多邊形網格 |
+| clipMultiPolygon | pgs1, pgs2, [opt], [opt.supposeType] | 針對MultiPolygon進行差集(clip)處理，代表pgs1減去pgs2 |
+| clipPolygon | pgs1, pgs2, [opt], [opt.epsilon] | 針對Polygon進行差集(clip)處理，代表pgs1減去pgs2 |
+| convertCoordinate | cdFrom, cdTo, ps | 座標轉換 |
+| distilMultiPolygon | r | 萃取為MultiPolygon座標陣列 |
+| findPointInKpBoxPolygons | p, kpPgs, [opt], [opt.keyX], [opt.keyY], [opt.toTurfMultiPolygon], [opt.def] | 判斷點陣列[x,y]或點物件{x,y}是否位於某一多邊形與範圍之字典物件，若有則回傳該物件之鍵名，若無則回傳def值 |
+| findPointInKpFeature | p, kpFt, [opt], [opt.keyX], [opt.keyY], [opt.supposeType], [opt.def] | 判斷點陣列[x,y]或點物件{x,y}是否位於某一特徵(Feature)內之字典物件，若有則回傳該特徵之鍵名，若無則回傳def值 |
+| findPointInKpPolygons | p, kpPgs, [opt], [opt.keyX], [opt.keyY], [opt.supposeType], [opt.toTurfMultiPolygon], [opt.def] | 判斷點陣列[x,y]或點物件{x,y}是否位於某一多邊形內之字典物件，若有則回傳該物件之鍵名，若無則回傳def值 |
+| fixCloseMultiPolygon | pgs, [opt], [opt.supposeType] | 修復MultiPolygon內各RingString為閉合 |
+| fixClosePolygon | pgs, [opt] | 修復Polygon內各RingString為閉合 |
+| fixGeometryMultiPolygon | pgs, [opt], [opt.supposeType], [opt.w], [opt.units] | 針對MultiPolygon基於buffer技術進行修復交疊處理 |
+| flattenMultiPolygon | pgs, [opt], [opt.supposeType] | 針對MultiPolygon進行扁平化處理，適配GeoJSON規範要求 |
+| geojsonToMultiPolygon | geojson, [opt], [opt.nonAreal], [opt.debug], [opt.funLog] | 依GeoJSON之type(而非座標深度)轉換成MultiPolygon，Polygon之第1環為外環、其後為內環(洞)，內環保留為洞 |
+| getAreaMultiPolygon | pgs, [opt], [opt.supposeType] | 計算MultiPolygon面積 |
+| getAreaMultiPolygonSm | pgs, [opt], [opt.supposeType] | 計算MultiPolygon面積，輸入各點為經緯度座標，輸出為平方公尺面積 |
+| getAreaPolygon | pg | 計算Polygon面積 |
+| getAreaRingString | rs, [opt], [opt.useAbs] | 計算RingString面積 |
+| getBox | fts | 計算點、線、面陣列之外接矩形範圍 |
+| getBoxFromGeojson | geojson, [opt], [opt.toTurfMultiPolygon] | 計算Geojson的點、線、面陣列之外接矩形範圍 |
+| getBoxPolygon | fts | 計算點、線、面陣列之外接矩形並轉出polygon陣列 |
+| getCenterOfMassMultiPolygon | pgs, [opt], [opt.supposeType] | 計算MultiPolygon質心座標 |
+| getCentroidMultiPolygon | pgs, [opt], [opt.supposeType] | 計算MultiPolygon形心座標 |
+| getKpFeatureFromGeojson | geojson, [opt], [opt.keyFeatures], [opt.keysPick], [opt.sepKeysPick], [opt.def] | 由geojson內features提取指定key做鍵之字典物件 |
+| getPointDepth | p | 計算數據內點物件深度 |
+| interp1 | ps, x, [opt], [opt.method], [opt.keyX], [opt.keyY], [opt.xMin], [opt.xMax] | 針對不規則一維數據進行指定內插點數值 |
+| interp2 | psSrc, psTar, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.scale], [opt.method], [opt.model], [opt.ls], [opt.noise], [opt.sigma2], [opt.alpha], [opt.returnWithVariogram], [opt.limitInsideHull], [opt.useSync] | 針對不規則二維數據進行指定內插點數值 |
+| interp2Grid | pts, xmin, xmax, dx, ymin, ymax, dy, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.modePick], [opt.funValid], [opt.funKriging], [opt.scale], [opt.method], [opt.model], [opt.sigma2], [opt.alpha], [opt.ls], [opt.noise], [opt.variogram_model], [opt.nlags], [opt.funAdjust], [opt.returnGrid], [opt.inverseKeyY] | 不規則點內插至規則網格 |
+| interp2Kriging | psSrc, psTar, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.scale], [opt.method], [opt.model], [opt.sigma2], [opt.alpha], [opt.ls], [opt.noise], [opt.returnWithVariogram] | 克利金法(Kriging)內外插點數值 |
+| interp2NaturalNeighbor | psSrc, psTar, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.scale], [opt.limitInsideHull], [opt.funInterpFragment], [opt.funInterpFragments], [opt.funInterpError] | 自然鄰點內插法(Natural Neighbor Interpolation, Sibson)內插點數值 |
+| interp2Normalize | ps, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.keyInd], [opt.scale] | 內插用正規化數據 |
+| interp2Raster | ops, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.modePick], [opt.dx], [opt.dy], [opt.dxAgr], [opt.dyAgr], [opt.funValid], [opt.funKriging], [opt.funAdjust], [opt.scale], [opt.method], [opt.model], [opt.sigma2], [opt.alpha], [opt.ls], [opt.noise] | 不規則點資料先聚合再內插至規則網格 |
+| intersectMultiPolygon | pgs1, pgs2, [opt], [opt.supposeType] | 針對MultiPolygon進行交集(intersect)處理 |
+| intersectPolygon | pgs1, pgs2, [opt], [opt.epsilon] | 針對Polygon進行交集(intersect)處理 |
+| invCoordMultiPolygon | pgs | 針對MultiPolygon進行(x,y)座標交換 |
+| invCoordMultiPolygonOrMultiPolyline | pgs | 針對MultiPolygon進行(x,y)座標交換，因為turf的point是先經再緯，於GeoJSON也是，但跟leaflet相反，故需交換座標 |
+| invCoordMultiPolyline | pgs | 針對MultiPolyline進行(x,y)座標交換 |
+| invCoordPolygon | pgs | 針對Polygon進行(x,y)座標交換，主要因為turf的point是先經再緯，於GeoJSON也是，但跟leaflet相反，故需交換座標 |
+| invCoordPolygonOrPolyline | pgs | 針對Polygon進行(x,y)座標交換，主要因為turf的point是先經再緯，於GeoJSON也是，但跟leaflet相反，故需交換座標 |
+| invCoordPolyline | pgs | 針對Polyline進行(x,y)座標交換，主要因為turf的point是先經再緯，於GeoJSON也是，但跟leaflet相反，故需交換座標 |
+| isPointInPolygons | p, pgs, [opt], [opt.keyX], [opt.keyY], [opt.supposeType], [opt.toTurfMultiPolygon] | 判斷點陣列[x,y]或點物件{x,y}是否位於多邊形陣列內 |
+| normalizeArray | arr | 針對一維或二維陣列正規化 |
+| ptsXtoArr | ps, [opt], [opt.keyX], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0]或{x}或指定鍵值成為點{x}物件陣列 |
+| ptsXYtoArr | ps, [opt], [opt.keyX], [opt.keyY], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0,1]或{x,y}或指定鍵值成為點{x,y}物件陣列 |
+| ptsXYZtoArr | ps, [opt], [opt.keyX], [opt.keyY], [opt.keyY], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0,1,2]或{x,y,z}或指定鍵值成為點{x,y,z}物件陣列 |
+| ptsXYZVtoArr | ps, [opt], [opt.keyX], [opt.keyY], [opt.keyY], [opt.keyV], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0,1,2,3]或{x,y,z,v}或指定鍵值成為點{x,y,z,v}物件陣列 |
+| ptXYtoObj | p, [opt], [opt.keyX], [opt.keyY] | 提取點陣列[x,y]或點物件{x,y}為點物件{x,y} |
+| simplifyMultiPolygon | pgs, [opt], [opt.supposeType], [opt.tolerance], [opt.highQuality] | 針對MultiPolygon進行Simplify處理 |
+| splineMultiPolygon | pgs, [opt], [opt.supposeType], [opt.resolution], [opt.sharpness] | 針對MultiPolygon進行BezierSpline處理 |
+| splitAndProcGeoJSON | geoIn | 將任意 GeoJSON 資料拆分為依幾何類型分類的多個 FeatureCollection， |
+| toMultiPoint | v | 轉換點陣列成為MultiPoint |
+| toMultiPolygon | v, [opt], [opt.supposeType] | 轉換RingString、polygon、MultiPolygon成為MultiPolygon |
+| toPolygon | v | 轉換RingString、polygon、MultiPolygon成為Polygon |
+| unionMultiPolygon | pgs1, pgs2, [opt], [opt.supposeType] | 針對MultiPolygon進行聯集(union)處理 |
+| unionPolygon | pgs1, pgs2, [opt], [opt.epsilon] | 針對Polygon進行聯集(union)處理 |
+| writeTiff | xmin, xmax, xnum, dx, ymin, ymax, ynum, dy, grds, fpOut, [opt], [opt.typeModel], [opt.typeGeoKey] | 將規則網格數據寫出為GeoTIFF檔案, 僅限Node.js使用 |
+
+<!-- wpt:api:end -->
+
 ## Statement
 
 This project is forked and adapted from the following open-source project:
@@ -17,9 +100,6 @@ This project is forked and adapted from the following open-source project:
 The original project is licensed under the MIT License, and this project is also distributed under the MIT License.
 
 Special thanks to the original author for their valuable contribution, which made this project possible. 🙏
-
-## Documentation
-To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-gis/w-gis.html).
 
 ## Notes
 
@@ -31,6 +111,46 @@ To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-
 - With fewer than 3 distinct source points, or all source points collinear (hull width at most 1e-9 of the square's side), every query point returns `z: null` by default, except a query point that coincides with a source point; with `opt.limitInsideHull: false` the values are interpolated linearly along the line of the source points (`method: 'line'`).
 - A query point equal to a source point gets that point's `z` (weight 1, `method: 'vertex'`) and the callbacks are called; duplicate query points are each computed and each calls the callbacks; among duplicate source points the last one is used. The `ps` passed to `funInterpFragments` lists only the source points with a weight greater than 0; for the linear methods `area` equals `areaRatio` and `areaTotal` is 1.
 - `interp2Kriging` (and `interp2` with `method: 'kriging'`) is not limited by the hull; points outside are extrapolated by kriging.
+
+## Example
+To view some examples for more understanding, visit examples:
+> **convertCoordinate:** [ex-convertCoordinate.html](https://yuda-lyu.github.io/w-gis/examples/ex-convertCoordinate.html) [[source code](https://github.com/yuda-lyu/w-gis/blob/master/docs/examples/ex-convertCoordinate.html)]
+
+> **getCentroidMultiPolygon:** [ex-getCentroidMultiPolygon.html](https://yuda-lyu.github.io/w-gis/examples/ex-getCentroidMultiPolygon.html) [[source code](https://github.com/yuda-lyu/w-gis/blob/master/docs/examples/ex-getCentroidMultiPolygon.html)]
+
+> **getCenterOfMassMultiPolygon:** [ex-getCenterOfMassMultiPolygon.html](https://yuda-lyu.github.io/w-gis/examples/ex-getCenterOfMassMultiPolygon.html) [[source code](https://github.com/yuda-lyu/w-gis/blob/master/docs/examples/ex-getCenterOfMassMultiPolygon.html)]
+
+## Installation
+
+### Using npm(ES6 module):
+```alias
+npm i w-gis
+```
+
+> **Note:** In Node.js ES modules, import the main entry with the default import, e.g. `import gis from 'w-gis'`; named imports from the main entry (a UMD bundle) are not supported. Functions can also be imported one by one, e.g. `import calcContours from 'w-gis/src/calcContours.mjs'`.
+
+### In a browser(UMD module):
+
+Add script for w-gis.
+```alias
+<script src="https://yuda-lyu.github.io/w-gis/dist/w-gis.umd.js"></script>
+
+```
+
+## 用法
+範例取自 `g_convertCoordinate.mjs`、`g_interp2.mjs` 之同類呼叫(精簡)。
+```alias
+import wg from 'w-gis'
+
+//經緯度(WGS84)轉TWD97二度分帶座標
+console.log(wg.convertCoordinate('WGS84', 'TWD97TM2', [121, 24]))
+// => [ 250000, 2655023.124957118 ]
+
+//由散點內插指定位置之值
+let ps = [{ x: 0, y: 0, z: 0 }, { x: 10, y: 0, z: 10 }, { x: 10, y: 10, z: 20 }, { x: 0, y: 10, z: 10 }]
+console.log(await wg.interp2(ps, { x: 5, y: 5 }))
+// => { x: 5, y: 5, z: 10 }
+```
 
 ## Breaking changes
 
@@ -71,27 +191,5 @@ To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-
 - With fewer than 3 distinct source points, or all source points collinear (such input has no 2-D triangulation), query points (other than those coinciding with a source point) used to return numbers that were by-products of the numerical handling of the degenerate case (for a single distinct point only when the query coordinates fell inside `[0, scale]`); they now return `z: null` by default (`{ limitInsideHull: false }` restores the previous values).
 - Callbacks (`funInterpFragment` / `funInterpFragments`) are no longer called for query points outside the hull, so a stateful callback sees fewer calls.
 
-## Example
-To view some examples for more understanding, visit examples:
-> **convertCoordinate:** [ex-convertCoordinate.html](https://yuda-lyu.github.io/w-gis/examples/ex-convertCoordinate.html) [[source code](https://github.com/yuda-lyu/w-gis/blob/master/docs/examples/ex-convertCoordinate.html)]
-
-> **getCentroidMultiPolygon:** [ex-getCentroidMultiPolygon.html](https://yuda-lyu.github.io/w-gis/examples/ex-getCentroidMultiPolygon.html) [[source code](https://github.com/yuda-lyu/w-gis/blob/master/docs/examples/ex-getCentroidMultiPolygon.html)]
-
-> **getCenterOfMassMultiPolygon:** [ex-getCenterOfMassMultiPolygon.html](https://yuda-lyu.github.io/w-gis/examples/ex-getCenterOfMassMultiPolygon.html) [[source code](https://github.com/yuda-lyu/w-gis/blob/master/docs/examples/ex-getCenterOfMassMultiPolygon.html)]
-
-## Installation
-
-### Using npm(ES6 module):
-```alias
-npm i w-gis
-```
-
-> **Note:** In Node.js ES modules, import the main entry with the default import, e.g. `import gis from 'w-gis'`; named imports from the main entry (a UMD bundle) are not supported. Functions can also be imported one by one, e.g. `import calcContours from 'w-gis/src/calcContours.mjs'`.
-
-### In a browser(UMD module):
-
-Add script for w-gis.
-```alias
-<script src="https://yuda-lyu.github.io/w-gis/dist/w-gis.umd.js"></script>
-
-```
+## Documentation
+To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-gis/w-gis.html).

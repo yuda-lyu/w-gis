@@ -1,6 +1,7 @@
 {
   "name": "w-gis",
-  "version": "1.1.66",
+  "version": "1.1.67",
+  "description": "地理空間運算函數集:座標轉換、等值線、內插與多邊形運算",
   "main": "dist/w-gis.umd.js",
   "dependencies": {
     "@turf/turf": "^7.4.0",
@@ -12,10 +13,10 @@
     "polybooljs": "^1.2.2",
     "proj4": "^2.23.0",
     "robust-predicates": "^3.0.3",
-    "wsemi": "^1.9.106"
+    "wsemi": "^1.9.107"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.36"
+    "w-package-tools": "^1.1.37"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",
@@ -32,7 +33,15 @@
     "turf",
     "proj4",
     "nodejs",
-    "browser"
+    "browser",
+    "interpolation",
+    "contour",
+    "polygon",
+    "GeoTIFF",
+    "座標轉換",
+    "等值線",
+    "內插",
+    "多邊形"
   ],
   "author": "yuda-lyu(semisphere)",
   "license": "MIT"
