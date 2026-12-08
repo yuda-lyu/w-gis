@@ -63,6 +63,17 @@ function getCases() {
     add('valid', 'one point only', [{ x: 1, y: 2 }], { x: 1 })
     add('valid', 'two points', [{ x: 1, y: 2 }, { x: 3, y: 6 }], [{ x: 1 }, { x: 2 }, { x: 3 }, { x: 4 }])
     add('valid', 'duplicate x points', [{ x: 1, y: 2 }, { x: 1, y: 3 }, { x: 5, y: 7 }], [{ x: 1 }, { x: 3 }])
+    //重複x位於中段/起點/終點/全部相同, 各內插方法
+    for (let method of ['linear', 'stairs', 'blocks']) {
+        add('valid', `duplicate x group ${method}`, [{ x: 0, y: 0 }, { x: 2, y: 10 }, { x: 2, y: 20 }, { x: 2, y: 30 }, { x: 4, y: 40 }], [{ x: 0 }, { x: 1 }, { x: 2 }, { x: 3 }, { x: 4 }, { x: 5 }], { method })
+        add('valid', `duplicate x at start ${method}`, [{ x: 1, y: 2 }, { x: 1, y: 3 }, { x: 5, y: 7 }], [{ x: 0 }, { x: 1 }, { x: 3 }, { x: 5 }], { method })
+        add('valid', `duplicate x at end ${method}`, [{ x: 1, y: 2 }, { x: 5, y: 7 }, { x: 5, y: 9 }], [{ x: 1 }, { x: 3 }, { x: 5 }, { x: 6 }], { method })
+        add('valid', `all x equal ${method}`, [{ x: 1, y: 2 }, { x: 1, y: 3 }], [{ x: 1 }, { x: 2 }], { method })
+    }
+    add('valid', 'duplicate x unsorted', [{ x: 3, y: 5 }, { x: 1, y: 2 }, { x: 3, y: 9 }, { x: 5, y: 11 }], [{ x: 2 }, { x: 3 }, { x: 4 }])
+    add('valid', 'duplicate x stairs xMin xMax', [{ x: 0, y: 0 }, { x: 2, y: 10 }, { x: 2, y: 20 }, { x: 4, y: 40 }], [{ x: -1 }, { x: 0 }, { x: 2 }, { x: 3 }, { x: 6 }], { method: 'stairs', xMin: -1, xMax: 6 })
+    add('valid', 'duplicate x stairs xMin greater than first', [{ x: 0, y: 0 }, { x: 2, y: 10 }, { x: 2, y: 20 }, { x: 4, y: 40 }], [{ x: 2 }], { method: 'stairs', xMin: 1 })
+    add('valid', 'duplicate x scalar', [{ x: 0, y: 0 }, { x: 2, y: 10 }, { x: 2, y: 20 }, { x: 4, y: 40 }], 2)
     add('valid', 'invalid points filtered', psBadPts, [{ x: 243 }, { x: 283 }, { x: 1160 }])
     add('valid', 'no effective points', [null, 'a', { x: 'a', y: 1 }], { x: 1 })
     add('valid', 'psSrc not array', 'abc', { x: 1 })

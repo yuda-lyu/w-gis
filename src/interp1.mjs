@@ -10,7 +10,7 @@ import isnum from 'wsemi/src/isnum.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
-import _interp1 from 'wsemi/src/interp1.mjs'
+import interp1DupX from './_interp1DupX.mjs'
 
 
 //有效數字則回Number(v)，否則回null
@@ -81,6 +81,7 @@ function getPtsX(ps, keyX) {
  * 3. 內插點(x)為物件或陣列時，無效之內插點略過、不輸出於結果，結果只含有效內插點(依輸入順序)，每點為{ [keyX]: 有效數字, [keyY]: 內插值或null }；若無任何有效內插點，回傳{ err: 'psTar has no effective data' }。
  * 4. 本函數只把有效數字(原始型別number且為有限數)交給wsemi interp1，內插點亦以純數字陣列交付，故wsemi對無效值之處置不影響本函數之結果與回傳形狀。
  * 5. 上述錯誤皆以物件{ err }回傳(不論是否useSync)；有效內插點但落在數據範圍外或無法內插者，該點內插值為null。
+ * 6. 數據點可有相同之x(依x排序後相鄰，同x者保持輸入順序)：linear於該x之左側取該組第1個y、右側取末個y，內插點恰等於該x時取第1個y(該組位於起點時為null)；blocks於該x取該組第1個y(位於起點時取第2個y)；stairs於該x取該組第1個y。
  *
  * @memberOf w-gis
  * @param {Array} ps 輸入一維數據，格式可支援兩種，第一種各點為陣列[[x1,y1],[x2,y2],...]，例如[[0.1,5],[0.2,12],...]，第二種各點為物件，屬性至少要有x與y，格式為[{x:x1,y:y1},{x:x2,y:y2},...]，例如[{x:0.1,y:5},{x:0.2,y:12},...]，key值x與y可由opt更換，x與y須為有效數字，無效點略過
@@ -258,14 +259,21 @@ function interp1(psSrc, psTar, opt = {}) {
     //_sync
     let _sync = () => {
 
-        //_interp1
-        let ts = _interp1(psSrc, psTar, {
+        //interp1DupX, 相鄰重複x經處理後呼叫wsemi interp1(規則見sgud/rule/rulebook.md R-I2)
+        let ts = interp1DupX(psSrc, psTar, {
             ...opt,
             mode: method,
             keyX: 'x', //已正規化至'x'
             keyY: 'y', //已正規化至'y'
         })
-        // console.log('_interp1 ts', ts)
+        // console.log('interp1DupX ts', ts)
+
+        //check, 整組之{ err }(非逐點陣列)以本套件錯誤通道回報, 不得靜默成null; 惟僅1個數據點時沿用既有行為(各點null)
+        if (!isarr(ts) && size(psSrc) >= 2) {
+            return {
+                err: get(ts, 'err')
+            }
+        }
 
         //rs
         let rs = []

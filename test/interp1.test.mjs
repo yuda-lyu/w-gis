@@ -217,4 +217,41 @@ describe(`interp1`, function() {
         assert.strict.deepStrictEqual(r, out[k])
     })
 
+    //數據點有相同之x(JSDoc第6點)。期望值之來源: 改版前之本函數搭wsemi 1.9.108實跑之輸出(2026-12-08), 本函數須保持該輸出
+    let psStart = [{ x: 1, y: 2 }, { x: 1, y: 3 }, { x: 5, y: 7 }]
+    let psMid = [{ x: 0, y: 0 }, { x: 2, y: 10 }, { x: 2, y: 20 }, { x: 2, y: 30 }, { x: 4, y: 40 }]
+    let psUnsorted = [{ x: 3, y: 5 }, { x: 1, y: 2 }, { x: 3, y: 9 }, { x: 5, y: 11 }]
+    let psEnd = [{ x: 1, y: 2 }, { x: 5, y: 7 }, { x: 5, y: 9 }]
+    let psAll = [{ x: 1, y: 2 }, { x: 1, y: 3 }]
+    let pts = (xs, ys) => xs.map((x, i) => ({ x, y: ys[i] }))
+    let dupCases = [
+        ['group at start, linear', psStart, [1, 3], {}, pts([1, 3], [null, 5])],
+        ['group at start, stairs', psStart, [1, 3, 5], { method: 'stairs' }, pts([1, 3, 5], [2, 3, 7])],
+        ['group at start, blocks', psStart, [1, 3, 5], { method: 'blocks' }, pts([1, 3, 5], [3, 7, 7])],
+        ['group in middle, linear', psMid, [0, 1, 2, 3, 4], {}, pts([0, 1, 2, 3, 4], [0, 5, 10, 35, 40])],
+        ['group in middle, stairs', psMid, [0, 1, 2, 3, 4], { method: 'stairs' }, pts([0, 1, 2, 3, 4], [0, 0, 10, 30, 40])],
+        ['group in middle, blocks', psMid, [0, 1, 2, 3, 4], { method: 'blocks' }, pts([0, 1, 2, 3, 4], [10, 10, 10, 40, 40])],
+        ['group in middle, stairs with xMin and xMax', psMid, [-1, 0, 1, 2, 3, 6], { method: 'stairs', xMin: -1, xMax: 6 }, pts([-1, 0, 1, 2, 3, 6], [0, 0, 0, 10, 30, 40])],
+        ['unsorted data, same x kept in input order', psUnsorted, [2, 3, 4], {}, pts([2, 3, 4], [3.5, 5, 10])],
+        ['group at end, linear', psEnd, [1, 3, 5], {}, pts([1, 3, 5], [2, 4.5, 7])],
+        ['group at end, stairs', psEnd, [1, 3, 5], { method: 'stairs' }, pts([1, 3, 5], [2, 2, 7])],
+        ['group at end, blocks', psEnd, [1, 3, 5], { method: 'blocks' }, pts([1, 3, 5], [7, 7, 7])],
+        ['all x equal, linear', psAll, [1, 2], {}, pts([1, 2], [null, null])],
+        ['all x equal, stairs', psAll, [1, 2], { method: 'stairs' }, pts([1, 2], [2, null])],
+        ['all x equal, blocks', psAll, [1, 2], { method: 'blocks' }, pts([1, 2], [3, null])],
+    ]
+    for (let [name, ps, p, opt, exp] of dupCases) {
+        it(`should keep the output when interp1(ps with duplicate x: ${name})`, async function() {
+            let r = await interp1(ps, p, opt)
+            assert.strict.deepStrictEqual(r, exp)
+            let rSync = interp1(ps, p, { ...opt, useSync: true })
+            assert.strict.deepStrictEqual(rSync, exp)
+        })
+    }
+
+    it(`should keep the output when interp1(ps with duplicate x, scalar target)`, async function() {
+        assert.strict.deepStrictEqual(await interp1(psMid, 2), { x: 2, y: 10 })
+        assert.strict.deepStrictEqual(await interp1(psMid, 3), { x: 3, y: 35 })
+    })
+
 })

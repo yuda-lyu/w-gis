@@ -6,9 +6,9 @@ import { dirname, resolve } from 'path'
 import interp1Strict from './tools/wsemiInterp1Strict.mjs'
 
 
-//wsemi interp1第3輪將改為: px陣列之無效元素原位輸出{err}(長度恆等於px)。本檔以替身(test/tools/wsemiInterp1Strict.mjs)
-//先行驗證本套件src/interp1.mjs交給wsemi之值皆已清理: 嚴格版下結果不變、不拋錯, 且交付值皆為原始型別number之有限數。
-//子行程以ESM載入鉤(test/tools/registerWsemiStrict.mjs)把src/interp1.mjs對wsemi/src/interp1.mjs之引用導向替身。
+//wsemi interp1之較嚴版本: px陣列之無效元素原位輸出{err}(長度恆等於px), 資料點有相鄰重複x者整組回{err}。本檔以替身(test/tools/wsemiInterp1Strict.mjs)
+//驗證本套件src/interp1.mjs交給wsemi之值皆已清理: 嚴格版下結果不變、不拋錯, 交付值皆為原始型別number之有限數且不含相鄰重複x。
+//子行程以ESM載入鉤(test/tools/registerWsemiStrict.mjs)把src/interp1.mjs與src/_interp1DupX.mjs對wsemi/src/interp1.mjs之引用導向替身。
 //環境變數W_GIS_INTERP1_SRC可指定其他interp1.mjs路徑(供修前碼對照與變異驗證)。
 
 const dirTest = dirname(fileURLToPath(import.meta.url))
@@ -82,6 +82,12 @@ describe(`interp1 with strict wsemi stand-in`, function() {
             assert.strict.equal(interp1Strict(ps, '5'), 5)
         })
 
+        it(`should return a dataset err when effective data points have adjacent duplicate x`, function() {
+            let r = interp1Strict([{ x: 1, y: 2 }, { x: null, y: 0 }, { x: 1, y: 3 }, { x: 5, y: 7 }], [3])
+            assert.strict.deepStrictEqual(r, { err: 'invalid ps[1]: must have a distinct x' })
+            assert.strict.deepStrictEqual(globalThis.__interp1Spy.dupPs, [{ call: 0, i: 1 }])
+        })
+
         it(`should record values that are not finite primitive numbers (spy sanity)`, function() {
             interp1Strict([{ x: Infinity, y: 1 }, { x: '2', y: 3 }, { x: 4, y: 5 }, { x: 6, y: 7 }], [{ x: 1 }, 2, '3', Infinity, new Number(4)], {})
             let spy = globalThis.__interp1Spy
@@ -95,12 +101,50 @@ describe(`interp1 with strict wsemi stand-in`, function() {
         let real
         let faithful
         let numberOnly
+        let datasetErr
 
         before(function() {
-            this.timeout(180000)
+            this.timeout(600000)
             real = runChild({ strict: false })
             faithful = runChild({ strict: true, variant: 'faithful' })
             numberOnly = runChild({ strict: true, variant: 'numberOnly' })
+            datasetErr = runChild({ strict: true, variant: 'datasetErr' })
+        })
+
+        let pick = (o, name) => o.rs.find((r) => r.name === name)
+
+        //規則帳本R-I2: 交給wsemi之資料點不得含相鄰重複x
+        it(`should never hand adjacent duplicate x to wsemi interp1`, function() {
+            for (let [name, o] of [['faithful', faithful], ['numberOnly', numberOnly]]) {
+                assert.strict.ok(o.spy.calls > 100, `${name}: stand-in must be used, calls=${o.spy.calls}`)
+                assert.strict.deepStrictEqual(o.spy.dupPs, [], name)
+            }
+        })
+
+        //規則帳本R-I2: 重複x沿用wsemi 1.9.108之取值, 期望值為改版前本套件搭該版之實際輸出
+        it(`should keep the output for duplicate x when wsemi rejects duplicate x`, function() {
+            let exp = {
+                'duplicate x points': '[ { x: 1, y: null }, { x: 3, y: 5 } ]',
+                'duplicate x group linear': '[ { x: 0, y: 0 }, { x: 1, y: 5 }, { x: 2, y: 10 }, { x: 3, y: 35 }, { x: 4, y: 40 }, { x: 5, y: null } ]',
+                'duplicate x group stairs': '[ { x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 10 }, { x: 3, y: 30 }, { x: 4, y: 40 }, { x: 5, y: null } ]',
+                'duplicate x group blocks': '[ { x: 0, y: 10 }, { x: 1, y: 10 }, { x: 2, y: 10 }, { x: 3, y: 40 }, { x: 4, y: 40 }, { x: 5, y: null } ]',
+            }
+            for (let [name, o] of [['faithful', faithful], ['numberOnly', numberOnly]]) {
+                for (let [k, v] of Object.entries(exp)) {
+                    assert.strict.equal(pick(o, k).sync, v, `${name}: ${k}`)
+                    assert.strict.equal(pick(o, k).async, 'ok ' + v, `${name}: ${k} (async)`)
+                }
+            }
+        })
+
+        //規則帳本R-I2: wsemi回整組{err}時以本套件錯誤通道回報, 不得靜默成null; 僅1個數據點時沿用各點null
+        it(`should report a whole err from wsemi through {err} and reject`, function() {
+            assert.strict.ok(datasetErr.spy.calls > 100)
+            assert.strict.equal(pick(datasetErr, 'two points').sync, `{ err: 'invalid ps: stand-in dataset error' }`)
+            assert.strict.equal(pick(datasetErr, 'two points').async, `rej 'invalid ps: stand-in dataset error'`)
+            assert.strict.equal(pick(datasetErr, 'scalar number').sync, `{ err: 'invalid ps: stand-in dataset error' }`)
+            assert.strict.equal(pick(datasetErr, 'one point only').sync, '{ x: 1, y: null }')
+            assert.strict.equal(pick(datasetErr, 'one point only').async, 'ok { x: 1, y: null }')
         })
 
         it(`should hand only finite primitive numbers to wsemi interp1 (px, data points)`, function() {

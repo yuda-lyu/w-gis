@@ -20,3 +20,4 @@
 | 2026-12-06 | 自有套件 | w-leaflet-vue | 元件呼叫 `calcContours` 未檢查回傳之 `{ err }`,失敗時以 lodash `map` 走訪該物件產生無 `latLngs` 之假色帶(推論,未實跑);w-gis 1.1.64 之後「全無有效點」改回 `{ err }`(原拋 TypeError)亦走此路徑 | `src/components/LwContour.vue` 之呼叫處(唯讀盤點,靜態讀碼) |
 | 2026-12-06 | 自有套件 | w-gis(本套件) | 處置(承接上列「`funKriging` 回 `{ err }` 時以原生 `TypeError` 拒絕」一列):gs951b 已修,reject 固定訊息(內建固定詞彙附原因)並置原 err 於 `errKriging`;原 `TypeError` 訊息含 err 原文 | `src/interp2Grid.mjs`;`test/unit-entryGuards.test.mjs`〈funKriging回{ err }之拒絕原因〉 |
 | 2026-12-06 | 全域技能 | role-coder-for-test(references/pre-red-baseline,修前版會懸置之輸入) | 補一項作法:修前版含同步迴圈(子行程逾時雖可殺,但「不得實跑不終止之舊碼」時不適用)者,於鏡像根以字串替換替每個迴圈加次數上限、超過即拋固定訊息,修前紅以該訊息證明不終止;變異批次一併套用 | 本套件 gs951:`interp2Grid` 之網格迴圈,10 案修前以 `loop-cap` 紅 |
+| 2026-12-08 | 自有套件 | wsemi `interp1` | 後續版拒收相鄰重複 x,本套件與 w-geo 為保持既有輸出各帶一份內容相同之處理模組(重現舊版之選段規則).建議 wsemi 以選項提供該選段規則(例如允許重複 x 並沿用舊版取值),兩套件改用後移除各自之複本 | 帳本 R-I2;`src/_interp1DupX.mjs`;w-geo `src/lib/_interp1DupX.mjs` |

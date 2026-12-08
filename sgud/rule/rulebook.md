@@ -67,10 +67,22 @@
   - 內插點以**純數字陣列**交付(`getPtsX`,:50),不再以 `[{ x, ind }]` 物件交付;故 wsemi 對 px 無效元素之處置(略過或原位 `{err}`)不影響本套件結果,`ts[k]` 與內插點恆逐點對位.
   - 單值內插點無效 → `{ err: 'psTar is not a number or an effective object or array' }`;物件／陣列內插點中之無效點略過、不輸出,全無效 → `{ err: 'psTar has no effective data' }`;數據點無效者略過,全無效 → `{ err: 'psSrc has no effective data' }`.輸出每點 `{ [keyX]: 有效數字, [keyY]: 內插值或 null }`,形狀同修前;有效輸入之結果與修前逐字相同.處置與訊息寫於 `src/interp1.mjs` JSDoc.
   - `opt.xMin`／`opt.xMax` 不屬本輪 wsemi 更動之契約,原樣交給 wsemi(`Infinity` 表 stairs 該側無界,修前即如此,見已知限制 L5).
-- **站點全集**:`git grep -n -E "interp1|arrGroupByMaxmin|arrLookupByMaxmin|strTruncate" -- src` 只命中 `src/interp1.mjs`(呼叫處 :262;`arrGroupByMaxmin`、`arrLookupByMaxmin`、`strTruncate` 在本套件 `src/` 內 0 站點).已套:`src/interp1.mjs`(`interp1` 不使用 `ptsXtoArr`／`ptsXYtoArr`;該二函數 2026-12-06 起依 R-NUM).
-- **前瞻驗證**:wsemi 第 3 輪尚未發布時,以測試工具內之「嚴格版」替身(`test/tools/wsemiInterp1Strict.mjs`,契約:px 陣列無效元素原位 `{ err: 'invalid px[<i>]: must be a valid number' }`、長度恆等於 px)經 ESM 解析鉤(`test/tools/registerWsemiStrict.mjs`)取代 `src/interp1.mjs` 對 wsemi 之引用,於子行程跑案例集(`test/tools/interp1Cases.mjs`).替身有 `faithful`(元素取值同 wsemi 現行)與 `numberOnly`(物件、陣列元素亦視為無效)兩種變體;並記錄交給 wsemi 之值,斷言無「非原始 number 有限數」者.
+- **站點全集**:`git grep -n -E "interp1|arrGroupByMaxmin|arrLookupByMaxmin|strTruncate" -- src` 只命中 `src/interp1.mjs` 與 `src/_interp1DupX.mjs`(後者為 2026-12-08 起之唯一直接匯入處,見 R-I2;`arrGroupByMaxmin`、`arrLookupByMaxmin`、`strTruncate` 在本套件 `src/` 內 0 站點).已套:`src/interp1.mjs`(`interp1` 不使用 `ptsXtoArr`／`ptsXYtoArr`;該二函數 2026-12-06 起依 R-NUM).
+- **前瞻驗證**:wsemi 第 3 輪尚未發布時,以測試工具內之「嚴格版」替身(`test/tools/wsemiInterp1Strict.mjs`,契約:px 陣列無效元素原位 `{ err: 'invalid px[<i>]: must be a valid number' }`、長度恆等於 px)經 ESM 解析鉤(`test/tools/registerWsemiStrict.mjs`)取代 `src/interp1.mjs` 與 `src/_interp1DupX.mjs` 對 wsemi 之引用,於子行程跑案例集(`test/tools/interp1Cases.mjs`).替身有 `faithful`(元素取值同 wsemi 現行)與 `numberOnly`(物件、陣列元素亦視為無效)兩種變體;並記錄交給 wsemi 之值,斷言無「非原始 number 有限數」者.
 - **盤點指令**:`git grep -n -E "interp1|arrGroupByMaxmin|arrLookupByMaxmin|strTruncate" -- src`;`npx mocha --no-parallel test/interp1.test.mjs test/unit-interp1WsemiStrict.test.mjs --timeout 180000`.
-- **測試**:`test/interp1.test.mjs` 案 7～19(有效數字字串、內插點／數據點無效值之略過與對位、單值無效、全無效);`test/unit-interp1WsemiStrict.test.mjs`(替身契約 4 案、真實與嚴格版 wsemi 下 109 案結果相同且不拋錯、交給 wsemi 之值皆為有限 number 3 案).
+- **測試**:`test/interp1.test.mjs` 案 7～19(有效數字字串、內插點／數據點無效值之略過與對位、單值無效、全無效);`test/unit-interp1WsemiStrict.test.mjs`(替身契約 5 案;真實與嚴格版 wsemi 下案例集 125 案結果相同且不拋錯、交給 wsemi 之值皆為有限 number;重複 x 之 3 案見 R-I2).
+
+### R-I2 交給 wsemi interp1 之資料不得含相鄰重複 x;重複 x 沿用舊版之取值(2026-12-08,gg1009;排程第 1009 項之下游)
+
+- **背景**:wsemi 後續版之 `interp1` 遇有效點中相鄰兩點 x 相同時整組回 `{ err: 'invalid ps[<i>]: must have a distinct x' }`(非逐點),1.9.108(含)以前照常內插.本套件之輸出維持舊版之值(本套件可先於 wsemi 發布,新舊版下結果相同).
+- **規則**:
+  - 呼叫 wsemi `interp1` 之 `ps` 無相鄰重複 x(本套件已依 x 排序,即嚴格遞增);相鄰重複 x 一律經 `src/_interp1DupX.mjs`,不得直接交給 wsemi.無相鄰重複 x 者原樣呼叫.
+  - 重複 x 之處置即舊版實際行為(實跑舊版確認):不做單調檢查亦不反轉,照給定順序處理;範圍以第 1 點與末點之 x 為界,超出回 `{ err: 'out of x-range', msg, data }`;`linear` 取依序第 1 個含 x 之線段(重複值左側用該組第 1 個 y、右側用末個 y;重複在起點且 x 等於該值時為 `0/0=NaN`,本套件輸出 `null`);`blocks` 取該線段終點之 y(起點重複且 x 等於該值時為第 2 點之 y);`stairs` 取依序第 1 個中點區間含 x 之點之 y,`xMin`／`xMax` 之擴充與檢查同舊版.
+  - wsemi 回整組之 `{ err }`(非陣列)時以本套件之錯誤通道回報(`useSync` 回 `{ err }`,否則 reject),不得成為各點 `null`;唯有效數據點僅 1 個時維持既有行為(各點 `null`).
+  - 自寫理由:要保持的是舊版 wsemi `interp1` 對重複 x 之選段規則,後續版不再提供,亦無其他套件提供同一定義;線性之算術仍交 wsemi(以選定之 2 點線段呼叫).`w-geo` 另有內容相同之一份(`src/lib/_interp1DupX.mjs`),改其一須同改另一.
+- **盤點指令**:`git grep -n -E "wsemi/src/interp1\.mjs|_interp1DupX" -- src`
+- **站點全集**:已套 `src/interp1.mjs`(唯一呼叫處,經 `src/_interp1DupX.mjs`);`src/_interp1DupX.mjs`(唯一直接匯入 wsemi `interp1` 者).
+- **測試**:`test/interp1.test.mjs` 之重複 x 案(期望值為 1.9.108 之實際輸出);`test/unit-interp1WsemiStrict.test.mjs`(替身含重複 x 之拒收,案例集 `test/tools/interp1Cases.mjs` 之重複 x 案於去重被移除時轉紅;另驗交給 wsemi 之資料無相鄰重複 x 與整組 `{ err }` 之回報).
 
 ### R-NN1 interp2NaturalNeighbor 之可內插範圍與 opt.limitInsideHull(2026-11-13,gis-hull;排程第 451 項,使用端 Gitea #139)
 
@@ -207,6 +219,7 @@
 | R-WT | `test/unit-writeTiff.test.mjs` | `npx mocha test/unit-writeTiff.test.mjs --timeout 180000` |
 | R-D9-a/c(邏輯)、importTurf | `test/unit-importTurf.test.mjs` | `npx mocha test/unit-importTurf.test.mjs --timeout 180000` |
 | R-I1 | `test/interp1.test.mjs`、`test/unit-interp1WsemiStrict.test.mjs`(工具:`test/tools/interp1Cases.mjs`、`wsemiInterp1Strict.mjs`、`hookWsemiStrict.mjs`、`registerWsemiStrict.mjs`、`runInterp1Child.mjs`) | `npx mocha --no-parallel test/interp1.test.mjs test/unit-interp1WsemiStrict.test.mjs --timeout 180000`;環境變數 `W_GIS_INTERP1_SRC=<interp1.mjs 路徑>` 可對照他版(修前碼) |
+| R-I2(重複 x) | 同 R-I1 之二測試檔(`test/interp1.test.mjs` 之 `duplicate x` 案、替身測試之 3 案) | 同 R-I1 之指令 |
 | R-NN1(a~l 為 `interp2NaturalNeighbor`;m 為凸包判定函數) | `test/unit-interp2NaturalNeighborHull.test.mjs`、`test/unit-makeHullTester.test.mjs` | `npx mocha --no-parallel test/unit-interp2NaturalNeighborHull.test.mjs test/unit-makeHullTester.test.mjs --timeout 180000`;`W_GIS_SRC_DIR=<src 資料夾>` 可對照修前碼或變異碼 |
 | R-NN2(Sibson 權重;判準 `test/tools/sibsonExactRef.mjs`) | `test/unit-interp2NaturalNeighborSibson.test.mjs`、`test/interp2NaturalNeighbor.test.mjs` | `npx mocha --no-parallel test/unit-interp2NaturalNeighborSibson.test.mjs test/interp2NaturalNeighbor.test.mjs --timeout 180000`;Sibson 測試支援 `W_GIS_SRC_DIR` |
 | R-GJ1(`geojsonToMultiPolygon`;a~k) | `test/geojsonToMultiPolygon.test.mjs`、`test/unit-entrySrc.test.mjs`(索引) | `npx mocha --no-parallel test/geojsonToMultiPolygon.test.mjs test/unit-entrySrc.test.mjs --timeout 180000` |
