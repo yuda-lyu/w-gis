@@ -1,6 +1,6 @@
 {
   "name": "w-gis",
-  "version": "1.1.71",
+  "version": "1.1.72",
   "description": "地理空間運算函數集:座標轉換、等值線、內插與多邊形運算",
   "main": "dist/w-gis.umd.js",
   "dependencies": {
@@ -13,7 +13,7 @@
     "polybooljs": "^1.2.2",
     "proj4": "^2.23.0",
     "robust-predicates": "^3.0.3",
-    "wsemi": "^1.9.110"
+    "wsemi": "^1.9.111"
   },
   "devDependencies": {
     "w-package-tools": "^1.1.40"
