@@ -1,10 +1,10 @@
 {
   "name": "w-gis",
-  "version": "1.1.73",
+  "version": "1.1.74",
   "description": "地理空間運算函數集:座標轉換、等值線、內插與多邊形運算",
   "main": "dist/w-gis.umd.js",
   "dependencies": {
-    "@turf/turf": "^7.4.0",
+    "@turf/turf": "^7.5.1",
     "d3-delaunay": "^6.0.4",
     "d3-tricontour": "^1.1.0",
     "delaunator": "^5.1.0",
