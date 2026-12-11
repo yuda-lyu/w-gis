@@ -8,9 +8,9 @@
 		return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, 'default') ? x['default'] : x;
 	}
 
-	var tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNw$1 = {exports: {}};
+	var tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNw$1 = {exports: {}};
 
-	var tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNw=tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNw$1.exports;var hasRequiredTempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNw;function requireTempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNw(){if(hasRequiredTempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNw)return tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNw$1.exports;hasRequiredTempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNw=1;(function(module,exports){(function(global,factory){module.exports=factory(require$$0);})(tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNw,function(worker_threads){function getDefaultExportFromCjs(x){return x&&x.__esModule&&Object.prototype.hasOwnProperty.call(x,'default')?x['default']:x;}var eventemitter3={exports:{}};var hasRequiredEventemitter3;function requireEventemitter3(){if(hasRequiredEventemitter3)return eventemitter3.exports;hasRequiredEventemitter3=1;(function(module){var has=Object.prototype.hasOwnProperty,prefix='~';/**
+	var tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNw=tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNw$1.exports;var hasRequiredTempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNw;function requireTempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNw(){if(hasRequiredTempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNw)return tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNw$1.exports;hasRequiredTempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNw=1;(function(module,exports){(function(global,factory){module.exports=factory(require$$0);})(tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNw,function(worker_threads){function getDefaultExportFromCjs(x){return x&&x.__esModule&&Object.prototype.hasOwnProperty.call(x,'default')?x['default']:x;}var eventemitter3={exports:{}};var hasRequiredEventemitter3;function requireEventemitter3(){if(hasRequiredEventemitter3)return eventemitter3.exports;hasRequiredEventemitter3=1;(function(module){var has=Object.prototype.hasOwnProperty,prefix='~';/**
 				     * Constructor to create a storage for our `EE` objects.
 				     * An `Events` instance is a plain object whose properties are event names.
 				     *
@@ -187,14 +187,14 @@
 	//每支產物各註冊一次(runin為both者含兩個outer而註冊兩次), 只會把與本函式庫無關之宿主錯誤重印至stdout, 數量多時並觸發MaxListenersExceededWarning;
 	//宿主未捕捉錯誤之處置屬宿主(預設由Node印出並終止); worker之致命error與非主動exit已由wrapWorker之emitFatal整批reject pending;
 	//曾註冊吞噬型uncaughtException與unhandledRejection(只印不終止, 劫持宿主錯誤語意), 其後僅留uncaughtExceptionMonitor, 皆已移除, 勿再加回
-	var ww_default=ww;return ww_default;});})(tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNw$1);return tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNw$1.exports;}
+	var ww_default=ww;return ww_default;});})(tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNw$1);return tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNw$1.exports;}
 
-	var tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNwExports = requireTempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNw();
-	var nw = /*@__PURE__*/getDefaultExportFromCjs(tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBNwExports);
+	var tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNwExports = requireTempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNw();
+	var nw = /*@__PURE__*/getDefaultExportFromCjs(tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSNwExports);
 
-	var tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWw$1 = {exports: {}};
+	var tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWw$1 = {exports: {}};
 
-	var tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWw=tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWw$1.exports;var hasRequiredTempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWw;function requireTempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWw(){if(hasRequiredTempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWw)return tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWw$1.exports;hasRequiredTempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWw=1;(function(module,exports){(function(global,factory){module.exports=factory();})(tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWw,function(){/**
+	var tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWw=tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWw$1.exports;var hasRequiredTempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWw;function requireTempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWw(){if(hasRequiredTempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWw)return tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWw$1.exports;hasRequiredTempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWw=1;(function(module,exports){(function(global,factory){module.exports=factory();})(tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWw,function(){/**
 			   *  base64.ts
 			   *
 			   *  Licensed under the BSD 3-Clause License.
@@ -448,10 +448,10 @@
 	//每支產物各註冊一次(runin為both者含兩個outer而註冊兩次), 只會把與本函式庫無關之宿主錯誤重印至stdout, 數量多時並觸發MaxListenersExceededWarning;
 	//宿主未捕捉錯誤之處置屬宿主(預設由Node印出並終止); worker之致命error與非主動exit已由wrapWorker之emitFatal整批reject pending;
 	//曾註冊吞噬型uncaughtException與unhandledRejection(只印不終止, 劫持宿主錯誤語意), 其後僅留uncaughtExceptionMonitor, 皆已移除, 勿再加回
-	var ww_default=ww;return ww_default;});})(tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWw$1);return tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWw$1.exports;}
+	var ww_default=ww;return ww_default;});})(tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWw$1);return tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWw$1.exports;}
 
-	var tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWwExports = requireTempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWw();
-	var ww = /*@__PURE__*/getDefaultExportFromCjs(tempCFyILmrhHdKIR6hfpKDJrzObQhczEOPBWwExports);
+	var tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWwExports = requireTempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWw();
+	var ww = /*@__PURE__*/getDefaultExportFromCjs(tempKnPNfs17egBFQ1gWjolStHlBHU09OVjSWwExports);
 
 	function isWindow() {
 	  return typeof window !== 'undefined' && typeof window.document !== 'undefined';
