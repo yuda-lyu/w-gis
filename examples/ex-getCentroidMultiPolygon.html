@@ -34,7 +34,7 @@
                 [100, 0],
                 [1, 1],
                 [0, 1],
-                [0, 0], //閉合會影響形心值, turf問題
+                [0, 0], //已閉合(首尾點相同), 形心值與未閉合者相同
             ]
             p = gis.getCentroidMultiPolygon(pg)
             console.log(p)
@@ -48,7 +48,7 @@
             ]
             p = gis.getCentroidMultiPolygon(pg)
             console.log(p)
-            // => [ 33.666666666666664, 0.3333333333333333 ]
+            // => [ 25.25, 0.5 ]
 
         </script>
 

@@ -511,13 +511,16 @@ describe(`interp2NaturalNeighbor 回呼、選項與查詢點之例外(外審 agy
 
     let ps = p10.map(([x, y], i) => ({ x, y, z: [95, 146, 22, 223, 39, 191, 22, 249, 86, 125][i] }))
 
-    //spec: JSDoc 可內插範圍(12): 回呼拋錯時該點null並console.log; 回傳非有限數(NaN、Infinity、null、字串)時該點null; 其餘點照常
+    //spec: JSDoc 可內插範圍(12)與診斷輸出與遮罩D1、D2: 回呼拋錯時該點null, 不以console.log輸出原錯誤物件, 改併入彙總警告(原因callbackThrew, 附首個錯誤之安全摘要而不含訊息文字); 回傳非有限數(NaN、Infinity、null、字串)時該點null; 其餘點照常
     it(`funInterpFragment、funInterpFragments拋錯或回傳非有限數: 該點為null, 其餘點照常`, async function() {
         let fn = await getFn()
         let logOri = console.log
+        let warnOri = console.warn
         let logs = []
+        let warns = []
         try {
             console.log = (...a) => logs.push(a.join(' '))
+            console.warn = (...a) => warns.push(a.join(' '))
             let qs = [{ x: 243, y: 207 }, { x: 600, y: 250 }]
             let r = fn(ps, qs, {
                 funInterpFragment: (m) => {
@@ -526,7 +529,26 @@ describe(`interp2NaturalNeighbor 回呼、選項與查詢點之例外(外審 agy
             })
             assert.strict.equal(r[0].z, null)
             assert.ok(Number.isFinite(r[1].z))
-            assert.ok(logs.length >= 1)
+            assert.strict.equal(logs.length, 0) //不再輸出原錯誤物件
+            assert.strict.equal(warns.length, 1)
+            assert.ok(warns[0].includes('callbackThrew:1'), warns[0])
+            assert.ok(warns[0].includes('first callback error (Error)'), warns[0])
+            assert.ok(!warns[0].includes('frag'), warns[0]) //摘要不含訊息文字
+            //彙總警告之全文: 點數、原因代碼、首錯摘要, 未給funInterpError時結尾提示可由其逐點接收
+            assert.strict.equal(warns[0], 'interp2NaturalNeighbor: 1 point(s) cannot be interpolated and return null (callbackThrew:1); first callback error (Error); pass opt.funInterpError to receive each')
+            //有給funInterpError: 以同一代碼通知, 不再彙總警告
+            let errs = []
+            warns = []
+            r = fn(ps, qs, {
+                funInterpFragment: (m) => {
+                    if (m.indTar === 0) throw new Error('frag'); return m.v
+                },
+                funInterpError: (e) => errs.push([e.indTar, e.reason]),
+            })
+            assert.strict.equal(r[0].z, null)
+            assert.strict.deepStrictEqual(errs, [[0, 'callbackThrew']])
+            assert.strict.deepStrictEqual({ logs, warns }, { logs: [], warns: [] })
+            warns = []
             r = fn(ps, qs, {
                 funInterpFragments: (m) => {
                     if (m.indTar === 0) throw new Error('frags'); return m.v
@@ -534,6 +556,10 @@ describe(`interp2NaturalNeighbor 回呼、選項與查詢點之例外(外審 agy
             })
             assert.strict.equal(r[0].z, null)
             assert.ok(Number.isFinite(r[1].z))
+            assert.strict.equal(logs.length, 0)
+            assert.strict.equal(warns.length, 1)
+            assert.ok(warns[0].includes('callbackThrew:1'), warns[0])
+            warns = []
             for (let bad of [NaN, Infinity, -Infinity, null, 'a']) {
                 r = fn(ps, qs, { funInterpFragments: (m) => (m.indTar === 0 ? bad : m.v) })
                 assert.strict.equal(r[0].z, null, `frags ${bad}`)
@@ -545,10 +571,11 @@ describe(`interp2NaturalNeighbor 回呼、選項與查詢點之例外(外審 agy
         }
         finally {
             console.log = logOri
+            console.warn = warnOri
         }
     })
 
-    //spec: JSDoc @param opt.funInterpError(F1): 非函數視為未給(改以console.warn彙總); 拋錯時以console.log輸出後續行
+    //spec: JSDoc @param opt.funInterpError(F1)與診斷輸出與遮罩D1、D2: 非函數視為未給(改以console.warn彙總); 拋錯時該點仍為null並以原因funInterpErrorThrew併入彙總警告, 不以console.log輸出原錯誤物件
     it(`funInterpError非函數視為未給(console.warn彙總一次); funInterpError拋錯時照常回傳其他點`, async function() {
         let fn = await getFn()
         let warnOri = console.warn
@@ -576,8 +603,11 @@ describe(`interp2NaturalNeighbor 回呼、選項與查詢點之例外(外審 agy
             })
             assert.ok(Number.isFinite(r[0].z))
             assert.strict.equal(r[1].z, null)
-            assert.strict.equal(warns.length, 0)
-            assert.ok(logs.length >= 1)
+            assert.strict.equal(warns.length, 1)
+            assert.ok(warns[0].includes('funInterpErrorThrew:1'), warns[0])
+            assert.ok(warns[0].includes('first callback error (Error)'), warns[0])
+            assert.ok(!warns[0].includes('cb)'), warns[0]) //摘要不含訊息文字
+            assert.strict.equal(logs.length, 0)
         }
         finally {
             console.warn = warnOri

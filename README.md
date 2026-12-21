@@ -38,8 +38,8 @@ A tool for geotech analysis.
 | clipPolygon | pgs1, pgs2, [opt], [opt.epsilon] | 針對Polygon進行差集(clip)處理，代表pgs1減去pgs2 |
 | convertCoordinate | cdFrom, cdTo, ps | 座標轉換 |
 | distilMultiPolygon | r | 萃取為MultiPolygon座標陣列 |
-| findPointInKpBoxPolygons | p, kpPgs, [opt], [opt.keyX], [opt.keyY], [opt.toTurfMultiPolygon], [opt.def] | 判斷點陣列[x,y]或點物件{x,y}是否位於某一多邊形與範圍之字典物件，若有則回傳該物件之鍵名，若無則回傳def值 |
-| findPointInKpFeature | p, kpFt, [opt], [opt.keyX], [opt.keyY], [opt.supposeType], [opt.def] | 判斷點陣列[x,y]或點物件{x,y}是否位於某一特徵(Feature)內之字典物件，若有則回傳該特徵之鍵名，若無則回傳def值 |
+| findPointInKpBoxPolygons | p, kpPgs, [opt], [opt.keyX], [opt.keyY], [opt.toTurfMultiPolygon], [opt.supposeType], [opt.def] | 判斷點陣列[x,y]或點物件{x,y}是否位於某一多邊形與範圍之字典物件，若有則回傳該物件之鍵名，若無則回傳def值 |
+| findPointInKpFeature | p, kpFt, [opt], [opt.keyX], [opt.keyY], [opt.def] | 判斷點陣列[x,y]或點物件{x,y}是否位於某一特徵(Feature)內之字典物件，若有則回傳該特徵之鍵名，若無則回傳def值 |
 | findPointInKpPolygons | p, kpPgs, [opt], [opt.keyX], [opt.keyY], [opt.supposeType], [opt.toTurfMultiPolygon], [opt.def] | 判斷點陣列[x,y]或點物件{x,y}是否位於某一多邊形內之字典物件，若有則回傳該物件之鍵名，若無則回傳def值 |
 | fixCloseMultiPolygon | pgs, [opt], [opt.supposeType] | 修復MultiPolygon內各RingString為閉合 |
 | fixClosePolygon | pgs, [opt] | 修復Polygon內各RingString為閉合 |
@@ -57,7 +57,7 @@ A tool for geotech analysis.
 | getCentroidMultiPolygon | pgs, [opt], [opt.supposeType] | 計算MultiPolygon形心座標 |
 | getKpFeatureFromGeojson | geojson, [opt], [opt.keyFeatures], [opt.keysPick], [opt.sepKeysPick], [opt.def] | 由geojson內features提取指定key做鍵之字典物件 |
 | getPointDepth | p | 計算數據內點物件深度 |
-| interp1 | ps, x, [opt], [opt.method], [opt.keyX], [opt.keyY], [opt.xMin], [opt.xMax] | 針對不規則一維數據進行指定內插點數值 |
+| interp1 | ps, x, [opt], [opt.method], [opt.keyX], [opt.keyY], [opt.xMin], [opt.xMax], [opt.useSync] | 針對不規則一維數據進行指定內插點數值 |
 | interp2 | psSrc, psTar, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.scale], [opt.method], [opt.model], [opt.ls], [opt.noise], [opt.sigma2], [opt.alpha], [opt.returnWithVariogram], [opt.limitInsideHull], [opt.useSync] | 針對不規則二維數據進行指定內插點數值 |
 | interp2Grid | pts, xmin, xmax, dx, ymin, ymax, dy, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.modePick], [opt.funValid], [opt.funKriging], [opt.scale], [opt.method], [opt.model], [opt.sigma2], [opt.alpha], [opt.ls], [opt.noise], [opt.variogram_model], [opt.nlags], [opt.funAdjust], [opt.returnGrid], [opt.inverseKeyY] | 不規則點內插至規則網格 |
 | interp2Kriging | psSrc, psTar, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.scale], [opt.method], [opt.model], [opt.sigma2], [opt.alpha], [opt.ls], [opt.noise], [opt.returnWithVariogram] | 克利金法(Kriging)內外插點數值 |
@@ -76,8 +76,8 @@ A tool for geotech analysis.
 | normalizeArray | arr | 針對一維或二維陣列正規化 |
 | ptsXtoArr | ps, [opt], [opt.keyX], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0]或{x}或指定鍵值成為點{x}物件陣列 |
 | ptsXYtoArr | ps, [opt], [opt.keyX], [opt.keyY], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0,1]或{x,y}或指定鍵值成為點{x,y}物件陣列 |
-| ptsXYZtoArr | ps, [opt], [opt.keyX], [opt.keyY], [opt.keyY], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0,1,2]或{x,y,z}或指定鍵值成為點{x,y,z}物件陣列 |
-| ptsXYZVtoArr | ps, [opt], [opt.keyX], [opt.keyY], [opt.keyY], [opt.keyV], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0,1,2,3]或{x,y,z,v}或指定鍵值成為點{x,y,z,v}物件陣列 |
+| ptsXYZtoArr | ps, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0,1,2]或{x,y,z}或指定鍵值成為點{x,y,z}物件陣列 |
+| ptsXYZVtoArr | ps, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.keyV], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0,1,2,3]或{x,y,z,v}或指定鍵值成為點{x,y,z,v}物件陣列 |
 | ptXYtoObj | p, [opt], [opt.keyX], [opt.keyY] | 提取點陣列[x,y]或點物件{x,y}為點物件{x,y} |
 | simplifyMultiPolygon | pgs, [opt], [opt.supposeType], [opt.tolerance], [opt.highQuality] | 針對MultiPolygon進行Simplify處理 |
 | splineMultiPolygon | pgs, [opt], [opt.supposeType], [opt.resolution], [opt.sharpness] | 針對MultiPolygon進行BezierSpline處理 |
@@ -169,7 +169,13 @@ console.log(await wg.interp2(ps, { x: 5, y: 5 }))
 - `calcContours`: `fillOpacity: 0`, `lineOpacity: 0` and `lineWidth: 0` are honoured and out-of-range values use the defaults; input without any valid point returns `{ err: 'points has no effective data' }` (previously a `TypeError`); errors of the clipping step are re-thrown unchanged.
 - `buildFindPointInTiff` `init` reads only the range viewed by a `Uint8Array` (previously its whole underlying buffer).
 - `clipPolygon`, `intersectPolygon`, `unionPolygon`, `flattenMultiPolygon`: an invalid or non-positive `opt.epsilon` uses `1e-12` (previously it was passed to polybooljs, where a non-number silently kept the value of the previous call).
-- The options of `interp2Grid`, `interp2Raster`, `aggregatePoints`, `calcDelaunay`, `calcVoronoi`, `calcContours` and `buildFindPointInTiff` are read only from the own properties of a plain object (inherited keys and class instances are treated as not given).
+- The options of every public function are read through wsemi `getOptReader`: `opt` must be a plain object (its prototype is `Object.prototype` or `null`), only its own properties are read, each key is read once, and `undefined` / `null` count as not given. A given but invalid value takes the default of that key (numeric keys accept numbers and decimal numeric strings, which are converted before use; this is unchanged). Behaviour that differs from the previous versions (every other valid input gives the same result, checked value by value):
+    - An `opt` that is not a plain object (an array, a function, a string, a class instance, a `Map`, an object made by `Object.create(proto)`, a revoked Proxy) is treated as not given, so all keys take their defaults. Previously the own keys of an array, a function or a class instance, and inherited keys, were read.
+    - A key whose reading throws (a throwing accessor, a Proxy whose traps throw) takes its default and the call goes on; the thrown value is never put into a message or a warning. Previously the exception left the call (`interp1` / `interp2` rejected with its `toString()`).
+    - `writeTiff` reads `opt.typeModel` and `opt.typeGeoKey` strictly: a given but invalid value is still rejected with the unchanged message, `null` is now treated as not given (previously `typeModel: null` was rejected), and a non-plain-object `opt` is rejected with `invalid opt: must be a readable object` (previously an array, a class instance or a revoked Proxy was read, or threw a native error).
+    - `interp2Kriging` no longer passes `opt.keyInd` and `opt.returnObjArray` on to the point conversion (previously the whole `opt` was passed, so `returnObjArray: false` made the point conversion return arrays and the call threw `invalid nx: must be a valid number`); `interp2Grid` / `interp2Raster` still pass all own keys of `opt` to a given `funKriging`, as a copy taken from the keys read once.
+    - `interp2NaturalNeighbor`: an exception thrown by `funInterpFragment` / `funInterpFragments` no longer prints the error object with `console.log`. The point still returns `z: null`. Without `opt.funInterpError`, the aggregated `console.warn` (one per call) counts it as `callbackThrew` and carries a first-error summary (`first callback error (Error)`: class name and code only, no message text); with `opt.funInterpError` given, it receives reason `callbackThrew` for that point. An exception thrown by `funInterpError` itself is counted as `funInterpErrorThrew` in the aggregated warning.
+    - Cases listed here are fixed by a data-driven test over 10 hostile `opt` forms and every key (`test/unit-optHostile.test.mjs`).
 - Error messages no longer contain input values, and console output no longer prints input data. Changed messages:
     - `interp2Grid`, `aggregatePoints`, `writeTiff`: `xmin[…] is not an effective number` / `invalid xmin[…]` → `invalid xmin: must be a valid number` (likewise `xmax`, `ymin`, `ymax`); `dx[…]` → `invalid dx: must be a positive number` (likewise `dy`); `xmin[…]>xmax[…]` → `invalid xmin: must be less than or equal to xmax` (likewise `ymin`).
     - `writeTiff`: `invalid xnum: must be a positive integer` (likewise `ynum`), `invalid opt.typeModel: must be one of 'geographic', 'projected'`, `invalid opt.typeGeoKey: must be an integer from 1 to 65535 when opt.typeModel is 'projected'`.
@@ -184,6 +190,25 @@ console.log(await wg.interp2(ps, { x: 5, y: 5 }))
 - If `funInterpFragment` / `funInterpFragments` return a non-finite value (`NaN`, `Infinity`, `null`, a string), that point returns `z: null` (previously `NaN` / `Infinity` were returned, or `null` was summed as 0).
 - Query points extremely far outside the hull (coordinates beyond about 1e100 times the data extent) are no longer reported as errors; they return `null` (default) or the projection onto the hull.
 - New dependencies: `delaunator` and `robust-predicates`.
+- `interp1` and `interp2` signal every failure by throwing (`opt.useSync: true`) or rejecting (default), the same in both modes; they no longer return `{ err }` in either mode (before, `interp1` returned `{ err }` for invalid parameters even in the default async mode, and both returned `{ err }` with `useSync: true`). The reject value is the same string as before (an execution exception is its `toString()`, for example `'TypeError: …'`); the sync `Error` has that string as its `message`. The default mode always returns a Promise and never throws synchronously. A non-boolean `opt.useSync` (for example `'true'` or `1`), or one whose reading throws, takes the default `false`. Values of valid input are unchanged. Migration:
+
+  ```js
+  // sync mode, before
+  let r = interp1(ps, x, { useSync: true })
+  if (r.err) { /* failed */ }
+  // sync mode, now
+  try { let r = interp1(ps, x, { useSync: true }) }
+  catch (err) { /* failed: err.message */ }
+
+  // async mode, before
+  let r = await interp1(ps, x)
+  if (r.err) { /* failed (interp1 invalid parameters) */ }
+  // async mode, now (same for interp2)
+  try { let r = await interp1(ps, x) }
+  catch (err) { /* failed: err is the message string */ }
+  ```
+
+  The worker bundle `dist/interp2.wk.umd.js` does not support the sync mode; calling it with `useSync: true` now rejects with an `Error` (before: it resolved `{ err }`).
 - `geojsonToMultiPolygon`: `opt` is judged only by wsemi `getOptReader` (wsemi 1.9.91). It must be a plain object (its prototype is `Object.prototype` or `null`; `Symbol.toStringTag` is not read), so a plain object with a custom `Symbol.toStringTag` and an `arguments` object are now read, while a class instance or a `Map` is treated as not given; only own keys are read. With `opt.debug: true`, an `opt.nonAreal` whose reading throws is now warned too (the same fixed message; `reason: 'unreadable'` for `opt.funLog`); it is still treated as not given and its error is not passed on.
 
 ### 1.1.27

@@ -1,10 +1,10 @@
-import get from 'lodash-es/get.js'
 import size from 'lodash-es/size.js'
 import each from 'lodash-es/each.js'
 import isearr from 'wsemi/src/isearr.mjs'
 import isarr from 'wsemi/src/isarr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
 /**
@@ -13,7 +13,7 @@ import isenum from 'wsemi/src/isenum.mjs'
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/getAreaRingString.test.mjs Github}
  * @memberOf w-gis
  * @param {Array} rs 輸入RingString資料陣列，為[[x1,y1],[x2,y2],...]構成之陣列
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {Boolean} [opt.useAbs=true] 輸入面積是否取絕對值，預設true；rs內非「長度2之陣列且兩元素皆為有效數字」之項略過
  * @returns {Number} 回傳面積數字
  * @example
@@ -57,11 +57,11 @@ import isenum from 'wsemi/src/isenum.mjs'
  */
 function getAreaRingString(rs, opt = {}) {
 
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis getAreaRingString', opt)
+
     //useAbs
-    let useAbs = get(opt, 'useAbs')
-    if (!isbol(useAbs)) {
-        useAbs = true
-    }
+    let useAbs = rd('useAbs', true, isbol, 'a boolean', 'true')
 
     //check
     if (!isearr(rs)) {

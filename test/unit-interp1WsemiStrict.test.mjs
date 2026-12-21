@@ -137,12 +137,13 @@ describe(`interp1 with strict wsemi stand-in`, function() {
             }
         })
 
-        //規則帳本R-I2: wsemi回整組{err}時以本套件錯誤通道回報, 不得靜默成null; 僅1個數據點時沿用各點null
-        it(`should report a whole err from wsemi through {err} and reject`, function() {
+        //規則帳本R-I2、R-I3: wsemi回整組{err}時以本套件錯誤通道回報(同步拋出Error, 非同步reject同一字串), 不得靜默成null; 僅1個數據點時沿用各點null
+        it(`should report a whole err from wsemi through throw and reject`, function() {
             assert.strict.ok(datasetErr.spy.calls > 100)
-            assert.strict.equal(pick(datasetErr, 'two points').sync, `{ err: 'invalid ps: stand-in dataset error' }`)
+            assert.strict.equal(pick(datasetErr, 'two points').sync, `THROW 'invalid ps: stand-in dataset error'`)
             assert.strict.equal(pick(datasetErr, 'two points').async, `rej 'invalid ps: stand-in dataset error'`)
-            assert.strict.equal(pick(datasetErr, 'scalar number').sync, `{ err: 'invalid ps: stand-in dataset error' }`)
+            assert.strict.equal(pick(datasetErr, 'scalar number').sync, `THROW 'invalid ps: stand-in dataset error'`)
+            assert.strict.equal(pick(datasetErr, 'scalar number').async, `rej 'invalid ps: stand-in dataset error'`)
             assert.strict.equal(pick(datasetErr, 'one point only').sync, '{ x: 1, y: null }')
             assert.strict.equal(pick(datasetErr, 'one point only').async, 'ok { x: 1, y: null }')
         })
@@ -152,6 +153,27 @@ describe(`interp1 with strict wsemi stand-in`, function() {
                 assert.strict.ok(o.spy.calls > 100, `${name}: stand-in must be used, calls=${o.spy.calls}`)
                 assert.strict.deepStrictEqual(o.spy.badPx, [], `${name}: px`)
                 assert.strict.deepStrictEqual(o.spy.badPs, [], `${name}: data points`)
+            }
+        })
+
+        //規則帳本R-I3-e: 交給wsemi之opt只含其讀取之mode、keyX、keyY、xMin、xMax, 不展開整個opt(否則useSync等存取器會被再讀一次), 且keyX、keyY為已正規化之'x'、'y'
+        //(僅重複x之2點線段呼叫wsemi時不帶opt, 為空鍵集)
+        it(`should hand wsemi only the five options it reads, with keyX x and keyY y`, function() {
+            let five = ['keyX', 'keyY', 'mode', 'xMax', 'xMin']
+            for (let [name, o] of [['faithful', faithful], ['numberOnly', numberOnly]]) {
+                let seen = o.spy.optSeen
+                assert.strict.equal(seen.length, o.spy.calls, `${name}: every call recorded`)
+                let nFive = 0
+                for (let s of seen) {
+                    if (s.keys.length === 0) {
+                        continue
+                    }
+                    nFive++
+                    assert.strict.deepStrictEqual(s.keys, five, `${name}: keys`)
+                    assert.strict.equal(s.keyX, 'x', `${name}: keyX`)
+                    assert.strict.equal(s.keyY, 'y', `${name}: keyY`)
+                }
+                assert.strict.ok(nFive > 100, `${name}: calls with options=${nFive}`)
             }
         })
 
@@ -167,13 +189,24 @@ describe(`interp1 with strict wsemi stand-in`, function() {
             }
         })
 
-        it(`should not throw or reject for any case under strict wsemi`, function() {
+        //規則帳本R-I3: 失敗只有本套件之固定訊息(參數無效), 兩種模式同為失敗且訊息相同(同步拋出Error之message、非同步reject之字串), 不回傳{ err }; 其餘案例皆為成功
+        it(`should fail only with the fixed parameter messages, the same in both modes, for any case under real and strict wsemi`, function() {
+            let known = ['psSrc is not an effective array', 'psTar is not a number or an effective object or array', 'psSrc has no effective data', 'psTar has no effective data'].map((s) => `'${s}'`)
+            let nFail = 0
             for (let [name, o] of [['real', real], ['faithful', faithful], ['numberOnly', numberOnly]]) {
                 for (let r of o.rs) {
-                    assert.strict.ok(!r.sync.startsWith('THROW'), `${name}: ${r.name} (sync)`)
-                    assert.strict.ok(!r.async.startsWith('rej'), `${name}: ${r.name} (async)`)
+                    let thr = r.sync.startsWith('THROW ')
+                    let rej = r.async.startsWith('rej ')
+                    assert.strict.equal(thr, rej, `${name}: ${r.name} (both modes must fail or succeed together)`)
+                    assert.strict.ok(!/\{ err:/.test(r.sync) && !/\{ err:/.test(r.async), `${name}: ${r.name} (no { err })`)
+                    if (thr) {
+                        nFail++
+                        assert.strict.equal(r.sync.slice('THROW '.length), r.async.slice('rej '.length), `${name}: ${r.name} (message)`)
+                        assert.strict.ok(known.includes(r.sync.slice('THROW '.length)), `${name}: ${r.name} (message ${r.sync})`)
+                    }
                 }
             }
+            assert.strict.ok(nFail >= 30, `failing cases ${nFail}`) //案例集含參數無效之案, 各變體各有十數案
         })
     })
 

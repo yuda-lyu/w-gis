@@ -1,8 +1,9 @@
 import map from 'lodash-es/map.js'
 import get from 'lodash-es/get.js'
-import isenum from 'wsemi/src/isenum.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import turf from './importTurf.mjs'
-import fixCloseMultiPolygon from './fixCloseMultiPolygon.mjs'
+import { readSupposeType } from './_readOpt.mjs'
+import fixCloseMultiPolygonCore from './_fixCloseMultiPolygonCore.mjs'
 
 
 /**
@@ -11,7 +12,7 @@ import fixCloseMultiPolygon from './fixCloseMultiPolygon.mjs'
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/splineMultiPolygon.test.mjs Github}
  * @memberOf w-gis
  * @param {Array} pgs 輸入MultiPolygon資料陣列，為[[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]]構成之陣列
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.supposeType='polygons'] 輸入提取模式字串，當數據座標深度為2時，使用polygons代表每個其內多邊形為獨立polygon，若為ringStrings則表示其內多邊形為交錯的ringString(代表聯集與剔除)，預設'polygons'。注意GeoJSON之Polygon座標(第1環為外環、其後為內環)須使用ringStrings，用預設polygons會使各環成為獨立polygon而內環成為實心；讀GeoJSON時建議先以geojsonToMultiPolygon依type轉換
  * @param {Number} [opt.resolution=10000] 輸入曲線解析度數字，代表每段曲線細分多少距離，非有效數字改用預設10000
  * @param {Number} [opt.sharpness=0.05] 輸入曲線緊繃程度數字，0為平滑，代表取最小彎曲度，1為折線，代表切線指定很長會比較有彎度，非有效數字改用預設0.05
@@ -34,27 +35,25 @@ import fixCloseMultiPolygon from './fixCloseMultiPolygon.mjs'
  */
 function splineMultiPolygon(pgs, opt = {}) {
 
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis splineMultiPolygon', opt)
+
     //supposeType
-    let supposeType = get(opt, 'supposeType')
-    if (supposeType !== 'polygons' && supposeType !== 'ringStrings') {
-        supposeType = 'polygons'
-    }
+    let supposeType = readSupposeType(rd)
 
     //resolution
-    let resolution = get(opt, 'resolution')
-    resolution = isenum(resolution) ? Number(resolution) : 10000
+    let resolution = rd.num('resolution', 10000, {}, 'a valid number')
 
     //sharpness
-    let sharpness = get(opt, 'sharpness')
-    sharpness = isenum(sharpness) ? Number(sharpness) : 0.05
+    let sharpness = rd.num('sharpness', 0.05, {}, 'a valid number')
 
     //fixCloseMultiPolygon裡面已有toMultiPolygon故不用另外呼叫處理
 
     //fixCloseMultiPolygon
-    pgs = fixCloseMultiPolygon(pgs, { supposeType })
+    pgs = fixCloseMultiPolygonCore(pgs, supposeType)
     // console.log('fixCloseMultiPolygon pgs', JSON.stringify(pgs))
 
-    let core = (pg, opt = {}) => {
+    let core = (pg) => {
 
         //pgNew
         let pgNew = map(pg, (ps, k) => {
@@ -71,7 +70,7 @@ function splineMultiPolygon(pgs, opt = {}) {
 
     //core
     pgs = map(pgs, (pg) => {
-        return core(pg, opt)
+        return core(pg)
     })
 
     return pgs

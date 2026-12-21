@@ -1,6 +1,7 @@
 /* eslint-disable no-new-wrappers */ //測試刻意以new Number(...)作為無效輸入(包裝物件)
 import assert from 'assert'
 import interp1 from '../src/interp1.mjs'
+import { runBothModes, assertSameFail } from './tools/bothModes.mjs'
 
 
 describe(`interp1`, function() {
@@ -129,40 +130,32 @@ describe(`interp1`, function() {
         assert.strict.deepStrictEqual(r, out[k])
     })
 
-    //全無有效內插點(JSDoc無效值處置第3點)
+    //全無有效內插點(JSDoc無效值處置第3點與第5點: 失敗為reject(非同步)與拋出Error(同步), 訊息相同, 不回傳{ err })
     k++
     oin[k] = { ps: oin[0].ps, p: [{ x: Infinity }, { x: '0x10' }, { x: 'abc' }, { x: new Number(5) }, null, 'z'], opt: {} }
-    out[k] = { err: 'psTar has no effective data' }
-    it(`should return err when interp1(psTar has no valid point)`, async function() {
+    out[k] = 'psTar has no effective data'
+    it(`should reject and throw the message when interp1(psTar has no valid point)`, async function() {
         k = 13
-        let r = await interp1(oin[k].ps, oin[k].p, oin[k].opt)
-        assert.strict.deepStrictEqual(r, out[k])
-        let rSync = interp1(oin[k].ps, oin[k].p, { ...oin[k].opt, useSync: true })
-        assert.strict.deepStrictEqual(rSync, out[k])
+        assertSameFail(await runBothModes(interp1, oin[k].ps, oin[k].p, oin[k].opt), out[k])
     })
 
     k++
     oin[k] = { ps: oin[0].ps, p: { x: Infinity }, opt: {} }
-    out[k] = { err: 'psTar has no effective data' }
-    it(`should return err when interp1(psTar object with invalid x)`, async function() {
+    out[k] = 'psTar has no effective data'
+    it(`should reject and throw the message when interp1(psTar object with invalid x)`, async function() {
         k = 14
-        let r = await interp1(oin[k].ps, oin[k].p, oin[k].opt)
-        assert.strict.deepStrictEqual(r, out[k])
-        r = await interp1(oin[k].ps, { x: '0x10' }, oin[k].opt)
-        assert.strict.deepStrictEqual(r, out[k])
+        assertSameFail(await runBothModes(interp1, oin[k].ps, oin[k].p, oin[k].opt), out[k])
+        assertSameFail(await runBothModes(interp1, oin[k].ps, { x: '0x10' }, oin[k].opt), out[k])
     })
 
-    //單值內插點無效(JSDoc無效值處置第2點)
+    //單值內插點無效(JSDoc無效值處置第2點與第5點)
     k++
     oin[k] = { ps: oin[0].ps, p: [Infinity, -Infinity, NaN, 'Infinity', '-Infinity', '0x10', '0b11', '0o7', '1e400', '1e-400', new Number(283), true, null, undefined, '', ' ', 'abc'], opt: {} }
-    out[k] = { err: 'psTar is not a number or an effective object or array' }
-    it(`should return err when interp1(psTar scalar is not a valid number)`, async function() {
+    out[k] = 'psTar is not a number or an effective object or array'
+    it(`should reject and throw the message when interp1(psTar scalar is not a valid number)`, async function() {
         k = 15
         for (let v of oin[k].p) {
-            let r = await interp1(oin[k].ps, v, oin[k].opt)
-            assert.strict.deepStrictEqual(r, out[k], `async psTar=${String(v)}`)
-            let rSync = interp1(oin[k].ps, v, { useSync: true })
-            assert.strict.deepStrictEqual(rSync, out[k], `sync psTar=${String(v)}`)
+            assertSameFail(await runBothModes(interp1, oin[k].ps, v, oin[k].opt), out[k], `psTar=${String(v)}`)
         }
     })
 
@@ -200,11 +193,10 @@ describe(`interp1`, function() {
 
     k++
     oin[k] = { ps: [{ x: Infinity, y: 1 }, { x: '0x10', y: 2 }, { x: 5, y: 'Infinity' }, { x: 6, y: new Number(1) }], p: { x: 5 }, opt: {} }
-    out[k] = { err: 'psSrc has no effective data' }
-    it(`should return err when interp1(ps has no valid point)`, async function() {
+    out[k] = 'psSrc has no effective data'
+    it(`should reject and throw the message when interp1(ps has no valid point)`, async function() {
         k = 18
-        let r = await interp1(oin[k].ps, oin[k].p, oin[k].opt)
-        assert.strict.deepStrictEqual(r, out[k])
+        assertSameFail(await runBothModes(interp1, oin[k].ps, oin[k].p, oin[k].opt), out[k])
     })
 
     //無效y不得被轉成極值參與內插, 僅剩1個有效點時各點內插值為null

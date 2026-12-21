@@ -1,15 +1,15 @@
-import get from 'lodash-es/get.js'
 import each from 'lodash-es/each.js'
 import size from 'lodash-es/size.js'
-import isestr from 'wsemi/src/isestr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
 import haskey from 'wsemi/src/haskey.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import ptsXYtoArr from './ptsXYtoArr.mjs'
 import ptsXYZtoArr from './ptsXYZtoArr.mjs'
 import interp2Normalize from './interp2Normalize.mjs'
+import { rdKey } from './_readOpt.mjs'
 import kriging from './kriging-invall/kriging.mjs'
 import { GaussianProcess, Exponential, SquaredExp } from './kriging-friedrich/index.mjs'
 
@@ -27,7 +27,7 @@ import { GaussianProcess, Exponential, SquaredExp } from './kriging-friedrich/in
  * @memberOf w-gis
  * @param {Array} psSrc 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列；x、y、z非有效數字(含Infinity、'0x10')之點略過，內插值非有限數時z為null
  * @param {Array|Object} psTar 輸入二維座標點陣列或點物件，為[{x:x1,y:y1},{x:x2,y:y2},...]點物件之陣列，或{x:x1,y:y1}點物件
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件之x欄位字串，為座標，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y欄位字串，為座標，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z欄位字串，為觀測值，預設'z'
@@ -254,65 +254,45 @@ function interp2Kriging(psSrc, psTar, opt = {}) {
         psTar = [psTar]
     }
 
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis interp2Kriging', opt)
+
     //keyX
-    let keyX = get(opt, 'keyX')
-    if (!isestr(keyX)) {
-        keyX = 'x'
-    }
+    let keyX = rdKey(rd, 'keyX')
 
     //keyY
-    let keyY = get(opt, 'keyY')
-    if (!isestr(keyY)) {
-        keyY = 'y'
-    }
+    let keyY = rdKey(rd, 'keyY')
 
     //keyZ
-    let keyZ = get(opt, 'keyZ')
-    if (!isestr(keyZ)) {
-        keyZ = 'z'
-    }
+    let keyZ = rdKey(rd, 'keyZ')
 
     //scale, 非有效數字改用預設(帳本R-NUM)
-    let scale = get(opt, 'scale')
-    scale = isenum(scale) ? Number(scale) : 1
+    let scale = rd.num('scale', 1, {}, 'a valid number')
 
     //method
-    let method = get(opt, 'method')
-    if (method !== 'friedrich' && method !== 'invall') {
-        method = 'friedrich'
-    }
+    let method = rd('method', 'friedrich', (v) => v === 'friedrich' || v === 'invall', `one of 'friedrich', 'invall'`, `'friedrich'`)
 
     //krigingModel
-    let krigingModel = get(opt, 'model')
-    if (krigingModel !== 'exponential' && krigingModel !== 'gaussian' && krigingModel !== 'spherical') {
-        krigingModel = 'exponential'
-    }
+    let krigingModel = rd('model', 'exponential', (v) => v === 'exponential' || v === 'gaussian' || v === 'spherical', `one of 'exponential', 'gaussian', 'spherical'`, `'exponential'`)
 
     //krigingSigma2
-    let krigingSigma2 = get(opt, 'sigma2')
-    krigingSigma2 = isenum(krigingSigma2) ? Number(krigingSigma2) : 0
+    let krigingSigma2 = rd.num('sigma2', 0, {}, 'a valid number')
 
     //krigingAlpha
-    let krigingAlpha = get(opt, 'alpha')
-    krigingAlpha = isenum(krigingAlpha) ? Number(krigingAlpha) : 100
+    let krigingAlpha = rd.num('alpha', 100, {}, 'a valid number')
 
     //ls, friedrich核函數lengthscale
-    let ls = get(opt, 'ls')
-    ls = isenum(ls) ? Number(ls) : 0.5
+    let ls = rd.num('ls', 0.5, {}, 'a valid number')
 
     //noise, friedrich觀測噪音標準差
-    let noise = get(opt, 'noise')
-    noise = isenum(noise) ? Number(noise) : 0.01
+    let noise = rd.num('noise', 0.01, {}, 'a valid number')
 
     //returnWithVariogram
-    let returnWithVariogram = get(opt, 'returnWithVariogram')
-    if (!isbol(returnWithVariogram)) {
-        returnWithVariogram = false
-    }
+    let returnWithVariogram = rd('returnWithVariogram', false, isbol, 'a boolean', 'false')
     // console.log('returnWithVariogram', returnWithVariogram)
 
-    //ptsXYZtoArr
-    psSrc = ptsXYZtoArr(psSrc, opt)
+    //ptsXYZtoArr, 只交付已檢測之鍵, 不把opt再交給會重讀之函數
+    psSrc = ptsXYZtoArr(psSrc, { keyX, keyY, keyZ })
 
     //check psSrc
     if (size(psSrc) === 0) {
@@ -323,7 +303,7 @@ function interp2Kriging(psSrc, psTar, opt = {}) {
     // console.log('ptsXYZtoArr psSrc', psSrc)
 
     //ptsXYtoArr
-    psTar = ptsXYtoArr(psTar, opt)
+    psTar = ptsXYtoArr(psTar, { keyX, keyY })
 
     //check psTar
     if (size(psTar) === 0) {

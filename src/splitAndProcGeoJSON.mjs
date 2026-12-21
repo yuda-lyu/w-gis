@@ -388,9 +388,9 @@ function processPolygonCoords(coordinates) {
     }
 
     // 使用 flattenMultiPolygon 處理
-    // ring 數量 > 2 時可能為多層套疊（Leaflet evenodd 風格）
-    // 使用 ringStrings 模式讓 polybooljs 做 XOR 運算
-    let supposeType = ringCount > 2 ? 'ringStrings' : 'ringStrings'
+    // GeoJSON Polygon 之 coordinates 第1環為外環、其後為內環（亦可能為多層套疊，Leaflet evenodd 風格），
+    // 不論環數一律使用 ringStrings 模式讓 polybooljs 做 XOR 運算（用 polygons 會使各環成為獨立 polygon 而內環成為實心）
+    let supposeType = 'ringStrings'
     let pgsResult
 
     try {

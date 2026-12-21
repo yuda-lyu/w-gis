@@ -179,7 +179,7 @@ function getCases() {
  *
  * @param {Function} interp1 輸入interp1函數
  * @param {Array} [cases=getCases()] 輸入案例陣列
- * @returns {Promise<Array>} 回傳結果陣列, 每案為{ name, group, sync, async }, sync為useSync=true之結果, async為不給useSync之結果({ ok }或{ rej })
+ * @returns {Promise<Array>} 回傳結果陣列, 每案為{ name, group, sync, async }, sync為useSync=true之結果(成功為值之字串, 失敗為'THROW '加拋出Error之message), async為不給useSync之結果('ok '加值之字串, 或'rej '加reject之值)
  */
 async function runCases(interp1, cases = getCases()) {
     let fmt = (v) => inspect(v, { depth: null, breakLength: Infinity, maxArrayLength: null, maxStringLength: null })
@@ -190,7 +190,7 @@ async function runCases(interp1, cases = getCases()) {
             sync = fmt(interp1(c.ps, c.p, { ...c.opt, useSync: true }))
         }
         catch (err) {
-            sync = 'THROW ' + fmt(String(err))
+            sync = 'THROW ' + fmt(err instanceof Error ? err.message : String(err)) //拋出Error之message等於非同步reject之字串
         }
         let asy
         try {

@@ -1,5 +1,6 @@
 import assert from 'assert'
 import interp2 from '../src/interp2.mjs'
+import { runBothModes, assertSameFail } from './tools/bothModes.mjs'
 
 
 //eqNN, 自然鄰點法之結果: 座標鍵逐字相同, z皆為null或相對差不大於1e-12
@@ -111,6 +112,23 @@ describe(`interp2`, function() {
         k = 8
         let r = interp2(oin[k].ps, oin[k].p, oin[k].opt)
         eqNN(r, out[k])
+    })
+
+    //失敗(JSDoc失敗之表示): 非同步reject訊息字串, useSync=true拋出Error且message相同, 不回傳{ err }
+    k++
+    oin[k] = { ps, p: 'abc', opt: {} }
+    out[k] = 'psTar is not an effective object or array'
+    it(`should reject and throw the message when interp2(psTar is not a point)`, async function() {
+        k = 9
+        assertSameFail(await runBothModes(interp2, oin[k].ps, oin[k].p, oin[k].opt), out[k])
+    })
+
+    k++
+    oin[k] = { ps: 'abc', p: { x: 243, y: 207 }, opt: { method: 'kriging' } }
+    out[k] = 'psSrc is not an effective array'
+    it(`should reject and throw the message when interp2(psSrc is not an array, method='kriging')`, async function() {
+        k = 10
+        assertSameFail(await runBothModes(interp2, oin[k].ps, oin[k].p, oin[k].opt), out[k])
     })
 
 })

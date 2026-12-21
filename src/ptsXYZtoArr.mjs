@@ -1,12 +1,4 @@
-import get from 'lodash-es/get.js'
-import each from 'lodash-es/each.js'
-import map from 'lodash-es/map.js'
-import size from 'lodash-es/size.js'
-import isestr from 'wsemi/src/isestr.mjs'
-import isenum from 'wsemi/src/isenum.mjs'
-import isearr from 'wsemi/src/isearr.mjs'
-import isarr from 'wsemi/src/isarr.mjs'
-import isbol from 'wsemi/src/isbol.mjs'
+import ptsToArr from './_ptsToArr.mjs'
 
 
 /**
@@ -15,10 +7,10 @@ import isbol from 'wsemi/src/isbol.mjs'
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/ptsXYZtoArr.test.mjs Github}
  * @memberOf w-gis
  * @param {Array} ps 輸入點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列，或[[x1,y1,z1],[x2,y2,z2],...]點座標陣列之陣列；x、y、z須為有效數字(含數字字串，回傳轉換後之數值)，任一無效(含Infinity、'0x10'、非數字字串)之點略過；非陣列或空陣列回傳[]
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件x座標鍵字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件y座標鍵字串，預設'y'
- * @param {String} [opt.keyY='z'] 輸入點物件z座標鍵字串，預設'z'
+ * @param {String} [opt.keyZ='z'] 輸入點物件z座標鍵字串，預設'z'
  * @param {String} [opt.keyInd='ind'] 輸入點物件指標鍵字串，預設'ind'
  * @param {Boolean} [opt.returnObjArray=true] 輸入是否回傳物件陣列，若true代表回傳點為物件{x,y,z}之陣列，若false回傳點陣列[x,y,z]之陣列，預設true
  * @returns {Array} 回傳點{x,y,z}陣列
@@ -56,79 +48,7 @@ import isbol from 'wsemi/src/isbol.mjs'
  *
  */
 function ptsXYZtoArr(ps, opt = {}) {
-
-    //若無數據回傳空陣列
-    if (!isearr(ps)) {
-        return []
-    }
-
-    //keyX
-    let keyX = get(opt, 'keyX')
-    if (!isestr(keyX)) {
-        keyX = 'x'
-    }
-
-    //keyY
-    let keyY = get(opt, 'keyY')
-    if (!isestr(keyY)) {
-        keyY = 'y'
-    }
-
-    //keyZ
-    let keyZ = get(opt, 'keyZ', '')
-    if (!isestr(keyZ)) {
-        keyZ = 'z'
-    }
-
-    //keyInd
-    let keyInd = get(opt, 'keyInd', '')
-    if (!isestr(keyInd)) {
-        keyInd = 'ind'
-    }
-
-    //returnObjArray
-    let returnObjArray = get(opt, 'returnObjArray')
-    if (!isbol(returnObjArray)) {
-        returnObjArray = true
-    }
-
-    //rs
-    let rs = []
-    each(ps, (v, k) => {
-        let x = null
-        let y = null
-        let z = null
-        if (isarr(v) && size(v) >= 3) {
-            x = get(v, 0)
-            y = get(v, 1)
-            z = get(v, 2)
-        }
-        else {
-            x = get(v, keyX, null)
-            y = get(v, keyY, null)
-            z = get(v, keyZ, null)
-        }
-        if (isenum(x) && isenum(y) && isenum(z)) {
-            x = Number(x) //檢測之值即使用之值(帳本R-NUM)
-            y = Number(y)
-            z = Number(z)
-            rs.push({
-                x,
-                y,
-                z,
-                [keyInd]: k,
-            })
-        }
-    })
-
-    //returnObjArray
-    if (!returnObjArray) {
-        rs = map(rs, (v) => {
-            return [v.x, v.y, v.z, v[keyInd]]
-        })
-    }
-
-    return rs
+    return ptsToArr('XYZ', ps, opt) //四個pts*toArr共用之實作
 }
 
 

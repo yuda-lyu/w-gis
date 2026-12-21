@@ -1,6 +1,6 @@
-import get from 'lodash-es/get.js'
 import isenum from 'wsemi/src/isenum.mjs'
 import iseint from 'wsemi/src/iseint.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { writeArrayBuffer } from 'geotiff'
 
 
@@ -33,9 +33,9 @@ import { writeArrayBuffer } from 'geotiff'
  * @param {Number} dy 輸入y方向格點間距正數, 為像素高度
  * @param {Array} grds 輸入網格值二維陣列, 為ynum列xnum行, grds[r][ix]為格點(x=xmin+ix*dx, y=ymin+(ynum-1-r)*dy)之值
  * @param {String} fpOut 輸入輸出檔案路徑字串
- * @param {Object} [opt={}] 輸入設定物件, 預設{}
- * @param {String} [opt.typeModel='geographic'] 輸入座標系統種類字串, 可選'geographic'(地理座標, 經緯度)、'projected'(投影座標, 例如TWD97 TM2), 預設'geographic'
- * @param {Integer} [opt.typeGeoKey=4326] 輸入座標系統之EPSG代碼整數(1至65535), opt.typeModel為'geographic'時未給或無效則使用4326(WGS84), 為'projected'時須給(例如3826為TWD97 TM2 121分帶)
+ * @param {Object} [opt={}] 輸入設定物件, 只讀一般物件之自有屬性(opt非一般物件時因opt.typeModel與opt.typeGeoKey為嚴格鍵而reject, 訊息為'invalid opt: must be a readable object'), 預設{}
+ * @param {String} [opt.typeModel='geographic'] 輸入座標系統種類字串, 可選'geographic'(地理座標, 經緯度)、'projected'(投影座標, 例如TWD97 TM2), 未給(含undefined、null)取預設, 給了而非此二值者reject, 預設'geographic'
+ * @param {Integer} [opt.typeGeoKey=4326] 輸入座標系統之EPSG代碼整數(1至65535), opt.typeModel為'geographic'時未給或無效則使用4326(WGS84), 為'projected'時須給(未給或無效者reject, 例如3826為TWD97 TM2 121分帶)
  * @returns {Promise} 回傳Promise, resolve代表已寫出檔案, reject為錯誤
  * @example
  *
@@ -104,21 +104,23 @@ async function writeTiff(xmin, xmax, xnum, dx, ymin, ymax, ynum, dy, grds, fpOut
     }
     dy = Number(dy)
 
-    //typeModel
-    let typeModel = get(opt, 'typeModel', 'geographic')
-    if (typeModel !== 'geographic' && typeModel !== 'projected') {
-        throw new Error(`invalid opt.typeModel: must be one of 'geographic', 'projected'`)
-    }
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis writeTiff', opt)
+
+    //typeModel, 寫出之座標系統種類(K3例外之鍵, 屬寫出目標之類別: 給了而無效者拋錯, opt非一般物件亦拋錯)
+    let typeModel = rd.strictEnum('typeModel', 'geographic', ['geographic', 'projected'], `one of 'geographic', 'projected'`)
 
     //typeGeoKey, GeoKey值為SHORT, 故有效代碼為1至65535之整數
-    let typeGeoKey = get(opt, 'typeGeoKey')
-    if (!iseint(typeGeoKey, { min: 1, max: 65535 })) {
-        if (typeModel === 'projected') {
+    let typeGeoKey = null
+    if (typeModel === 'projected') {
+        typeGeoKey = rd.strictInt('typeGeoKey', undefined, { min: 1, max: 65535 }, `an integer from 1 to 65535 when opt.typeModel is 'projected'`)
+        if (typeGeoKey === undefined) {
             throw new Error(`invalid opt.typeGeoKey: must be an integer from 1 to 65535 when opt.typeModel is 'projected'`)
         }
-        typeGeoKey = 4326 //4326=WGS84
     }
-    typeGeoKey = Number(typeGeoKey)
+    else {
+        typeGeoKey = rd.int('typeGeoKey', 4326, { min: 1, max: 65535 }, 'an integer from 1 to 65535') //4326=WGS84
+    }
 
     //width
     let width = xnum

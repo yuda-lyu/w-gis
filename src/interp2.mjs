@@ -1,8 +1,8 @@
-import get from 'lodash-es/get.js'
-import isbol from 'wsemi/src/isbol.mjs'
-import isestr from 'wsemi/src/isestr.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import interp2NaturalNeighbor from './interp2NaturalNeighbor.mjs'
 import interp2Kriging from './interp2Kriging.mjs'
+import runByMode, { readUseSync } from './_runByMode.mjs'
+import { forwardAll } from './_readOpt.mjs'
 
 
 /**
@@ -15,11 +15,14 @@ import interp2Kriging from './interp2Kriging.mjs'
  * 可內插範圍: method='naturalNeighbor'時, 預設(opt.limitInsideHull為true)內插點須位於原始點凸包內(含邊上與容許值內), 否則z為null; opt.limitInsideHull為false時凸包外之內插點投影至最近凸包邊並以該邊兩端點線性內插(外推), 詳見interp2NaturalNeighbor;
  * method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計算(外推)
  *
+ * 失敗之表示: 兩種模式共用同一份檢測與計算, 失敗訊息相同; 非同步模式(預設)reject訊息字串, useSync=true時拋出Error且其message等於該字串, 皆不回傳{ err };
+ * 訊息為interp2NaturalNeighbor與interp2Kriging之固定訊息(例如'psSrc is not an effective array'、'psTar is not an effective object or array'、'psSrc has no effective data'、'psTar has no effective data'), 執行中例外則為其toString結果(例如'TypeError: ...')
+ *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/interp2.test.mjs Github}
  * @memberOf w-gis
  * @param {Array} psSrc 輸入點陣列，為[{x:x1,y:y1},{x:x2,y:y2},...]點物件之陣列
  * @param {Array|Object} psTar 輸入點陣列或點物件，為[{x:x1,y:y1},{x:x2,y:y2},...]點物件之陣列，或{x:x1,y:y1}點物件
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件之x座標欄位字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y座標欄位字串，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z座標或值欄位字串，預設'z'
@@ -32,8 +35,8 @@ import interp2Kriging from './interp2Kriging.mjs'
  * @param {Number} [opt.alpha=100] (僅舊invall引擎之半變異圖擬合參數，因interp2之kriging固定走friedrich故不生效) 輸入自動擬合參數alpha數值，預設100
  * @param {Boolean} [opt.returnWithVariogram=false] (僅舊invall引擎參數，因interp2之kriging固定走friedrich故不生效，friedrich無半變異圖) 輸入是否回傳擬合半變異數結果布林值，預設false
  * @param {Boolean} [opt.limitInsideHull=true] 輸入若method='naturalNeighbor'時，是否只內插位於原始點凸包內(含邊界)之內插點布林值，true代表凸包外之內插點z為null，false代表凸包外之內插點投影至最近凸包邊並以該邊兩端點線性內插(屬外推，不受正規化正方形限制)，僅收true與false，其他值視為未給，method='kriging'時無效，預設true
- * @param {Boolean} [opt.useSync=false] 輸入是否使用同步函數布林值，預設false
- * @returns {Promise|Array|Object} 回傳Promise或點物件陣列或點物件，若useSync=false則回傳Promise，resolve為回傳點物件陣列或點物件，reject為失敗訊息，若useSync=true則回傳點物件陣列或點物件，若發生錯誤則回傳錯誤訊息物件
+ * @param {Boolean} [opt.useSync=false] 輸入是否使用同步模式布林值，給了而非布林值(例如'true'、1、null)或讀取拋錯者視為未給，取預設false
+ * @returns {Promise|Array|Object} 非同步模式(預設)回傳Promise，resolve為點物件陣列或點物件，失敗時reject訊息字串；useSync=true時直接回傳同一點物件陣列或點物件(不是Promise)，失敗時拋出Error，其message等於非同步reject之字串；兩種模式皆不回傳{ err }，失敗之說明詳見上述失敗之表示
  * @example
  *
  * let ps
@@ -127,69 +130,55 @@ import interp2Kriging from './interp2Kriging.mjs'
  *     x: 243,
  *     y: 207,
  * }
- * r = interp2(ps, p, { useSync: true }) //使用interp2.wk.umd.js則不支援sync模式
+ * r = interp2(ps, p, { useSync: true }) //worker產物(dist/interp2.wk.umd.js)不支援同步模式
  * console.log(r)
  * // => { x: 243, y: 207, z: 97.29447682486816 }
+ *
+ * ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]
+ * p = 'abc' //內插點無效，失敗
+ * try {
+ *     r = await interp2(ps, p) //非同步模式失敗時reject訊息字串
+ * }
+ * catch (err) {
+ *     console.log(err)
+ * }
+ * // => psTar is not an effective object or array
+ *
+ * try {
+ *     r = interp2(ps, p, { useSync: true }) //同步模式失敗時拋出Error，其message等於非同步reject之字串
+ * }
+ * catch (err) {
+ *     console.log(err.message)
+ * }
+ * // => psTar is not an effective object or array
  *
  */
 function interp2(psSrc, psTar, opt = {}) {
 
+    //rd, 只讀opt之自有屬性, 每鍵只取一次, useSync與核心共用同一個reader(帳本R-OPT)
+    let rd = getOptReader('w-gis interp2', opt)
+
+    return runByMode(() => interp2Core(psSrc, psTar, rd, opt), readUseSync(rd))
+}
+
+
+//interp2Core, 檢測與計算之唯一一份, 同步與非同步模式共用(src/_runByMode.mjs): interp2NaturalNeighbor與interp2Kriging失敗時回傳{ err: 訊息字串 }, 執行中例外照拋, 由runByMode依模式轉為拋錯(同步)或reject(非同步)
+function interp2Core(psSrc, psTar, rd, opt) {
+
     //method
-    let method = get(opt, 'method')
-    if (method !== 'naturalNeighbor' && method !== 'kriging') {
-        method = 'naturalNeighbor'
-    }
+    let method = rd('method', 'naturalNeighbor', (v) => v === 'naturalNeighbor' || v === 'kriging', `one of 'naturalNeighbor', 'kriging'`, `'naturalNeighbor'`)
 
-    //useSync
-    let useSync = get(opt, 'useSync')
-    if (!isbol(useSync)) {
-        useSync = false
-    }
+    //optFwd, 轉傳給內插函數之opt為已讀快照之複本(各鍵只對原opt讀過一次, 存取器不會被內插函數再觸發; 內插函數各自檢測所讀之鍵)
+    let optFwd = forwardAll(rd, opt)
 
-    //_sync
-    let _sync = () => {
-        let r = null
-        try {
-            if (method === 'naturalNeighbor') {
-                r = interp2NaturalNeighbor(psSrc, psTar, opt)
-            }
-            else if (method === 'kriging') {
-                r = interp2Kriging(psSrc, psTar, opt)
-            }
-        }
-        catch (err) {
-            r = {
-                err: err.toString()
-            }
-        }
-        return r
+    let r = null
+    if (method === 'naturalNeighbor') {
+        r = interp2NaturalNeighbor(psSrc, psTar, optFwd)
     }
-
-    //_async
-    let _async = async () => {
-        let r = null
-        try {
-            r = _sync()
-            let err = get(r, 'err')
-            if (isestr(err)) {
-                return Promise.reject(err)
-            }
-            else {
-                return r
-            }
-        }
-        catch (err) {
-            console.log(err)
-            return Promise.reject(err.toString())
-        }
+    else if (method === 'kriging') {
+        r = interp2Kriging(psSrc, psTar, optFwd)
     }
-
-    if (useSync) {
-        return _sync()
-    }
-    else {
-        return _async()
-    }
+    return r
 }
 
 

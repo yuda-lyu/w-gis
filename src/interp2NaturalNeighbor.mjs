@@ -1,18 +1,18 @@
-import get from 'lodash-es/get.js'
 import each from 'lodash-es/each.js'
 import size from 'lodash-es/size.js'
 import isNumber from 'lodash-es/isNumber.js'
-import isestr from 'wsemi/src/isestr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
-import isenum from 'wsemi/src/isenum.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import getDiagBriefErr from 'wsemi/src/getDiagBriefErr.mjs'
 import Delaunator from 'delaunator'
 import { orient2d, incircle } from 'robust-predicates'
 import ptsXYtoArr from './ptsXYtoArr.mjs'
 import ptsXYZtoArr from './ptsXYZtoArr.mjs'
 import interp2Normalize from './interp2Normalize.mjs'
 import _makeHullTester from './_makeHullTester.mjs'
+import { rdKey } from './_readOpt.mjs'
 
 
 //容許值
@@ -247,14 +247,14 @@ let area2Big = (poly) => {
  * (9)回呼之ps只列權重大於0之原始點(故可只有1個, 如與原始點同座標或投影落於凸包頂點); 線性權重之method('vertex'、'hullEdge'、'projection'、'line')無面積可言, area等於areaRatio, areaTotal為1;
  * (10)indSrc為psSrc中x、y、z皆為有效數字(含數字字串; Infinity、'0x10'等無效)之點依原順序之指標, indTar為psTar中x、y皆為有效數字之點依原順序之指標, 其餘點略過、不輸出;
  * (11)凸包內外之判定: 由最近原始點周圍之三角形以精確orient2d走訪至包含內插點之三角形, 走出凸包邊者為凸包外, 恰在凸包邊上者為凸包邊上; 凸包外者之容許值以至最近凸包邊(線段)之歐氏距離判定; 無凸包面積(共線)之判定同1.1.27(_makeHullTester);
- * (12)翻邊修正達上限仍有違反Delaunay條件之邊(精確判定下不應發生)時, 除與原始點同座標者外一律回傳null並呼叫opt.funInterpError(reason為'triangulationNotDelaunay'); 回呼函數拋錯時該點回傳null並以console.log輸出錯誤(同1.1.27); funInterpFragment或funInterpFragments回傳非有限數(含NaN、Infinity、null、字串)時該點回傳null(1.1.27會輸出NaN、Infinity或把null當0加總);
+ * (12)翻邊修正達上限仍有違反Delaunay條件之邊(精確判定下不應發生)時, 除與原始點同座標者外一律回傳null並呼叫opt.funInterpError(reason為'triangulationNotDelaunay'); funInterpFragment或funInterpFragments拋錯時該點回傳null，不輸出錯誤物件(1.1.27會以console.log輸出)，改記為reason 'callbackThrew'(有給opt.funInterpError時通知之，未給時併入彙總警告)；opt.funInterpError自身拋錯時記為reason 'funInterpErrorThrew'併入彙總警告；彙總警告附首個回呼錯誤之安全摘要(僅錯誤類別名與代碼，不含訊息文字); funInterpFragment或funInterpFragments回傳非有限數(含NaN、Infinity、null、字串)時該點回傳null(1.1.27會輸出NaN、Infinity或把null當0加總);
  * (13)內部座標之絕對值超過1e100(遠在凸包外)之內插點直接投影(同(3)), 不經三角網走訪(免判定式運算溢位)
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/interp2NaturalNeighbor.test.mjs Github}
  * @memberOf w-gis
  * @param {Array} psSrc 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列
  * @param {Array|Object} psTar 輸入二維座標點陣列或點物件，為[{x:x1,y:y1},{x:x2,y:y2},...]點物件之陣列，或{x:x1,y:y1}點物件
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件之x欄位字串，為座標，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y欄位字串，為座標，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z欄位字串，為觀測值，預設'z'
@@ -432,44 +432,34 @@ function interp2NaturalNeighbor(psSrc, psTar, opt = {}) {
         psTar = [psTar]
     }
 
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis interp2NaturalNeighbor', opt)
+
     //keyX
-    let keyX = get(opt, 'keyX')
-    if (!isestr(keyX)) {
-        keyX = 'x'
-    }
+    let keyX = rdKey(rd, 'keyX')
 
     //keyY
-    let keyY = get(opt, 'keyY')
-    if (!isestr(keyY)) {
-        keyY = 'y'
-    }
+    let keyY = rdKey(rd, 'keyY')
 
     //keyZ
-    let keyZ = get(opt, 'keyZ')
-    if (!isestr(keyZ)) {
-        keyZ = 'z'
-    }
+    let keyZ = rdKey(rd, 'keyZ')
 
-    //scale
-    let scale = get(opt, 'scale')
-    scale = isenum(scale, { gt: 0 }) ? Number(scale) : 1 //非有效數字或非正數視為未給(K3; 帳本R-NUM)
+    //scale, 非有效數字或非正數視為未給(K3; 帳本R-NUM)
+    let scale = rd.num('scale', 1, { gt: 0 }, 'a positive number')
 
     //limitInsideHull, 僅收布林值true與false(包裝物件與'true'、1等皆視為未給), 預設true
-    let limitInsideHull = get(opt, 'limitInsideHull')
-    if (typeof limitInsideHull !== 'boolean') {
-        limitInsideHull = true
-    }
+    let limitInsideHull = rd('limitInsideHull', true, (v) => typeof v === 'boolean', 'a boolean', 'true')
 
-    //funInterpFragment
-    let funInterpFragment = get(opt, 'funInterpFragment')
+    //funInterpFragment, 非函數視為未給
+    let funInterpFragment = rd('funInterpFragment', null, isfun, 'a function', 'none')
     let useFunInterpFragment = isfun(funInterpFragment)
 
     //funInterpFragments
-    let funInterpFragments = get(opt, 'funInterpFragments')
+    let funInterpFragments = rd('funInterpFragments', null, isfun, 'a function', 'none')
     let useFunInterpFragments = isfun(funInterpFragments)
 
     //funInterpError
-    let funInterpError = get(opt, 'funInterpError')
+    let funInterpError = rd('funInterpError', null, isfun, 'a function', 'none')
     let useFunInterpError = isfun(funInterpError)
 
     //signs
@@ -1629,13 +1619,23 @@ function interp2NaturalNeighbor(psSrc, psTar, opt = {}) {
 
     //errCount, 未給funInterpError時依原因計數, 結束時以console.warn彙總一次(只含點數與原因代碼, 不含座標與指標等資料值)
     let errCount = new Map()
+
+    //errBrief, 首個回呼拋錯之安全摘要(只含錯誤類別名與代碼, 不含訊息文字與資料值, 診斷輸出規格D1、D2)
+    let errBrief = ''
+    let noteCallbackErr = (err) => {
+        if (errBrief === '') {
+            errBrief = getDiagBriefErr(err, { format: 'text' })
+        }
+    }
+
     let notifyError = (indTar, x, y, reason) => {
         if (useFunInterpError) {
             try {
                 funInterpError({ indTar, x, y, reason })
             }
             catch (err) {
-                console.log(err)
+                noteCallbackErr(err)
+                errCount.set('funInterpErrorThrew', (errCount.get('funInterpErrorThrew') || 0) + 1) //funInterpError自身拋錯, 該點仍為null, 併入彙總警告
             }
         }
         else {
@@ -1735,7 +1735,8 @@ function interp2NaturalNeighbor(psSrc, psTar, opt = {}) {
             }
         }
         catch (err) {
-            console.log(err) //同1.1.27: 回呼拋錯時該點為null
+            noteCallbackErr(err)
+            notifyError(indTar, x, y, 'callbackThrew') //funInterpFragment或funInterpFragments拋錯: 該點為null, 不輸出錯誤物件, 通知funInterpError或併入彙總警告
             vt = null
         }
 
@@ -1793,7 +1794,9 @@ function interp2NaturalNeighbor(psSrc, psTar, opt = {}) {
             n += c
             rs.push(`${reason}:${c}`)
         })
-        console.warn(`interp2NaturalNeighbor: ${n} point(s) cannot be interpolated and return null (${rs.join(', ')}); pass opt.funInterpError to receive each`)
+        let tail = useFunInterpError ? '' : '; pass opt.funInterpError to receive each'
+        let brief = errBrief === '' ? '' : `; first callback error ${errBrief}`
+        console.warn(`interp2NaturalNeighbor: ${n} point(s) cannot be interpolated and return null (${rs.join(', ')})${brief}${tail}`)
     }
 
     return r

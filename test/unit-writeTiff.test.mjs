@@ -73,10 +73,17 @@ describe(`unit-writeTiff`, function() {
     })
 
     it(`should reject an invalid opt.typeModel with a clear message and write nothing (R-WT, D12)`, async function() {
-        for (let [name, typeModel] of [['proj', 'proj'], ['upper', 'Projected'], ['empty', ''], ['null', null], ['number', 1]]) {
+        for (let [name, typeModel] of [['proj', 'proj'], ['upper', 'Projected'], ['empty', ''], ['number', 1]]) {
             let fp = path.resolve(fd, `model-${name}.tif`)
             await rejectsWithoutFile(writeTiff(...g, grds, fp, { typeModel }), fp, `invalid opt.typeModel: must be one of 'geographic', 'projected'`)
         }
+    })
+
+    it(`should treat null opt.typeModel and opt.typeGeoKey as not given and write the default geographic model (R-OPT, 輸入參數之檢測機制V4)`, async function() {
+        let fp = path.resolve(fd, 'model-null.tif')
+        await writeTiff(...g, grds, fp, { typeModel: null, typeGeoKey: null })
+        let { img } = await readTiff(fp)
+        assert.strict.deepStrictEqual(img.getGeoKeys(), { GTModelTypeGeoKey: 2, GTRasterTypeGeoKey: 1, GeographicTypeGeoKey: 4326 })
     })
 
     it(`should reject opt.typeModel projected without a valid opt.typeGeoKey and write nothing (R-WT, D12)`, async function() {

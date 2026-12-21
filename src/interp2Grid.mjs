@@ -2,7 +2,6 @@ import size from 'lodash-es/size.js'
 import isearr from 'wsemi/src/isearr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
-import iseint from 'wsemi/src/iseint.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import ispm from 'wsemi/src/ispm.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
@@ -10,6 +9,7 @@ import iseobj from 'wsemi/src/iseobj.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import pmSeries from 'wsemi/src/pmSeries.mjs'
 import _kriging from './interp2Kriging.mjs'
+import { forwardAll } from './_readOpt.mjs'
 
 
 //內建interp2Kriging回{ err }之全部固定詞彙(不含輸入值, 可寫入錯誤訊息)
@@ -47,8 +47,8 @@ let KRIGING_ERRORS = [
  * @param {Number} [opt.alpha=100] 輸入當funKriging使用interp2Kriging時，自動擬合參數alpha數值，僅method='invall'時有效，預設100
  * @param {Number} [opt.ls=0.5] 輸入當funKriging使用interp2Kriging時，friedrich核函數lengthscale數值(對應正規化後值域)，僅method='friedrich'時有效，預設0.5
  * @param {Number} [opt.noise=0.01] 輸入當funKriging使用interp2Kriging時，friedrich觀測噪音標準差(對應正規化後值域)，僅method='friedrich'時有效，預設0.01
- * @param {String} [opt.variogram_model='spherical'] 輸入內建interp2Kriging之變異函數模型字串，預設'spherical'
- * @param {Number} [opt.nlags=9] 輸入內建interp2Kriging之分箱數量整數，預設9
+ * @param {String} [opt.variogram_model] 輸入使用端自給之opt.funKriging(如w-kriging之WKriging)之變異函數模型字串，原樣轉傳，本函數與內建interp2Kriging皆不使用、不檢測，預設由該函數決定
+ * @param {Number} [opt.nlags] 輸入使用端自給之opt.funKriging(如w-kriging之WKriging)之分箱數量整數，原樣轉傳，本函數與內建interp2Kriging皆不使用、不檢測，預設由該函數決定
  * @param {Function} [opt.funAdjust=(x,y,z)=>{return z}] 輸入內插後值調整函數，用於修正不合理值或做後處理，回傳布林值，可使用Promise回傳，預設(x,y,z)=>{return z}
  * @param {Boolean} [opt.returnGrid=true] 輸入是否回傳規則網格物件布林值，若false則回傳內插後點物件陣列，預設true
  * @param {Boolean} [opt.inverseKeyY=false] 輸入是否反轉y方向索引布林值，用於輸出grds之y向(列)順序，預設false
@@ -171,19 +171,6 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
     //funKriging
     let funKriging = rd('funKriging', _kriging, isfun, 'a function', 'interp2Kriging')
 
-    //variogram_model
-    let variogram_model = rd.read('variogram_model')
-    if (!isestr(variogram_model)) {
-        variogram_model = 'spherical'
-    }
-
-    //nlags
-    let nlags = rd.read('nlags')
-    if (!iseint(nlags, { min: 1 })) {
-        nlags = 9
-    }
-    nlags = Number(nlags)
-
     //funAdjust
     let funAdjust = rd('funAdjust', (x, y, z) => z, isfun, 'a function', 'a function returning z')
 
@@ -246,10 +233,10 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
         throw new Error(`no vpts`)
     }
 
-    //funKriging, 鍵名以本函數解析後者為準(opt其餘鍵原樣轉傳)
+    //funKriging, 鍵名以本函數解析後者為準(opt其餘鍵原樣轉傳: 轉傳已讀快照之複本, 各鍵只對原opt讀過一次, 存取器不會被funKriging再觸發; opt非一般物件則無其餘鍵)
     let ipts = await funKriging(pts, vpts, {
 
-        ...opt,
+        ...forwardAll(rd, opt),
 
         keyX,
         keyY,
@@ -261,7 +248,7 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
         // sigma2,
         // alpha,
 
-        //WKriging設定參數
+        //WKriging設定參數, 經forwardAll原樣轉傳, 有效與否及預設由該函數判定
         // variogram_model,
         // nlags,
 

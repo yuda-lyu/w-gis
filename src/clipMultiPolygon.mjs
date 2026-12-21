@@ -1,9 +1,10 @@
-import get from 'lodash-es/get.js'
 import isarr from 'wsemi/src/isarr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isarr0 from 'wsemi/src/isarr0.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import turf from './importTurf.mjs'
-import fixCloseMultiPolygon from './fixCloseMultiPolygon.mjs'
+import { readSupposeType } from './_readOpt.mjs'
+import fixCloseMultiPolygonCore from './_fixCloseMultiPolygonCore.mjs'
 import distilMultiPolygon from './distilMultiPolygon.mjs'
 
 
@@ -14,7 +15,7 @@ import distilMultiPolygon from './distilMultiPolygon.mjs'
  * @memberOf w-gis
  * @param {Array} pgs1 輸入被裁切之MultiPolygon資料陣列，為[[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]]構成之陣列
  * @param {Array} pgs2 輸入裁切用之MultiPolygon資料陣列，為[[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]]構成之陣列
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.supposeType='polygons'] 輸入提取模式字串，當數據座標深度為2時，使用polygons代表每個其內多邊形為獨立polygon，若為ringStrings則表示其內多邊形為交錯的ringString(代表聯集與剔除)，預設'polygons'。注意GeoJSON之Polygon座標(第1環為外環、其後為內環)須使用ringStrings，用預設polygons會使各環成為獨立polygon而內環成為實心；讀GeoJSON時建議先以geojsonToMultiPolygon依type轉換
  * @returns {Array} 回傳MultiPolygon陣列
  * @example
@@ -95,15 +96,15 @@ function clipMultiPolygon(pgs1, pgs2, opt = {}) {
         throw new Error(`no pgs1`)
     }
 
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis clipMultiPolygon', opt)
+
     //supposeType
-    let supposeType = get(opt, 'supposeType')
-    if (supposeType !== 'polygons' && supposeType !== 'ringStrings') {
-        supposeType = 'polygons'
-    }
+    let supposeType = readSupposeType(rd)
 
     //check pgs2
     if (isarr0(pgs2)) {
-        pgs1 = fixCloseMultiPolygon(pgs1, { supposeType })
+        pgs1 = fixCloseMultiPolygonCore(pgs1, supposeType)
         return pgs1
     }
     if (!isarr(pgs2)) {
@@ -111,8 +112,8 @@ function clipMultiPolygon(pgs1, pgs2, opt = {}) {
     }
 
     //fixCloseMultiPolygon
-    pgs1 = fixCloseMultiPolygon(pgs1, { supposeType })
-    pgs2 = fixCloseMultiPolygon(pgs2, { supposeType })
+    pgs1 = fixCloseMultiPolygonCore(pgs1, supposeType)
+    pgs2 = fixCloseMultiPolygonCore(pgs2, supposeType)
     // console.log('fixCloseMultiPolygon pgs1', JSON.stringify(pgs1))
     // console.log('fixCloseMultiPolygon pgs2', JSON.stringify(pgs2))
 

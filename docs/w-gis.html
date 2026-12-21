@@ -446,7 +446,7 @@
 
         
 <div class="param-desc">
-    <p>回傳函數物件，包含add、getPoint函數。add為新增，輸入name、pgs與opt，無輸出。getPoint為查詢點位於哪個多邊形並回傳該鍵名，輸入p與opt，功能詳見findPointInKpBoxPolygons。</p>
+    <p>回傳函數物件，包含add、getPoint函數。add為新增，輸入name、pgs與opt，無輸出；add之opt可含supposeType(輸入提取模式字串，當數據座標深度為2時，使用polygons代表每個其內多邊形為獨立polygon，若為ringStrings則表示其內多邊形為交錯的ringString(代表聯集與剔除)，預設'polygons'。注意GeoJSON之Polygon座標(第1環為外環、其後為內環)須使用ringStrings，用預設polygons會使各環成為獨立polygon而內環成為實心；讀GeoJSON時建議先以geojsonToMultiPolygon依type轉換)與toTurfMultiPolygon。getPoint為查詢點位於哪個多邊形並回傳該鍵名，輸入p與opt，功能詳見findPointInKpBoxPolygons。</p>
 </div>
 
 
@@ -604,7 +604,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="buildFindPointInTiff.mjs.html">buildFindPointInTiff.mjs</a>, <a href="buildFindPointInTiff.mjs.html#line59">line 59</a>
+        <a href="buildFindPointInTiff.mjs.html">buildFindPointInTiff.mjs</a>, <a href="buildFindPointInTiff.mjs.html#line60">line 60</a>
     </li></ul></dd>
     
 
@@ -1458,7 +1458,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -3401,7 +3401,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="clipMultiPolygon.mjs.html">clipMultiPolygon.mjs</a>, <a href="clipMultiPolygon.mjs.html#line91">line 91</a>
+        <a href="clipMultiPolygon.mjs.html">clipMultiPolygon.mjs</a>, <a href="clipMultiPolygon.mjs.html#line92">line 92</a>
     </li></ul></dd>
     
 
@@ -3587,7 +3587,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -3727,7 +3727,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="clipPolygon.mjs.html">clipPolygon.mjs</a>, <a href="clipPolygon.mjs.html#line74">line 74</a>
+        <a href="clipPolygon.mjs.html">clipPolygon.mjs</a>, <a href="clipPolygon.mjs.html#line75">line 75</a>
     </li></ul></dd>
     
 
@@ -3913,7 +3913,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -4490,7 +4490,7 @@ console.log(r)
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="findPointInKpBoxPolygons.mjs.html">findPointInKpBoxPolygons.mjs</a>, <a href="findPointInKpBoxPolygons.mjs.html#line58">line 58</a>
+        <a href="findPointInKpBoxPolygons.mjs.html">findPointInKpBoxPolygons.mjs</a>, <a href="findPointInKpBoxPolygons.mjs.html#line52">line 52</a>
     </li></ul></dd>
     
 
@@ -4679,7 +4679,7 @@ console.log(r)
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -4829,6 +4829,46 @@ console.log(r)
 
         <tr>
             
+                <td class="name"><code>supposeType</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>'polygons'</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入提取模式字串，當數據座標深度為2時，使用polygons代表每個其內多邊形為獨立polygon，若為ringStrings則表示其內多邊形為交錯的ringString(代表聯集與剔除)，預設'polygons'。注意GeoJSON之Polygon座標(第1環為外環、其後為內環)須使用ringStrings，用預設polygons會使各環成為獨立polygon而內環成為實心；讀GeoJSON時建議先以geojsonToMultiPolygon依type轉換</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
                 <td class="name"><code>def</code></td>
             
 
@@ -4933,13 +4973,14 @@ console.log(r)
     
     <dt class="tag-description">Description:</dt>
     <dd class="tag-description"><ul class="dummy"><li><p>判斷點陣列[x,y]或點物件{x,y}是否位於某一特徵(Feature)內之字典物件，若有則回傳該特徵之鍵名，若無則回傳def值</p>
+<p>本函數不使用opt.supposeType選項：kpFt內各ft為Turf的Feature，依其type判定，Polygon之內環保留為洞，不以座標深度推定；由GeoJSON轉換為MultiPolygon座標時請用geojsonToMultiPolygon</p>
 <p>Unit Test: <a href="https://github.com/yuda-lyu/w-gis/blob/master/test/findPointInKpFeature.test.mjs">Github</a></p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="findPointInKpFeature.mjs.html">findPointInKpFeature.mjs</a>, <a href="findPointInKpFeature.mjs.html#line114">line 114</a>
+        <a href="findPointInKpFeature.mjs.html">findPointInKpFeature.mjs</a>, <a href="findPointInKpFeature.mjs.html#line115">line 115</a>
     </li></ul></dd>
     
 
@@ -5128,7 +5169,7 @@ console.log(r)
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -5232,46 +5273,6 @@ console.log(r)
             
 
             <td class="description last"><p>輸入點物件y座標鍵字串，預設'y'</p></td>
-        </tr>
-
-    
-
-        <tr>
-            
-                <td class="name"><code>supposeType</code></td>
-            
-
-            <td class="type">
-            
-                
-<span class="param-type">String</span>
-
-
-
-            
-            </td>
-
-            
-                <td class="attributes">
-                
-                    &lt;optional><br>
-                
-
-                
-
-                
-                </td>
-            
-
-            
-                <td class="default">
-                
-                    <code>'polygons'</code>
-                
-                </td>
-            
-
-            <td class="description last"><p>輸入提取模式字串，當數據座標深度為2時，使用polygons代表每個其內多邊形為獨立polygon，若為ringStrings則表示其內多邊形為交錯的ringString(代表聯集與剔除)，預設'polygons'。注意本函數並未使用此選項：kpFt內各ft為Turf的Feature，依其type判定，Polygon之內環保留為洞，不以座標深度推定；由GeoJSON轉換為MultiPolygon座標時請用geojsonToMultiPolygon</p></td>
         </tr>
 
     
@@ -5388,7 +5389,7 @@ console.log(r)
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="findPointInKpPolygons.mjs.html">findPointInKpPolygons.mjs</a>, <a href="findPointInKpPolygons.mjs.html#line56">line 56</a>
+        <a href="findPointInKpPolygons.mjs.html">findPointInKpPolygons.mjs</a>, <a href="findPointInKpPolygons.mjs.html#line55">line 55</a>
     </li></ul></dd>
     
 
@@ -5577,7 +5578,7 @@ console.log(r)
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -5877,7 +5878,7 @@ console.log(r)
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="fixCloseMultiPolygon.mjs.html">fixCloseMultiPolygon.mjs</a>, <a href="fixCloseMultiPolygon.mjs.html#line125">line 125</a>
+        <a href="fixCloseMultiPolygon.mjs.html">fixCloseMultiPolygon.mjs</a>, <a href="fixCloseMultiPolygon.mjs.html#line122">line 122</a>
     </li></ul></dd>
     
 
@@ -6027,7 +6028,7 @@ console.log(r)
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -6387,7 +6388,7 @@ console.log(r)
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="fixGeometryMultiPolygon.mjs.html">fixGeometryMultiPolygon.mjs</a>, <a href="fixGeometryMultiPolygon.mjs.html#line151">line 151</a>
+        <a href="fixGeometryMultiPolygon.mjs.html">fixGeometryMultiPolygon.mjs</a>, <a href="fixGeometryMultiPolygon.mjs.html#line150">line 150</a>
     </li></ul></dd>
     
 
@@ -6537,7 +6538,7 @@ console.log(r)
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -6758,7 +6759,7 @@ console.log(r)
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="flattenMultiPolygon.mjs.html">flattenMultiPolygon.mjs</a>, <a href="flattenMultiPolygon.mjs.html#line94">line 94</a>
+        <a href="flattenMultiPolygon.mjs.html">flattenMultiPolygon.mjs</a>, <a href="flattenMultiPolygon.mjs.html#line95">line 95</a>
     </li></ul></dd>
     
 
@@ -6908,7 +6909,7 @@ console.log(r)
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -7466,7 +7467,7 @@ console.log(JSON.stringify(r))
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getAreaMultiPolygon.mjs.html">getAreaMultiPolygon.mjs</a>, <a href="getAreaMultiPolygon.mjs.html#line125">line 125</a>
+        <a href="getAreaMultiPolygon.mjs.html">getAreaMultiPolygon.mjs</a>, <a href="getAreaMultiPolygon.mjs.html#line126">line 126</a>
     </li></ul></dd>
     
 
@@ -7616,7 +7617,7 @@ console.log(JSON.stringify(r))
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -7756,7 +7757,7 @@ console.log(JSON.stringify(r))
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getAreaMultiPolygonSm.mjs.html">getAreaMultiPolygonSm.mjs</a>, <a href="getAreaMultiPolygonSm.mjs.html#line123">line 123</a>
+        <a href="getAreaMultiPolygonSm.mjs.html">getAreaMultiPolygonSm.mjs</a>, <a href="getAreaMultiPolygonSm.mjs.html#line124">line 124</a>
     </li></ul></dd>
     
 
@@ -7906,7 +7907,7 @@ console.log(JSON.stringify(r))
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -8361,7 +8362,7 @@ console.log(JSON.stringify(r))
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -8665,7 +8666,7 @@ console.log(JSON.stringify(r))
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getBoxFromGeojson.mjs.html">getBoxFromGeojson.mjs</a>, <a href="getBoxFromGeojson.mjs.html#line113">line 113</a>
+        <a href="getBoxFromGeojson.mjs.html">getBoxFromGeojson.mjs</a>, <a href="getBoxFromGeojson.mjs.html#line114">line 114</a>
     </li></ul></dd>
     
 
@@ -8815,7 +8816,7 @@ console.log(JSON.stringify(r))
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -9119,7 +9120,7 @@ console.log(JSON.stringify(r))
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getCenterOfMassMultiPolygon.mjs.html">getCenterOfMassMultiPolygon.mjs</a>, <a href="getCenterOfMassMultiPolygon.mjs.html#line123">line 123</a>
+        <a href="getCenterOfMassMultiPolygon.mjs.html">getCenterOfMassMultiPolygon.mjs</a>, <a href="getCenterOfMassMultiPolygon.mjs.html#line125">line 125</a>
     </li></ul></dd>
     
 
@@ -9269,7 +9270,7 @@ console.log(JSON.stringify(r))
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -9409,7 +9410,7 @@ console.log(JSON.stringify(r))
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getCentroidMultiPolygon.mjs.html">getCentroidMultiPolygon.mjs</a>, <a href="getCentroidMultiPolygon.mjs.html#line125">line 125</a>
+        <a href="getCentroidMultiPolygon.mjs.html">getCentroidMultiPolygon.mjs</a>, <a href="getCentroidMultiPolygon.mjs.html#line127">line 127</a>
     </li></ul></dd>
     
 
@@ -9559,7 +9560,7 @@ console.log(JSON.stringify(r))
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -9699,7 +9700,7 @@ console.log(JSON.stringify(r))
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getKpFeatureFromGeojson.mjs.html">getKpFeatureFromGeojson.mjs</a>, <a href="getKpFeatureFromGeojson.mjs.html#line96">line 96</a>
+        <a href="getKpFeatureFromGeojson.mjs.html">getKpFeatureFromGeojson.mjs</a>, <a href="getKpFeatureFromGeojson.mjs.html#line98">line 98</a>
     </li></ul></dd>
     
 
@@ -9852,7 +9853,7 @@ console.log(JSON.stringify(r))
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -10262,7 +10263,7 @@ console.log(JSON.stringify(r))
 
     
 
-    <h4 class="name" id=".interp1"><span class="type-signature type-signature-static">(static) </span>interp1<span class="signature">(ps, x, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Number|Object}</span></h4>
+    <h4 class="name" id=".interp1"><span class="type-signature type-signature-static">(static) </span>interp1<span class="signature">(ps, x, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise|Object|Array}</span></h4>
 
     
 
@@ -10277,11 +10278,11 @@ console.log(JSON.stringify(r))
 Infinity、-Infinity、NaN、'Infinity'、'0x10'、'0b11'、'0o7'、'1e400'(超出範圍)、'1e-400'(下溢)、包裝物件new Number(1)、布林、null、非數字字串皆為無效值。</p>
 <p>無效值之處置：</p>
 <ol>
-<li>數據點(ps)之x或y任一為無效值者，該點略過、不參與內插；若無任何有效數據點，回傳{ err: 'psSrc has no effective data' }。</li>
-<li>內插點(x)為單值但無效(含Infinity、'0x10')，回傳{ err: 'psTar is not a number or an effective object or array' }。</li>
-<li>內插點(x)為物件或陣列時，無效之內插點略過、不輸出於結果，結果只含有效內插點(依輸入順序)，每點為{ [keyX]: 有效數字, [keyY]: 內插值或null }；若無任何有效內插點，回傳{ err: 'psTar has no effective data' }。</li>
+<li>數據點(ps)之x或y任一為無效值者，該點略過、不參與內插；若無任何有效數據點，失敗，訊息為'psSrc has no effective data'。</li>
+<li>內插點(x)為單值但無效(含Infinity、'0x10')，失敗，訊息為'psTar is not a number or an effective object or array'。</li>
+<li>內插點(x)為物件或陣列時，無效之內插點略過、不輸出於結果，結果只含有效內插點(依輸入順序)，每點為{ [keyX]: 有效數字, [keyY]: 內插值或null }；若無任何有效內插點，失敗，訊息為'psTar has no effective data'。</li>
 <li>本函數只把有效數字(原始型別number且為有限數)交給wsemi interp1，內插點亦以純數字陣列交付，故wsemi對無效值之處置不影響本函數之結果與回傳形狀。</li>
-<li>上述錯誤皆以物件{ err }回傳(不論是否useSync)；有效內插點但落在數據範圍外或無法內插者，該點內插值為null。</li>
+<li>失敗之表示(兩種模式共用同一份檢測，訊息相同)：非同步模式(預設)reject上述訊息字串；useSync=true時拋出Error，其message等於同一字串；皆不再回傳{ err }。ps非有效陣列時訊息為'psSrc is not an effective array'，另有整組性之錯誤(例如wsemi對整組數據回報之{ err })亦同此表示，執行中例外之訊息為其toString結果(例如'TypeError: ...')。有效內插點但落在數據範圍外或無法內插者不是失敗，該點內插值為null。</li>
 <li>數據點可有相同之x(依x排序後相鄰，同x者保持輸入順序)：linear於該x之左側取該組第1個y、右側取末個y，內插點恰等於該x時取第1個y(該組位於起點時為null)；blocks於該x取該組第1個y(位於起點時取第2個y)；stairs於該x取該組第1個y。</li>
 </ol></li></ul></dd>
     
@@ -10289,7 +10290,7 @@ Infinity、-Infinity、NaN、'Infinity'、'0x10'、'0b11'、'0o7'、'1e400'(超�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="interp1.mjs.html">interp1.mjs</a>, <a href="interp1.mjs.html#line183">line 183</a>
+        <a href="interp1.mjs.html">interp1.mjs</a>, <a href="interp1.mjs.html#line205">line 205</a>
     </li></ul></dd>
     
 
@@ -10336,7 +10337,7 @@ Infinity、-Infinity、NaN、'Infinity'、'0x10'、'0b11'、'0o7'、'1e400'(超�
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>let pslet plet rps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = {    x: 243,}r = await interp1(ps, p)console.log(r)// => { x: 243, y: 206 }ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = {    x: 283,}r = await interp1(ps, p)console.log(r)// => { x: 283, y: 228.0408163265306 }ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = {    x: 1160,}r = await interp1(ps, p)console.log(r)// => { x: 1160, y: null }ps = [{ a: 243, b: 206 }, { a: 233, b: 225 }, { a: 21, b: 325 }, { a: 953, b: 28 }, { a: 1092, b: 290 }, { a: 744, b: 200 }, { a: 174, b: 3 }, { a: 537, b: 368 }, { a: 1151, b: 371 }, { a: 814, b: 252 }]p = {    a: 243,}r = await interp1(ps, p, { keyX: 'a', keyY: 'b' })console.log(r)// => { a: 243, b: 206 }ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = [    {        x: 243,    },    {        x: 283,    },]r = await interp1(ps, p)console.log(r)// => [ { x: 243, y: 206 }, { x: 283, y: 228.0408163265306 } ]ps = [{ x: 0.000243, y: 0.000206 }, { x: 0.000233, y: 0.000225 }, { x: 0.000021, y: 0.000325 }, { x: 0.000953, y: 0.000028 }, { x: 0.001092, y: 0.00029 }, { x: 0.000744, y: 0.000200 }, { x: 0.000174, y: 0.000003 }, { x: 0.000537, y: 0.000368 }, { x: 0.001151, y: 0.000371 }, { x: 0.000814, y: 0.000252 }]p = {    x: 0.000243,}r = await interp1(ps, p)console.log(r)// => { x: 0.000243, y: 0.00020600000000000002 }ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = {    x: 243,}r = interp1(ps, p, { useSync: true }) //使用interp2.wk.umd.js則不支援sync模式console.log(r)// => { x: 243, y: 206 }ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = [    {        x: 243,    },    {        x: Infinity, //無效值略過    },    {        x: '0x10', //無效值略過    },    {        x: ' 283 ', //有效數字字串，轉為283    },]r = await interp1(ps, p)console.log(r)// => [ { x: 243, y: 206 }, { x: 283, y: 228.0408163265306 } ]</code></pre>
+    <pre class="prettyprint"><code>let pslet plet rps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = {    x: 243,}r = await interp1(ps, p)console.log(r)// => { x: 243, y: 206 }ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = {    x: 283,}r = await interp1(ps, p)console.log(r)// => { x: 283, y: 228.0408163265306 }ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = {    x: 1160,}r = await interp1(ps, p)console.log(r)// => { x: 1160, y: null }ps = [{ a: 243, b: 206 }, { a: 233, b: 225 }, { a: 21, b: 325 }, { a: 953, b: 28 }, { a: 1092, b: 290 }, { a: 744, b: 200 }, { a: 174, b: 3 }, { a: 537, b: 368 }, { a: 1151, b: 371 }, { a: 814, b: 252 }]p = {    a: 243,}r = await interp1(ps, p, { keyX: 'a', keyY: 'b' })console.log(r)// => { a: 243, b: 206 }ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = [    {        x: 243,    },    {        x: 283,    },]r = await interp1(ps, p)console.log(r)// => [ { x: 243, y: 206 }, { x: 283, y: 228.0408163265306 } ]ps = [{ x: 0.000243, y: 0.000206 }, { x: 0.000233, y: 0.000225 }, { x: 0.000021, y: 0.000325 }, { x: 0.000953, y: 0.000028 }, { x: 0.001092, y: 0.00029 }, { x: 0.000744, y: 0.000200 }, { x: 0.000174, y: 0.000003 }, { x: 0.000537, y: 0.000368 }, { x: 0.001151, y: 0.000371 }, { x: 0.000814, y: 0.000252 }]p = {    x: 0.000243,}r = await interp1(ps, p)console.log(r)// => { x: 0.000243, y: 0.00020600000000000002 }ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = {    x: 243,}r = interp1(ps, p, { useSync: true })console.log(r)// => { x: 243, y: 206 }ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = [    {        x: 243,    },    {        x: Infinity, //無效值略過    },    {        x: '0x10', //無效值略過    },    {        x: ' 283 ', //有效數字字串，轉為283    },]r = await interp1(ps, p)console.log(r)// => [ { x: 243, y: 206 }, { x: 283, y: 228.0408163265306 } ]ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28 }, { x: 1092, y: 290 }, { x: 744, y: 200 }, { x: 174, y: 3 }, { x: 537, y: 368 }, { x: 1151, y: 371 }, { x: 814, y: 252 }]p = {    x: Infinity, //無效值，失敗}try {    r = await interp1(ps, p) //非同步模式失敗時reject訊息字串}catch (err) {    console.log(err)}// => psTar has no effective datatry {    r = interp1(ps, p, { useSync: true }) //同步模式失敗時拋出Error，其message等於非同步reject之字串}catch (err) {    console.log(err.message)}// => psTar has no effective data</code></pre>
 
 
 
@@ -10481,7 +10482,7 @@ Infinity、-Infinity、NaN、'Infinity'、'0x10'、'0b11'、'0o7'、'1e400'(超�
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -10539,12 +10540,12 @@ Infinity、-Infinity、NaN、'Infinity'、'0x10'、'0b11'、'0o7'、'1e400'(超�
             
                 <td class="default">
                 
-                    <code>''</code>
+                    <code>'linear'</code>
                 
                 </td>
             
 
-            <td class="description last"><p>輸入內插方法，可選'linear'、'stairs'、'blocks'，預設'linear'</p></td>
+            <td class="description last"><p>輸入內插方法，可選'linear'、'stairs'、'blocks'，其餘視為未給，預設'linear'</p></td>
         </tr>
 
     
@@ -10704,6 +10705,46 @@ Infinity、-Infinity、NaN、'Infinity'、'0x10'、'0b11'、'0o7'、'1e400'(超�
         </tr>
 
     
+
+        <tr>
+            
+                <td class="name"><code>useSync</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Boolean</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>false</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入是否使用同步模式布林值，預設false；給了而非布林值(例如'true'、1、null)或讀取拋錯者視為未給，取預設false</p></td>
+        </tr>
+
+    
     </tbody>
 </table>
 
@@ -10733,7 +10774,7 @@ Infinity、-Infinity、NaN、'Infinity'、'0x10'、'0b11'、'0o7'、'1e400'(超�
 
         
 <div class="param-desc">
-    <p>回傳內插結果數值，或是無法內插時之錯誤訊息物件</p>
+    <p>非同步模式(預設)回傳Promise，resolve為內插點物件{ [keyX], [keyY] }(內插點為單值或單一物件時)或其陣列，失敗時reject訊息字串；useSync=true時直接回傳同一內插結果(物件或陣列，不是Promise)，失敗時拋出Error，其message等於非同步reject之字串，失敗之說明詳見上述無效值之處置第5點</p>
 </div>
 
 
@@ -10744,10 +10785,13 @@ Infinity、-Infinity、NaN、'Infinity'、'0x10'、'0b11'、'0o7'、'1e400'(超�
     </dt>
     <dd>
         
-<span class="param-type">Number</span>
+<span class="param-type">Promise</span>
 |
 
 <span class="param-type">Object</span>
+|
+
+<span class="param-type">Array</span>
 
 
 
@@ -10779,13 +10823,15 @@ Infinity、-Infinity、NaN、'Infinity'、'0x10'、'0b11'、'0o7'、'1e400'(超�
 於瀏覽器以blob URL建立Web Worker, 故頁面若設CSP, 須允許blob:(script-src或worker-src), 否則呼叫會reject</p>
 <p>可內插範圍: method='naturalNeighbor'時, 預設(opt.limitInsideHull為true)內插點須位於原始點凸包內(含邊上與容許值內), 否則z為null; opt.limitInsideHull為false時凸包外之內插點投影至最近凸包邊並以該邊兩端點線性內插(外推), 詳見interp2NaturalNeighbor;
 method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計算(外推)</p>
+<p>失敗之表示: 兩種模式共用同一份檢測與計算, 失敗訊息相同; 非同步模式(預設)reject訊息字串, useSync=true時拋出Error且其message等於該字串, 皆不回傳{ err };
+訊息為interp2NaturalNeighbor與interp2Kriging之固定訊息(例如'psSrc is not an effective array'、'psTar is not an effective object or array'、'psSrc has no effective data'、'psTar has no effective data'), 執行中例外則為其toString結果(例如'TypeError: ...')</p>
 <p>Unit Test: <a href="https://github.com/yuda-lyu/w-gis/blob/master/test/interp2.test.mjs">Github</a></p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="interp2.mjs.html">interp2.mjs</a>, <a href="interp2.mjs.html#line135">line 135</a>
+        <a href="interp2.mjs.html">interp2.mjs</a>, <a href="interp2.mjs.html#line156">line 156</a>
     </li></ul></dd>
     
 
@@ -10832,7 +10878,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>let pslet plet rps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = {    x: 243,    y: 207,}r = await interp2(ps, p)console.log(r)// => { x: 243, y: 207, z: 97.29447682486816 }ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = {    x: 283,    y: 207,}r = await interp2(ps, p)console.log(r)// => { x: 283, y: 207, z: 114.43040421951918 }ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = {    x: 1160,    y: 380,}r = await interp2(ps, p)console.log(r)// => { x: 1160, y: 380, z: null }ps = [{ a: 243, b: 206, c: 95 }, { a: 233, b: 225, c: 146 }, { a: 21, b: 325, c: 22 }, { a: 953, b: 28, c: 223 }, { a: 1092, b: 290, c: 39 }, { a: 744, b: 200, c: 191 }, { a: 174, b: 3, c: 22 }, { a: 537, b: 368, c: 249 }, { a: 1151, b: 371, c: 86 }, { a: 814, b: 252, c: 125 }]p = {    a: 243,    b: 207,}r = await interp2(ps, p, { keyX: 'a', keyY: 'b', keyZ: 'c' })console.log(r)// => { a: 243, b: 207, c: 97.29447682486816 }ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = [    {        x: 243,        y: 207,    },    {        x: 283,        y: 207,    },]r = await interp2(ps, p)console.log(r)// => [//   { x: 243, y: 207, z: 97.29447682486816 },//   { x: 283, y: 207, z: 114.43040421951918 }// ]ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = {    x: 243,    y: 207,}r = await interp2(ps, p, { method: 'kriging' }) //method='kriging'走interp2Kriging, 默認friedrich引擎console.log(r)// => { x: 243, y: 207, z: 97.49846235108123 }ps = [{ x: 0.000243, y: 0.000206, z: 95 }, { x: 0.000233, y: 0.000225, z: 146 }, { x: 0.000021, y: 0.000325, z: 22 }, { x: 0.000953, y: 0.000028, z: 223 }, { x: 0.001092, y: 0.00029, z: 39 }, { x: 0.000744, y: 0.000200, z: 191 }, { x: 0.000174, y: 0.000003, z: 22 }, { x: 0.000537, y: 0.000368, z: 249 }, { x: 0.001151, y: 0.000371, z: 86 }, { x: 0.000814, y: 0.000252, z: 125 }]p = {    x: 0.000243,    y: 0.000207,}r = await interp2(ps, p)console.log(r)// => { x: 0.000243, y: 0.000207, z: 97.29447682486817 }ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = {    x: 243,    y: 207,}r = await interp2(ps, p, { scale: 1000 })console.log(r)// => { x: 243, y: 207, z: 97.29447682486816 }//for interp2.wk.umd.jsps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = {    x: 243,    y: 207,}r = interp2(ps, p, { useSync: true }) //使用interp2.wk.umd.js則不支援sync模式console.log(r)// => { x: 243, y: 207, z: 97.29447682486816 }</code></pre>
+    <pre class="prettyprint"><code>let pslet plet rps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = {    x: 243,    y: 207,}r = await interp2(ps, p)console.log(r)// => { x: 243, y: 207, z: 97.29447682486816 }ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = {    x: 283,    y: 207,}r = await interp2(ps, p)console.log(r)// => { x: 283, y: 207, z: 114.43040421951918 }ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = {    x: 1160,    y: 380,}r = await interp2(ps, p)console.log(r)// => { x: 1160, y: 380, z: null }ps = [{ a: 243, b: 206, c: 95 }, { a: 233, b: 225, c: 146 }, { a: 21, b: 325, c: 22 }, { a: 953, b: 28, c: 223 }, { a: 1092, b: 290, c: 39 }, { a: 744, b: 200, c: 191 }, { a: 174, b: 3, c: 22 }, { a: 537, b: 368, c: 249 }, { a: 1151, b: 371, c: 86 }, { a: 814, b: 252, c: 125 }]p = {    a: 243,    b: 207,}r = await interp2(ps, p, { keyX: 'a', keyY: 'b', keyZ: 'c' })console.log(r)// => { a: 243, b: 207, c: 97.29447682486816 }ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = [    {        x: 243,        y: 207,    },    {        x: 283,        y: 207,    },]r = await interp2(ps, p)console.log(r)// => [//   { x: 243, y: 207, z: 97.29447682486816 },//   { x: 283, y: 207, z: 114.43040421951918 }// ]ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = {    x: 243,    y: 207,}r = await interp2(ps, p, { method: 'kriging' }) //method='kriging'走interp2Kriging, 默認friedrich引擎console.log(r)// => { x: 243, y: 207, z: 97.49846235108123 }ps = [{ x: 0.000243, y: 0.000206, z: 95 }, { x: 0.000233, y: 0.000225, z: 146 }, { x: 0.000021, y: 0.000325, z: 22 }, { x: 0.000953, y: 0.000028, z: 223 }, { x: 0.001092, y: 0.00029, z: 39 }, { x: 0.000744, y: 0.000200, z: 191 }, { x: 0.000174, y: 0.000003, z: 22 }, { x: 0.000537, y: 0.000368, z: 249 }, { x: 0.001151, y: 0.000371, z: 86 }, { x: 0.000814, y: 0.000252, z: 125 }]p = {    x: 0.000243,    y: 0.000207,}r = await interp2(ps, p)console.log(r)// => { x: 0.000243, y: 0.000207, z: 97.29447682486817 }ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = {    x: 243,    y: 207,}r = await interp2(ps, p, { scale: 1000 })console.log(r)// => { x: 243, y: 207, z: 97.29447682486816 }//for interp2.wk.umd.jsps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = {    x: 243,    y: 207,}r = interp2(ps, p, { useSync: true }) //worker產物(dist/interp2.wk.umd.js)不支援同步模式console.log(r)// => { x: 243, y: 207, z: 97.29447682486816 }ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]p = 'abc' //內插點無效，失敗try {    r = await interp2(ps, p) //非同步模式失敗時reject訊息字串}catch (err) {    console.log(err)}// => psTar is not an effective object or arraytry {    r = interp2(ps, p, { useSync: true }) //同步模式失敗時拋出Error，其message等於非同步reject之字串}catch (err) {    console.log(err.message)}// => psTar is not an effective object or array</code></pre>
 
 
 
@@ -10974,7 +11020,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -11517,7 +11563,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
                 </td>
             
 
-            <td class="description last"><p>輸入是否使用同步函數布林值，預設false</p></td>
+            <td class="description last"><p>輸入是否使用同步模式布林值，給了而非布林值(例如'true'、1、null)或讀取拋錯者視為未給，取預設false</p></td>
         </tr>
 
     
@@ -11550,7 +11596,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
 
         
 <div class="param-desc">
-    <p>回傳Promise或點物件陣列或點物件，若useSync=false則回傳Promise，resolve為回傳點物件陣列或點物件，reject為失敗訊息，若useSync=true則回傳點物件陣列或點物件，若發生錯誤則回傳錯誤訊息物件</p>
+    <p>非同步模式(預設)回傳Promise，resolve為點物件陣列或點物件，失敗時reject訊息字串；useSync=true時直接回傳同一點物件陣列或點物件(不是Promise)，失敗時拋出Error，其message等於非同步reject之字串；兩種模式皆不回傳{ err }，失敗之說明詳見上述失敗之表示</p>
 </div>
 
 
@@ -12544,12 +12590,10 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
             
                 <td class="default">
                 
-                    <code>'spherical'</code>
-                
                 </td>
             
 
-            <td class="description last"><p>輸入內建interp2Kriging之變異函數模型字串，預設'spherical'</p></td>
+            <td class="description last"><p>輸入使用端自給之opt.funKriging(如w-kriging之WKriging)之變異函數模型字串，原樣轉傳，本函數與內建interp2Kriging皆不使用、不檢測，預設由該函數決定</p></td>
         </tr>
 
     
@@ -12584,12 +12628,10 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
             
                 <td class="default">
                 
-                    <code>9</code>
-                
                 </td>
             
 
-            <td class="description last"><p>輸入內建interp2Kriging之分箱數量整數，預設9</p></td>
+            <td class="description last"><p>輸入使用端自給之opt.funKriging(如w-kriging之WKriging)之分箱數量整數，原樣轉傳，本函數與內建interp2Kriging皆不使用、不檢測，預設由該函數決定</p></td>
         </tr>
 
     
@@ -12978,7 +13020,7 @@ method='kriging'時不受凸包與正方形限制, 凸包外之內插點皆計�
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -13547,7 +13589,7 @@ delaunator之結果有反向(折疊)之三角形(極小群時可發生)而簡單
 (9)回呼之ps只列權重大於0之原始點(故可只有1個, 如與原始點同座標或投影落於凸包頂點); 線性權重之method('vertex'、'hullEdge'、'projection'、'line')無面積可言, area等於areaRatio, areaTotal為1;
 (10)indSrc為psSrc中x、y、z皆為有效數字(含數字字串; Infinity、'0x10'等無效)之點依原順序之指標, indTar為psTar中x、y皆為有效數字之點依原順序之指標, 其餘點略過、不輸出;
 (11)凸包內外之判定: 由最近原始點周圍之三角形以精確orient2d走訪至包含內插點之三角形, 走出凸包邊者為凸包外, 恰在凸包邊上者為凸包邊上; 凸包外者之容許值以至最近凸包邊(線段)之歐氏距離判定; 無凸包面積(共線)之判定同1.1.27(_makeHullTester);
-(12)翻邊修正達上限仍有違反Delaunay條件之邊(精確判定下不應發生)時, 除與原始點同座標者外一律回傳null並呼叫opt.funInterpError(reason為'triangulationNotDelaunay'); 回呼函數拋錯時該點回傳null並以console.log輸出錯誤(同1.1.27); funInterpFragment或funInterpFragments回傳非有限數(含NaN、Infinity、null、字串)時該點回傳null(1.1.27會輸出NaN、Infinity或把null當0加總);
+(12)翻邊修正達上限仍有違反Delaunay條件之邊(精確判定下不應發生)時, 除與原始點同座標者外一律回傳null並呼叫opt.funInterpError(reason為'triangulationNotDelaunay'); funInterpFragment或funInterpFragments拋錯時該點回傳null，不輸出錯誤物件(1.1.27會以console.log輸出)，改記為reason 'callbackThrew'(有給opt.funInterpError時通知之，未給時併入彙總警告)；opt.funInterpError自身拋錯時記為reason 'funInterpErrorThrew'併入彙總警告；彙總警告附首個回呼錯誤之安全摘要(僅錯誤類別名與代碼，不含訊息文字); funInterpFragment或funInterpFragments回傳非有限數(含NaN、Infinity、null、字串)時該點回傳null(1.1.27會輸出NaN、Infinity或把null當0加總);
 (13)內部座標之絕對值超過1e100(遠在凸包外)之內插點直接投影(同(3)), 不經三角網走訪(免判定式運算溢位)</p>
 <p>Unit Test: <a href="https://github.com/yuda-lyu/w-gis/blob/master/test/interp2NaturalNeighbor.test.mjs">Github</a></p></li></ul></dd>
     
@@ -13744,7 +13786,7 @@ delaunator之結果有反向(折疊)之三角形(極小群時可發生)而簡單
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -14169,7 +14211,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="interp2Normalize.mjs.html">interp2Normalize.mjs</a>, <a href="interp2Normalize.mjs.html#line53">line 53</a>
+        <a href="interp2Normalize.mjs.html">interp2Normalize.mjs</a>, <a href="interp2Normalize.mjs.html#line54">line 54</a>
     </li></ul></dd>
     
 
@@ -14319,7 +14361,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -14542,7 +14584,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，非有效數字改用預設1，小於等於0拋錯</p></td>
+            <td class="description last"><p>輸入正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，非有效數字(含數字字串以外之字串)改用預設1，有效數字但小於等於0拋錯</p></td>
         </tr>
 
     
@@ -14619,7 +14661,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="interp2Raster.mjs.html">interp2Raster.mjs</a>, <a href="interp2Raster.mjs.html#line77">line 77</a>
+        <a href="interp2Raster.mjs.html">interp2Raster.mjs</a>, <a href="interp2Raster.mjs.html#line78">line 78</a>
     </li></ul></dd>
     
 
@@ -15589,7 +15631,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="intersectMultiPolygon.mjs.html">intersectMultiPolygon.mjs</a>, <a href="intersectMultiPolygon.mjs.html#line103">line 103</a>
+        <a href="intersectMultiPolygon.mjs.html">intersectMultiPolygon.mjs</a>, <a href="intersectMultiPolygon.mjs.html#line104">line 104</a>
     </li></ul></dd>
     
 
@@ -15775,7 +15817,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -15915,7 +15957,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="intersectPolygon.mjs.html">intersectPolygon.mjs</a>, <a href="intersectPolygon.mjs.html#line80">line 80</a>
+        <a href="intersectPolygon.mjs.html">intersectPolygon.mjs</a>, <a href="intersectPolygon.mjs.html#line81">line 81</a>
     </li></ul></dd>
     
 
@@ -16101,7 +16143,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -17221,7 +17263,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="isPointInPolygons.mjs.html">isPointInPolygons.mjs</a>, <a href="isPointInPolygons.mjs.html#line54">line 54</a>
+        <a href="isPointInPolygons.mjs.html">isPointInPolygons.mjs</a>, <a href="isPointInPolygons.mjs.html#line53">line 53</a>
     </li></ul></dd>
     
 
@@ -17410,7 +17452,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -17670,7 +17712,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="normalizeArray.mjs.html">normalizeArray.mjs</a>, <a href="normalizeArray.mjs.html#line293">line 293</a>
+        <a href="normalizeArray.mjs.html">normalizeArray.mjs</a>, <a href="normalizeArray.mjs.html#line292">line 292</a>
     </li></ul></dd>
     
 
@@ -17837,7 +17879,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="ptXYtoObj.mjs.html">ptXYtoObj.mjs</a>, <a href="ptXYtoObj.mjs.html#line34">line 34</a>
+        <a href="ptXYtoObj.mjs.html">ptXYtoObj.mjs</a>, <a href="ptXYtoObj.mjs.html#line33">line 33</a>
     </li></ul></dd>
     
 
@@ -17990,7 +18032,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -18170,7 +18212,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="ptsXYZVtoArr.mjs.html">ptsXYZVtoArr.mjs</a>, <a href="ptsXYZVtoArr.mjs.html#line59">line 59</a>
+        <a href="ptsXYZVtoArr.mjs.html">ptsXYZVtoArr.mjs</a>, <a href="ptsXYZVtoArr.mjs.html#line51">line 51</a>
     </li></ul></dd>
     
 
@@ -18320,7 +18362,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -18430,7 +18472,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
 
         <tr>
             
-                <td class="name"><code>keyY</code></td>
+                <td class="name"><code>keyZ</code></td>
             
 
             <td class="type">
@@ -18660,7 +18702,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="ptsXYZtoArr.mjs.html">ptsXYZtoArr.mjs</a>, <a href="ptsXYZtoArr.mjs.html#line58">line 58</a>
+        <a href="ptsXYZtoArr.mjs.html">ptsXYZtoArr.mjs</a>, <a href="ptsXYZtoArr.mjs.html#line50">line 50</a>
     </li></ul></dd>
     
 
@@ -18810,7 +18852,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -18920,7 +18962,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
 
         <tr>
             
-                <td class="name"><code>keyY</code></td>
+                <td class="name"><code>keyZ</code></td>
             
 
             <td class="type">
@@ -19110,7 +19152,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="ptsXYtoArr.mjs.html">ptsXYtoArr.mjs</a>, <a href="ptsXYtoArr.mjs.html#line57">line 57</a>
+        <a href="ptsXYtoArr.mjs.html">ptsXYtoArr.mjs</a>, <a href="ptsXYtoArr.mjs.html#line49">line 49</a>
     </li></ul></dd>
     
 
@@ -19260,7 +19302,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -19520,7 +19562,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="ptsXtoArr.mjs.html">ptsXtoArr.mjs</a>, <a href="ptsXtoArr.mjs.html#line56">line 56</a>
+        <a href="ptsXtoArr.mjs.html">ptsXtoArr.mjs</a>, <a href="ptsXtoArr.mjs.html#line48">line 48</a>
     </li></ul></dd>
     
 
@@ -19670,7 +19712,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -19890,7 +19932,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="simplifyMultiPolygon.mjs.html">simplifyMultiPolygon.mjs</a>, <a href="simplifyMultiPolygon.mjs.html#line130">line 130</a>
+        <a href="simplifyMultiPolygon.mjs.html">simplifyMultiPolygon.mjs</a>, <a href="simplifyMultiPolygon.mjs.html#line131">line 131</a>
     </li></ul></dd>
     
 
@@ -20040,7 +20082,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -20260,7 +20302,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="splineMultiPolygon.mjs.html">splineMultiPolygon.mjs</a>, <a href="splineMultiPolygon.mjs.html#line35">line 35</a>
+        <a href="splineMultiPolygon.mjs.html">splineMultiPolygon.mjs</a>, <a href="splineMultiPolygon.mjs.html#line36">line 36</a>
     </li></ul></dd>
     
 
@@ -20410,7 +20452,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -20944,7 +20986,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -21248,7 +21290,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="unionMultiPolygon.mjs.html">unionMultiPolygon.mjs</a>, <a href="unionMultiPolygon.mjs.html#line104">line 104</a>
+        <a href="unionMultiPolygon.mjs.html">unionMultiPolygon.mjs</a>, <a href="unionMultiPolygon.mjs.html#line105">line 105</a>
     </li></ul></dd>
     
 
@@ -21434,7 +21476,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -21574,7 +21616,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="unionPolygon.mjs.html">unionPolygon.mjs</a>, <a href="unionPolygon.mjs.html#line80">line 80</a>
+        <a href="unionPolygon.mjs.html">unionPolygon.mjs</a>, <a href="unionPolygon.mjs.html#line81">line 81</a>
     </li></ul></dd>
     
 
@@ -21760,7 +21802,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -22381,7 +22423,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件, 預設{}</p>
+            <td class="description last"><p>輸入設定物件, 只讀一般物件之自有屬性(opt非一般物件時因opt.typeModel與opt.typeGeoKey為嚴格鍵而reject, 訊息為'invalid opt: must be a readable object'), 預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -22444,7 +22486,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入座標系統種類字串, 可選'geographic'(地理座標, 經緯度)、'projected'(投影座標, 例如TWD97 TM2), 預設'geographic'</p></td>
+            <td class="description last"><p>輸入座標系統種類字串, 可選'geographic'(地理座標, 經緯度)、'projected'(投影座標, 例如TWD97 TM2), 未給(含undefined、null)取預設, 給了而非此二值者reject, 預設'geographic'</p></td>
         </tr>
 
     
@@ -22484,7 +22526,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
                 </td>
             
 
-            <td class="description last"><p>輸入座標系統之EPSG代碼整數(1至65535), opt.typeModel為'geographic'時未給或無效則使用4326(WGS84), 為'projected'時須給(例如3826為TWD97 TM2 121分帶)</p></td>
+            <td class="description last"><p>輸入座標系統之EPSG代碼整數(1至65535), opt.typeModel為'geographic'時未給或無效則使用4326(WGS84), 為'projected'時須給(未給或無效者reject, 例如3826為TWD97 TM2 121分帶)</p></td>
         </tr>
 
     
@@ -22559,7 +22601,7 @@ interp2NaturalNeighbor只以此正規化處理z與回呼之正規化值, 其Voro
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sun Dec 20 2026 17:16:39 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Dec 21 2026 23:11:31 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

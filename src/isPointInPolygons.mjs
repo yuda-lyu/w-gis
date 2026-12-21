@@ -1,10 +1,9 @@
-import get from 'lodash-es/get.js'
 import isearr from 'wsemi/src/isearr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
-import isbol from 'wsemi/src/isbol.mjs'
 import turf from './importTurf.mjs'
-import fixCloseMultiPolygon from './fixCloseMultiPolygon.mjs'
-import ptXYtoObj from './ptXYtoObj.mjs'
+import fixCloseMultiPolygonCore from './_fixCloseMultiPolygonCore.mjs'
+import ptXYtoObjCore from './_ptXYtoObjCore.mjs'
+import { getReaderHot, rdKey, readToTurfMultiPolygon, readSupposeType } from './_readOpt.mjs'
 
 
 /**
@@ -14,7 +13,7 @@ import ptXYtoObj from './ptXYtoObj.mjs'
  * @memberOf w-gis
  * @param {Array|Object} p 輸入點陣列或點物件，為[x,y]或{x,y}
  * @param {Array} pgs 輸入多邊形陣列
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件x座標鍵字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件y座標鍵字串，預設'y'
  * @param {String} [opt.supposeType='polygons'] 輸入提取模式字串，當數據座標深度為2時，使用polygons代表每個其內多邊形為獨立polygon，若為ringStrings則表示其內多邊形為交錯的ringString(代表聯集與剔除)，預設'polygons'。注意GeoJSON之Polygon座標(第1環為外環、其後為內環)須使用ringStrings，用預設polygons會使各環成為獨立polygon而內環成為實心(內環內之點被判為在內)；讀GeoJSON時建議先以geojsonToMultiPolygon依type轉換
@@ -53,8 +52,17 @@ import ptXYtoObj from './ptXYtoObj.mjs'
  */
 function isPointInPolygons(p, pgs, opt = {}) {
 
+    //rd, 逐點呼叫之熱路徑, opt為空時共用reader; 只讀一次, 其後只傳已檢測之值
+    let rd = getReaderHot('w-gis isPointInPolygons', opt)
+
+    //keyX
+    let keyX = rdKey(rd, 'keyX')
+
+    //keyY
+    let keyY = rdKey(rd, 'keyY')
+
     //pt
-    let pt = ptXYtoObj(p, opt)
+    let pt = ptXYtoObjCore(p, keyX, keyY)
 
     //check
     if (!iseobj(pt)) {
@@ -72,16 +80,10 @@ function isPointInPolygons(p, pgs, opt = {}) {
     }
 
     //toTurfMultiPolygon
-    let toTurfMultiPolygon = get(opt, 'toTurfMultiPolygon')
-    if (!isbol(toTurfMultiPolygon)) {
-        toTurfMultiPolygon = true
-    }
+    let toTurfMultiPolygon = readToTurfMultiPolygon(rd)
 
     //supposeType
-    let supposeType = get(opt, 'supposeType')
-    if (supposeType !== 'polygons' && supposeType !== 'ringStrings') {
-        supposeType = 'polygons'
-    }
+    let supposeType = readSupposeType(rd)
 
     //point
     p = turf.point([x, y])
@@ -98,7 +100,7 @@ function isPointInPolygons(p, pgs, opt = {}) {
         //fixCloseMultiPolygon裡面已有toMultiPolygon故不用另外呼叫處理
 
         //fixCloseMultiPolygon
-        pgs = fixCloseMultiPolygon(pgs, { supposeType })
+        pgs = fixCloseMultiPolygonCore(pgs, supposeType)
         // console.log('fixCloseMultiPolygon pgs', JSON.stringify(pgs))
 
         //multiPolygon

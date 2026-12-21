@@ -62,7 +62,7 @@ ps = [{ x: 243, y: 206 }, { x: 233, y: 225 }, { x: 21, y: 325 }, { x: 953, y: 28
 p = {
     x: 243,
 }
-r = interp1(ps, p, { useSync: true }) //使用interp2.wk.umd.js則不支援sync模式
+r = interp1(ps, p, { useSync: true })
 console.log(r)
 // => { x: 243, y: 206 }
 

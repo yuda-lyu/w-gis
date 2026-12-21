@@ -3,13 +3,13 @@ import each from 'lodash-es/each.js'
 import map from 'lodash-es/map.js'
 import min from 'lodash-es/min.js'
 import max from 'lodash-es/max.js'
-import filter from 'lodash-es/filter.js'
 import size from 'lodash-es/size.js'
 import range from 'lodash-es/range.js'
 import mean from 'lodash-es/mean.js'
 import isearr from 'wsemi/src/isearr.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
+import arrFilterByENum from 'wsemi/src/arrFilterByENum.mjs'
 
 
 function normalizeArrayCore(arr) {
@@ -33,8 +33,7 @@ function normalizeArrayCore(arr) {
     //earr
     let earr = []
     if (n === 0) {
-        earr = filter(arr, (v) => isenum(v)) //只取有效數字(帳本R-NUM), 取轉換值
-        earr = map(earr, (v) => Number(v))
+        earr = arrFilterByENum(arr) //只取有效數字(帳本R-NUM), 取轉換值
     }
     else {
         each(arr, (vs) => {

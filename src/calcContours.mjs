@@ -666,7 +666,7 @@ function calcContours(points, opt = {}) {
     let inverseCoordinate = rd('inverseCoordinate', false, isbol, 'a boolean', 'false')
 
     //ptsXYZtoArr
-    points = ptsXYZtoArr(points, { ...opt, keyX, keyY, keyZ, returnObjArray: false })
+    points = ptsXYZtoArr(points, { keyX, keyY, keyZ, returnObjArray: false }) //只交付已檢測之值, 不展開opt(避免再讀opt之鍵)
 
     //check, 清理後無有效數據點
     if (!isearr(points)) {

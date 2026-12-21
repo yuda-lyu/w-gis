@@ -24,7 +24,7 @@ import isenum from 'wsemi/src/isenum.mjs'
  * - badPx: px元素不是「原始型別number且為有限數」者, [{ call, i, type }]
  * - badPs: ps資料點之x或y不是「原始型別number且為有限數」者, [{ call, i, type }]
  * - dupPs: 收到之ps含相鄰重複x者, [{ call, i }]
- * - optSeen: 每次呼叫收到之xMin、xMax(供對照, 不算違規)
+ * - optSeen: 每次呼叫收到之opt, [{ keys: 排序後之鍵名, keyX, keyY, xMin, xMax }](xMin、xMax供對照, 不算違規; keys、keyX、keyY供斷言本套件只交付wsemi讀取之選項, 規則帳本R-I3-e)
  */
 function getSpy() {
     if (!globalThis.__interp1Spy) {
@@ -103,7 +103,7 @@ function interp1Strict(ps, px, opt = {}) {
     else if (!isFiniteNumber(px)) {
         spy.badPx.push({ call, i: -1, type: typeOf(px) })
     }
-    spy.optSeen.push({ xMin: get(opt, 'xMin'), xMax: get(opt, 'xMax') })
+    spy.optSeen.push({ keys: Object.keys(opt).sort(), keyX: get(opt, 'keyX'), keyY: get(opt, 'keyY'), xMin: get(opt, 'xMin'), xMax: get(opt, 'xMax') })
     let iDup = findAdjDupX(ps, keyX, keyY)
     if (iDup >= 0) {
         spy.dupPs.push({ call, i: iDup })

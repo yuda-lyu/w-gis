@@ -1,12 +1,5 @@
-import get from 'lodash-es/get.js'
-import each from 'lodash-es/each.js'
-import isestr from 'wsemi/src/isestr.mjs'
-import iseobj from 'wsemi/src/iseobj.mjs'
-import isearr from 'wsemi/src/isearr.mjs'
-import isbol from 'wsemi/src/isbol.mjs'
-import turf from './importTurf.mjs'
-import fixCloseMultiPolygon from './fixCloseMultiPolygon.mjs'
-import ptXYtoObj from './ptXYtoObj.mjs'
+import { getReaderHot } from './_readOpt.mjs'
+import findPointInKpBoxPolygonsCore from './_findPointInKpBoxPolygonsCore.mjs'
 
 
 /**
@@ -16,10 +9,11 @@ import ptXYtoObj from './ptXYtoObj.mjs'
  * @memberOf w-gis
  * @param {Array|Object} p 輸入點陣列或點物件，為[x,y]或{x,y}
  * @param {Object} kpPgs 輸入多邊形與範圍字典物件，為{key1:{box:{xmin:xmin1,ymin:ymin1,xmax:xmax1,ymax:ymax1},pgs:pgs1},key2:{box:{xmin:xmin2,ymin:ymin2,xmax:xmax2,ymax:ymax2},pgs:pgs2},...keyn:{box:{xmin:xminn,ymin:yminn,xmax:xmaxn,ymax:ymaxn},pgs:pgsn}}
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件x座標鍵字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件y座標鍵字串，預設'y'
  * @param {Boolean} [opt.toTurfMultiPolygon=true] 輸入是否轉換多邊形為Turf的MultiPolygon，若須加速可於外部先轉好就不用於函數內再轉，預設true
+ * @param {String} [opt.supposeType='polygons'] 輸入提取模式字串，當數據座標深度為2時，使用polygons代表每個其內多邊形為獨立polygon，若為ringStrings則表示其內多邊形為交錯的ringString(代表聯集與剔除)，預設'polygons'。注意GeoJSON之Polygon座標(第1環為外環、其後為內環)須使用ringStrings，用預設polygons會使各環成為獨立polygon而內環成為實心；讀GeoJSON時建議先以geojsonToMultiPolygon依type轉換
  * @param {String} [opt.def='unknow'] 輸入若點未位於任一多邊形時，回傳指定名稱字串，預設'unknow'
  * @returns {String} 回傳名稱字串
  * @example
@@ -57,107 +51,10 @@ import ptXYtoObj from './ptXYtoObj.mjs'
  */
 function findPointInKpBoxPolygons(p, kpPgs, opt = {}) {
 
-    //pt
-    let pt = ptXYtoObj(p, opt)
+    //rd, 逐點呼叫之熱路徑, opt為空時共用reader; 讀取與檢測全在Core內, 只讀一次
+    let rd = getReaderHot('w-gis findPointInKpBoxPolygons', opt)
 
-    //check
-    if (!iseobj(pt)) {
-        throw new Error('p need to be [x,y] or {x,y}')
-    }
-
-    //x, y, ptXYtoObj已保證為有效數字(帳本R-NUM)
-    let x = pt.x
-    let y = pt.y
-
-    //check
-    if (!iseobj(kpPgs)) {
-        throw new Error(`kpPgs is not an effective object`)
-    }
-
-    //def
-    let def = get(opt, 'def', '')
-    if (!isestr(def)) {
-        def = 'unknow'
-    }
-
-    //toTurfMultiPolygon
-    let toTurfMultiPolygon = get(opt, 'toTurfMultiPolygon')
-    if (!isbol(toTurfMultiPolygon)) {
-        toTurfMultiPolygon = true
-    }
-
-    //supposeType
-    let supposeType = get(opt, 'supposeType')
-    if (supposeType !== 'polygons' && supposeType !== 'ringStrings') {
-        supposeType = 'polygons'
-    }
-
-    //point
-    p = turf.point([x, y])
-    // console.log('p', p)
-
-    //booleanPointInPolygon
-    let name = ''
-    each(kpPgs, (v, kpgs) => {
-        // console.log(kpgs, v)
-
-        //box
-        let box = get(v, 'box', {})
-
-        //check
-        if (!iseobj(box)) {
-            // throw new Error(`kpPgs['${kpgs}'].box is not an effective object`)
-            return true //跳出換下一個
-        }
-
-        //pgs
-        let pgs = get(v, 'pgs', [])
-
-        //check
-        if (!isearr(pgs) && !iseobj(pgs)) { //有可能為加速由外部先轉Turf的Feature或MultiPolygon, 此為物件
-            // throw new Error(`kpPgs['${kpgs}'].pgs is not an effective array`)
-            return true //跳出換下一個
-        }
-
-        //toTurfMultiPolygon
-        if (toTurfMultiPolygon) {
-
-            //fixCloseMultiPolygon裡面已有toMultiPolygon故不用另外呼叫處理
-
-            //fixCloseMultiPolygon
-            pgs = fixCloseMultiPolygon(pgs, { supposeType })
-            // console.log('fixCloseMultiPolygon pgs', JSON.stringify(pgs))
-
-            //multiPolygon
-            pgs = turf.multiPolygon(pgs)
-
-        }
-
-        //check
-        if (x < box.xmin || x > box.xmax || y < box.ymin || y > box.ymax) {
-            return true //跳出換下一個
-        }
-
-        //booleanPointInPolygon
-        let b = turf.booleanPointInPolygon(p, pgs)
-        // console.log(b)
-
-        //check
-        if (b) {
-            name = kpgs
-            return false //跳出
-        }
-
-    })
-    // console.log('name', name)
-
-    //check
-    if (!isestr(name)) {
-        name = def
-        // console.log('name(def)', name)
-    }
-
-    return name
+    return findPointInKpBoxPolygonsCore(rd, p, kpPgs)
 }
 
 

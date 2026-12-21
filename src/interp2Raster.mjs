@@ -8,6 +8,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
 import _kriging from './interp2Kriging.mjs'
 import aggregatePoints from './aggregatePoints.mjs'
 import interp2Grid from './interp2Grid.mjs'
+import { forwardAll } from './_readOpt.mjs'
 
 
 /**
@@ -160,7 +161,7 @@ async function interp2Raster(ops, opt = {}) {
 
     //rg
     let rg = await interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, {
-        ...opt, //須提供自定義參數給funKriging使用
+        ...forwardAll(rd, opt), //須提供自定義參數給funKriging使用(轉傳已讀快照之複本, 各鍵只對原opt讀過一次)
         keyX,
         keyY,
         keyZ,

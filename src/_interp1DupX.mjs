@@ -2,10 +2,11 @@ import get from 'lodash-es/get.js'
 import map from 'lodash-es/map.js'
 import size from 'lodash-es/size.js'
 import isarr from 'wsemi/src/isarr.mjs'
-import isestr from 'wsemi/src/isestr.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import interp1 from 'wsemi/src/interp1.mjs'
+import { rdKey } from './_readOpt.mjs'
 
 
 //呼叫wsemi interp1前處理相鄰重複x(規則見sgud/rule/rulebook.md R-I2)
@@ -63,11 +64,11 @@ function getPtsEff(ps, keyX, keyY) {
 
 
 //含重複x之資料對單一x之舊版取值
-function interpDup(pts, x, mode, opt, name) {
+function interpDup(pts, x, mode, rd, name) {
 
     //stairs依xMin、xMax擴充端點, 檢查與訊息同舊版
     if (mode === 'stairs') {
-        let xMin = get(opt, 'xMin')
+        let xMin = rd.read('xMin')
         if (isenum(xMin)) {
             xMin = cdbl(xMin)
             if (xMin > pts[0].x) {
@@ -77,7 +78,7 @@ function interpDup(pts, x, mode, opt, name) {
                 pts = [{ x: xMin, y: pts[0].y }, ...pts]
             }
         }
-        let xMax = get(opt, 'xMax')
+        let xMax = rd.read('xMax')
         if (isenum(xMax)) {
             xMax = cdbl(xMax)
             if (xMax < pts[pts.length - 1].x) {
@@ -132,27 +133,20 @@ function interp1DupX(ps, px, opt = {}) {
         return interp1(ps, px, opt)
     }
 
-    let keyX = get(opt, 'keyX')
-    if (!isestr(keyX)) {
-        keyX = 'x'
-    }
-    let keyY = get(opt, 'keyY')
-    if (!isestr(keyY)) {
-        keyY = 'y'
-    }
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(opt為interp1交付之物件)
+    let rd = getOptReader('w-gis interp1DupX', opt)
+    let keyX = rdKey(rd, 'keyX')
+    let keyY = rdKey(rd, 'keyY')
 
     if (!hasAdjDupX(ps, keyX, keyY)) {
         return interp1(ps, px, opt)
     }
     let pts = getPtsEff(ps, keyX, keyY)
 
-    let mode = get(opt, 'mode')
-    if (mode !== 'linear' && mode !== 'stairs' && mode !== 'blocks') {
-        mode = 'linear'
-    }
+    let mode = rd('mode', 'linear', (v) => v === 'linear' || v === 'stairs' || v === 'blocks', `one of 'linear', 'stairs', 'blocks'`, `'linear'`)
 
     if (!isarr(px)) {
-        return interpDup(pts, Number(px), mode, opt, 'px')
+        return interpDup(pts, Number(px), mode, rd, 'px')
     }
 
     //px陣列之元素取值與無效元素之原位{ err }同wsemi
@@ -170,7 +164,7 @@ function interp1DupX(ps, px, opt = {}) {
         if (!isenum(x)) {
             return { err: `invalid px[${k}]: must be a valid number` }
         }
-        return interpDup(pts, Number(x), mode, opt, `px[${k}]`)
+        return interpDup(pts, Number(x), mode, rd, `px[${k}]`)
     })
 }
 

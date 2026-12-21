@@ -9,7 +9,8 @@ import isestr from 'wsemi/src/isestr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { fromArrayBuffer, fromBlob } from 'geotiff'
-import ptXYtoObj from './ptXYtoObj.mjs'
+import ptXYtoObjCore from './_ptXYtoObjCore.mjs'
+import { getReaderHot, rdKey, readDef } from './_readOpt.mjs'
 
 
 /**
@@ -174,8 +175,17 @@ function Build() {
             throw new Error('no init')
         }
 
+        //rd, 逐點呼叫之熱路徑, opt為空時共用reader; 只讀一次, 其後只傳已檢測之值(帳本R-OPT)
+        let rd = getReaderHot('w-gis buildFindPointInTiff getPoint', opt)
+
+        //keyX
+        let keyX = rdKey(rd, 'keyX')
+
+        //keyY
+        let keyY = rdKey(rd, 'keyY')
+
         //pt
-        let pt = ptXYtoObj(p, opt)
+        let pt = ptXYtoObjCore(p, keyX, keyY)
 
         //check
         if (!iseobj(pt)) {
@@ -187,7 +197,7 @@ function Build() {
         let y = pt.y
 
         //def
-        let def = getOptReader('w-gis buildFindPointInTiff getPoint', opt)('def', 'unknow', isestr, 'a non-empty string', `'unknow'`)
+        let def = readDef(rd)
 
         let _x = x - origin[0]
         let _y = y - origin[1]

@@ -2,8 +2,9 @@ import get from 'lodash-es/get.js'
 import isarr from 'wsemi/src/isarr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isarr0 from 'wsemi/src/isarr0.mjs'
-import isenum from 'wsemi/src/isenum.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import polybooljs from 'polybooljs'
+import { readEpsilon } from './_readOpt.mjs'
 import toPolygon from './toPolygon.mjs'
 import fixClosePolygon from './fixClosePolygon.mjs'
 
@@ -15,7 +16,7 @@ import fixClosePolygon from './fixClosePolygon.mjs'
  * @memberOf w-gis
  * @param {Array} pgs1 輸入第1個Polygon資料陣列，為[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]構成之陣列
  * @param {Array} pgs2 輸入第2個Polygon資料陣列，為[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]構成之陣列
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {Number} [opt.epsilon=0.000000000001] 輸入 polybooljs 計算容許誤差，須大於0，無效改用預設
  * @returns {Array} 回傳Polygon陣列
  * @example
@@ -94,9 +95,11 @@ function intersectPolygon(pgs1, pgs2, opt = {}) {
         throw new Error(`invalid pgs2`)
     }
 
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis intersectPolygon', opt)
+
     //epsilon, 須大於0之有效數字, 否則改用預設(polybooljs以全域值保存, 無效值若直接寫入會沿用前次呼叫之值)
-    let epsilon = get(opt, 'epsilon')
-    epsilon = isenum(epsilon, { gt: 0 }) ? Number(epsilon) : 0.000000000001
+    let epsilon = readEpsilon(rd)
 
     //toPolygon
     pgs1 = toPolygon(pgs1)

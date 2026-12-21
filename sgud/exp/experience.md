@@ -158,3 +158,32 @@
 - **d3-delaunay 之代表指標**:重合座標只有一個指標在三角網內(有區塊),`Delaunay.find` 回的就是它(實測:全重合至 200 點〔delaunator 超過 20 元素改用快速排序仍為指標 0〕、隨機大量重複 13,062 次查詢 0 例外),故以 `[]` 佔位即能保證 `polygons[funFindIn(p)]` 含 p,不需另做代表指標對映.
 - **「略過」與「佔位」**:輸出陣列若與輸入(有效點)指標有對應承諾或有回傳指標之查詢函數,無結果之項須佔位;略過會讓其後全部錯位.
 - **`{ err }` 回傳之下游**:`pmSeries` 走訪 `{ err: '…' }` 物件時對字串寫屬性,拋 `Cannot create property 'z' on string '<err 原文>'`——原因成雜訊且 err 原文進訊息;接受注入函數回傳值之處須先判 `{ err }`.
+
+## 2026-12-21 gi1431(`interp1`、`interp2` 之失敗改為拋錯／reject,兩模式共用一份;規則帳本 R-I3)
+
+- **做法**:核心函式(`interp1Core`、`interp2Core`)只寫一份,回傳結果、回傳 `{ err: 字串 }` 或拋錯;`src/_runByMode.mjs` 之 `runByMode` 依 `opt.useSync` 轉為同步拋 `Error` 或非同步 reject 字串.`_` 開頭之檔不列入套件索引(`toolg/gPackageIndex.mjs`),故不增公開匯出.
+- **reject 字串之相容**:既有 reject 內容不變——`{ err }` 者為其字串,例外者為 `String(拋出值)`(含 `TypeError: ` 等前綴);同步 `Error` 之 `message` 取同一字串,不另加前綴.
+- **不展開整個 `opt` 交給下游**:`interp1` 原以 `...opt` 交給 wsemi,wsemi 會再讀一次 `opt` 之各鍵;`opt.useSync` 為讀取拋錯之存取器時,展開使同步與非同步之行為分歧(`runByMode` 視為未給而取預設,下游卻因展開而拋錯).改為只交付 wsemi 與 `_interp1DupX` 讀取之 `mode`、`keyX`、`keyY`、`xMin`、`xMax`;wsemi 日後增讀新鍵時須補列.
+- **前後對拍(修前碼取自 `git archive HEAD` 之複本)**:用 `util.inspect` 比兩模式之值,失敗案比「同步拋 `Error` 之 message ＝ 修前 `err` 字串」「非同步恆為 Promise 且 reject 同字串」;對拍工具之負向對照(把「新」指向修前碼)須使全部失敗案轉紅,否則工具無鑑別力.非同步呼叫須自己包 `try` 以區分「同步拋錯」與「reject」,否則同步拋錯會被誤記成 reject.
+- **兩模式測試工具之坑**:不可 `{ ...opt, useSync: true }`(展開即觸發存取器),改 `Object.defineProperty` 附加;`structuredClone` 亦讀存取器,存取器案以工廠函式每次現造 `opt`;`useSync` 為非布林之案須含 `'true'`、`1`、`0`、`null`、`undefined`、`{}`、`[]`、`new Boolean(true)`、`NaN`、函式、`Symbol`、`false` 等.
+- **worker 產物須以複本試建**:`toolg/gDistRollup.mjs` 之 `rollupFiles` 會清空目標資料夾,不得於套件根執行;複本(複製 `package.json`、`src`、`toolg`,以複本為 cwd)建出之 `dist/interp2.wk.umd.js` 於 Node 以 `require` 載入即可呼叫.修前後之 worker 產物對有效輸入與非同步失敗之字串相同;`useSync: true` 呼叫 worker(不支援)修前 resolve `{ err }`、現以 `Error` 物件 reject.
+- **範例之期望值要實跑**:`examples/ex-getCentroidMultiPolygon.html` 第 2 例之期望值註解為舊值(`[33.666…, 0.333…]`),實跑為 `[25.25, 0.5]`(與第 1 例相同,封閉由 `fixCloseMultiPolygon` 處理).
+- **JSDoc 欄位所在函式要核對**:`buildFindPointInKpBoxPolygons` 之 JSDoc 在不收參數之 `Build()` 上,內部 `add(name, pgs, opt)` 無 `@param` 區,補 `opt.supposeType` 時併入 `@returns` 之 add 一句,不在 `Build()` 上加不存在之參數.
+
+## 2026-12-21 gi1216(公開函數與內部模組之 opt 讀取全面改 `getOptReader`;規則帳本 R-OPT)
+
+- **結構**:逐點、逐多邊形之內層路徑不建讀取器;各函數拆為「公開殼(建一個讀取器、讀齊、交值)」與 `_*Core`(只收已檢之值,不再讀 `opt`).一次呼叫只讀一次 `opt`,讀完只把已檢之值交給套件內其他函數(交給第三方函式之 `...opt` 為唯一例外,見下).同類重複讀取抽為 `src/_readOpt.mjs` 之 `readSupposeType`、`rdKey`、`readEpsilon`、`readToTurfMultiPolygon`、`readReturnObjArray`,`ptsX*Arr` 四者共用 `_ptsToArr.mjs`.
+- **成本實測(Node v24.22.1)**:`getOptReader` 建立約 176～195 ns、已建讀取器單鍵讀取約 8 ns、原 `get(opt, k)` 約 20 ns.建立成本在 wsemi 內,本套件無法降;熱路徑以 `getReaderHot`(opt 未給或為空一般物件時共用唯一空讀取器,判定為 `Object.getPrototypeOf(opt) === Object.prototype` 且 `getOwnPropertyNames` 為空,包 try/catch)使預設路徑回到修前 0.74～1.2 倍;有給 opt 且資料極小之呼叫仍超出 1.4 倍(已列提案).效能比較須用同一支量測腳本、修前修後交錯各 5 輪取最小值,且須含「有給 opt」之項,只量預設路徑會看不到成本.
+- **`...opt` 交給第三方函式(`funKriging`)**:`getOptReader` 把非一般物件整份視為無效,故以 `forwardAll(rd, opt)` 由 `rd.status`、`rd.read` 之快照取自有可列舉鍵,略過讀取拋錯者,`__proto__` 鍵以 `defineProperty` 設,非一般物件回空物件;不直接展開 `opt`.
+- **只靠對拍才找得到之舊行為**:`interp2Kriging` 修前把 `keyInd`、`returnObjArray` 一併轉傳給下游,`returnObjArray: false` 時下游拋 `invalid nx: must be a valid number`;改為只交付已檢之值後該輸入得正常結果.298,869 案對拍僅此 2 組差異,讀碼時未見.
+- **對拍工具先驗鑑別力**:首版「0 差異」不可信——有夾具缺引數、有一變體層數過深而整函數全數拋錯(成功 0 筆),種入之預設值變異未被辨出.改為逐函式統計成功筆數、拋錯筆數、相異輸出數,並以 7 個種入單點缺陷之複本驗工具(全數辨出)後才採信;含鍵名改寫之函數,夾具之鍵組合須與資料欄名一致(另以固定種子抽約 5% 不一致者).
+- **掃描型測試會撞新取之名**:新輔助函式取名 `readKey` 觸發 `test/geojsonToMultiPolygon.test.mjs` 之 R-GJ1-f 掃描(樣式 `function readKey|pickOpt|readOpt|optReader`),改名 `rdKey`.新增輔助函式前先 Grep 測試目錄內之名稱樣式掃描.
+- **敵意 opt 矩陣之寫法**:全部公開函數共用一份資料驅動測試(`test/unit-optHostile.test.mjs` 與 `test/tools/hostileOpts.mjs`),每案含(未給、空物件、有效值之)對照組,要求有效值使輸出改變,否則敵意值之斷言空轉;敵意值含 `null`、陣列、函數、字串、類別實例、`Map`、已撤銷之 `Proxy`、繼承鍵、讀取拋錯之存取器,並斷言輸出與警告皆不含被拋出之值.對照組空轉之案(如 `interp2Grid` 之 `keyX`:替身不看鍵)須改夾具,不得放寬斷言.
+- **嚴格鍵只限規格列舉者**:`writeTiff` 之 `typeModel`、`typeGeoKey` 以 `rd.strictEnum`、`rd.strictInt` 讀(`null` 視為未給;非一般物件拒絕 `invalid opt: must be a readable object`),其餘鍵讀取失敗皆取預設;想升為嚴格之鍵只提主控裁示,不自行實作.
+- **eslint 之坑**:案例物件之屬性名 `call` 於 `c.call(x)` 觸發 `no-useless-call`(改 `run`);建構子以小寫名 `new` 觸發 `new-cap`(以大寫別名,別名宣告須放在全部 `import` 之後,否則 `import/first`).
+- **背景指令不以 `&` 結尾**:`run_in_background` 之指令內再加 `&`,工具立即回報「已完成」而實際仍在跑(本輪一次);判斷是否完成看 `tmp/quiet-run/` 之摘要檔而非完成通知.
+- **mutcheck 之基準**:工作樹含他輪未提交改動時,以 `--base-dir`(改前副本之根)而非預設 `--base HEAD`,否則把他輪之改動行一併變異.候選 983 個(改動行含整檔新增之 `_*.mjs`,故大量為搬移自舊檔之既有邏輯),逐案約 16～18 秒(全套 13 秒加寫入與回驗),取樣採預設上限 200 個(各運算子平均、固定種子 954);先以 320 個起跑估得全程逾 95 分鐘,為留餘裕中止後以 `--restore` 還原並回驗(`restore OK`、src 差異統計與中止前一致)再重跑,**估時須在起跑前以 `--dry --est-test` 與實測逐案耗時換算,不以基準耗時直接乘**.
+- **`getDiagBriefErr`**:使用端回呼拋錯時,不印原錯誤;併入既有之彙總警告(同一個 `errCount`、自訂固定詞彙原因碼 `callbackThrew`、`funInterpErrorThrew`),另以 `getDiagBriefErr(err, { format: 'text' })` 附第一個錯誤之摘要(型別名),有 `funInterpError` 時以同一原因碼通知.
+- **變異驗證之結果與處置**:抽樣 200／983,首輪 129 殺、71 存活;存活分三類——①警告文字(描述、預設值描述、tag)改動:`getOptReader` 之警告同(tag, key)每行程只出一次,主行程之測試無法重複驗,故以子行程逐案實跑(`test/unit-optWarnText.test.mjs`＋`test/tools/optWarnCases.mjs`、`optWarnProbeChild.mjs`;每案先給有效值斷言不警告、再給無效值斷言警告全文恰一則),新增 opt 鍵須同步補一案;②共用內部模組之分支(`_findPointInKpBoxPolygonsCore` 之 box 邊界、`_ptsToArr` 之迴圈上界與 `keyInd` 覆蓋、`forwardAll` 之 `__proto__`、`getReaderHot` 之共用空讀取器等)缺直接測試——補 `test/unit-optCoreBranches.test.mjs`;迴圈上界多一格之變異(`i < n`→`i <= n`)要靠「索引 n 為計數用存取器、斷言讀取次數為 0」才辨得出;③等價者 12 個,不憑口頭宣告:以可重跑之差異對拍腳本(`equiv-evidence.mjs`,置於任務交付夾而非套件內)對單點變異之模組複本與原模組對拍(含非等價對照,對照必須轉紅工具才可信).補案後只重跑存活之 id(`--rerun … --ids … --out <新夾>`),結果自動寫回首輪 `survivors.md` 之處置欄.
+- **mutcheck 執行中不讀、不探 `src/`**:它就地改寫 `src/` 再還原,期間讀檔或以 `node -e` 探測會看到被變異之檔(本輪一次讀到 `_readOpt.mjs` 之 `===` 被改成 `!==` 而差點誤判現況);要看原文讀 `<out>/orig/` 之副本,跑完後以 `git diff --no-index --stat <改前副本> src` 回驗 `src` 還原(統計與跑前相同)且結果 `integrity.restoreBad` 為空.
+- **修前紅之取法**:`tmp/…/prered` 放「修前 src 之複本＋修後測試與 `test/tools`」,以複本根為 `--cwd` 跑(`node_modules` 沿祖先目錄解析,不建連結);測內部新模組之檔(`unit-optCoreBranches`)於修前碼載入即 `ERR_MODULE_NOT_FOUND`,會使整次 mocha 中止,須自檔案清單剔除並於報告註明「修前無該模組」.mocha 之離開碼即失敗案數(本輪修前 135).

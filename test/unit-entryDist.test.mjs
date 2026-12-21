@@ -166,6 +166,29 @@ describe(`unit-entryDist`, function() {
         assert.strict.deepStrictEqual(await fun(ps, pOut, { limitInsideHull: false }), interp2(ps, pOut, { useSync: true, limitInsideHull: false }))
     })
 
+    it(`case5b should reject the worker bundle failures with the same string as src interp2 (R-I3)`, async function() {
+        //R-I3: 非同步模式之失敗reject字串, worker產物與src相同(不回傳{ err })
+        let fun = require(fpWorker)
+        let rej = async (f) => {
+            try {
+                return { ok: await f() }
+            }
+            catch (err) {
+                return { err }
+            }
+        }
+        let cases = [
+            { psSrc: ps, psTar: 'abc', opt: {}, msg: 'psTar is not an effective object or array' },
+            { psSrc: 'abc', psTar: p, opt: { method: 'kriging' }, msg: 'psSrc is not an effective array' },
+        ]
+        for (let c of cases) {
+            let r1 = await rej(() => fun(c.psSrc, c.psTar, c.opt))
+            let r2 = await rej(() => interp2(c.psSrc, c.psTar, c.opt))
+            assert.strict.deepStrictEqual(r1, { err: c.msg }, `worker ${c.msg}`)
+            assert.strict.deepStrictEqual(r2, { err: c.msg }, `src ${c.msg}`)
+        }
+    })
+
     it(`case6 should use the preloaded global turf in a worker-like context (R-D9-b)`, function() {
         let { ctx } = makeCtx({ preloadTurf: true })
         vm.runInContext(codeMain, ctx)

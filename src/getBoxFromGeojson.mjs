@@ -4,12 +4,13 @@ import min from 'lodash-es/min.js'
 import max from 'lodash-es/max.js'
 import flatten from 'lodash-es/flatten.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
-import isbol from 'wsemi/src/isbol.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import treeObj from 'wsemi/src/treeObj.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import JSON5 from 'json5'
+import { readToTurfMultiPolygon } from './_readOpt.mjs'
 import turf from './importTurf.mjs'
 import toMultiPoint from './toMultiPoint.mjs'
 
@@ -20,7 +21,7 @@ import toMultiPoint from './toMultiPoint.mjs'
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/getBoxFromGeojson.test.mjs Github}
  * @memberOf w-gis
  * @param {Array} geojson 輸入資料陣列，為多點(multiPoint)、線(line)、多線(multiLine)、面(polygon)、多面(multiPolygon)數據陣列
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {Boolean} [opt.toTurfMultiPolygon=true] 輸入是否轉換多邊形為Turf的MultiPolygon，若須加速可於外部先轉好就不用於函數內再轉，預設true
  * @returns {Object} 回傳外接矩形範圍物件{xmin,ymin,xmax,ymax}，非有限數(含NaN、Infinity)者為null
  * @example
@@ -123,11 +124,11 @@ function getBoxFromGeojson(geojson, opt = {}) {
         throw new Error(`geojson is not an effective object or string from geojson`)
     }
 
+    //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
+    let rd = getOptReader('w-gis getBoxFromGeojson', opt)
+
     //toTurfMultiPolygon
-    let toTurfMultiPolygon = get(opt, 'toTurfMultiPolygon')
-    if (!isbol(toTurfMultiPolygon)) {
-        toTurfMultiPolygon = true
-    }
+    let toTurfMultiPolygon = readToTurfMultiPolygon(rd)
 
     //multiPolygon
     if (toTurfMultiPolygon) {
