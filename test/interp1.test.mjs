@@ -1,7 +1,8 @@
 /* eslint-disable no-new-wrappers */ //測試刻意以new Number(...)作為無效輸入(包裝物件)
 import assert from 'assert'
 import interp1 from '../src/interp1.mjs'
-import { runBothModes, assertSameFail } from './tools/bothModes.mjs'
+import interp1DupX from '../src/_interp1DupX.mjs'
+import { runBothModes, assertSameValue, assertSameFail } from './tools/bothModes.mjs'
 
 
 describe(`interp1`, function() {
@@ -244,6 +245,155 @@ describe(`interp1`, function() {
     it(`should keep the output when interp1(ps with duplicate x, scalar target)`, async function() {
         assert.strict.deepStrictEqual(await interp1(psMid, 2), { x: 2, y: 10 })
         assert.strict.deepStrictEqual(await interp1(psMid, 3), { x: 3, y: 35 })
+    })
+
+    //計算結果只交付有限數或null(JSDoc無效值處置第5點, 規則帳本R-I1): 溢位之點為null而不是±Number.MAX_VALUE, 且不是失敗
+    describe(`output is a finite number or null`, function() {
+        let B = 1e308
+        let M = Number.MAX_VALUE
+
+        //rawClass, 內部計算(src/_interp1DupX.mjs, 含wsemi)對該點之原始輸出屬哪一類, 用以確認夾具確實走到該類
+        let rawClass = (ps, x, method) => {
+            let v = interp1DupX(ps, [x], { mode: method })[0]
+            if (typeof v !== 'number') {
+                return v.err
+            }
+            return Number.isFinite(v) ? 'finite' : String(v)
+        }
+
+        //每列: [方法, 有無重複x, 原始輸出之類別, 數據點, 內插點x, 預期y]; 有限類之預期值由定義手算
+        //stairs、blocks之輸出直接取數據點之y(已清理為有限數), 不可能為±Infinity或NaN, 故只有有限與範圍外兩類
+        let ps1 = [[0, 1], [10, 3]]
+        let ps2 = [[0, 1], [5, 2], [5, 4], [10, 6]]
+        let cases = [
+            ['linear', false, 'finite', ps1, 5, 2],
+            ['linear', false, 'Infinity', [[0, B], [10, B]], 5, null],
+            ['linear', false, '-Infinity', [[0, -B], [10, -B]], 5, null],
+            ['linear', false, 'NaN', [[0, B], [10, -B]], 5, null],
+            ['linear', false, 'out of x-range', ps1, 11, null],
+            ['linear', true, 'finite', ps2, 7.5, 5],
+            ['linear', true, 'Infinity', [[0, B], [5, B], [5, 1], [10, B]], 7, null],
+            ['linear', true, '-Infinity', [[0, -B], [5, -B], [5, 1], [10, -B]], 7, null],
+            ['linear', true, 'NaN', [[0, B], [5, -B], [5, 1], [10, 2]], 2, null],
+            ['linear', true, 'out of x-range', ps2, -1, null],
+            ['stairs', false, 'finite', [[0, B], [10, -B]], 7, -B],
+            ['stairs', false, 'out of x-range', [[0, B], [10, -B]], 11, null],
+            ['stairs', true, 'finite', [[0, B], [5, 1], [5, -B], [10, 2]], 6, -B],
+            ['stairs', true, 'out of x-range', [[0, B], [5, 1], [5, -B], [10, 2]], -1, null],
+            ['blocks', false, 'finite', [[0, 1], [10, B]], 5, B],
+            ['blocks', false, 'out of x-range', [[0, 1], [10, B]], 11, null],
+            ['blocks', true, 'finite', [[0, 1], [5, -B], [5, 1], [10, B]], 7, B],
+            ['blocks', true, 'out of x-range', [[0, 1], [5, -B], [5, 1], [10, B]], -1, null],
+        ]
+        for (let [method, dup, cls, ps, x, y] of cases) {
+            it(`should return ${y === null ? 'null' : 'the value'} for scalar, object and array targets in both modes when interp1(${method}, ${dup ? 'duplicate x' : 'distinct x'}, computed ${cls})`, async function() {
+                assert.strict.equal(rawClass(ps, x, method), cls)
+                for (let [shape, p, exp] of [['scalar', x, { x, y }], ['object', { x }, { x, y }], ['array', [x], [{ x, y }]]]) {
+                    let v = assertSameValue(await runBothModes(interp1, ps, p, { method }), shape)
+                    assert.strict.deepStrictEqual(v, exp, shape)
+                }
+            })
+        }
+
+        it(`should return null only at the overflowed points and keep the order when interp1(array targets mix overflowed and normal points)`, async function() {
+            let v1 = assertSameValue(await runBothModes(interp1, [[0, B], [10, B], [20, 1]], [5, 20, 30]))
+            assert.strict.deepStrictEqual(v1, pts([5, 20, 30], [null, 1, null]))
+            let v2 = assertSameValue(await runBothModes(interp1, [[0, B], [10, B], [20, 1], [30, 3]], [25, 5, 30, { x: 8 }, [20], '25'], {}))
+            assert.strict.deepStrictEqual(v2, pts([25, 5, 30, 8, 20, 25], [2, null, 3, null, 1, 2]))
+        })
+
+        it(`should return null at every overflowed segment when interp1(ps with duplicate x and large y)`, async function() {
+            let v = assertSameValue(await runBothModes(interp1, [[0, B], [5, B], [5, 1], [10, B]], [2, 5, 7]))
+            assert.strict.deepStrictEqual(v, pts([2, 5, 7], [null, null, null]))
+        })
+
+        it(`should return null when interp1(target equals the x of a data point but the product overflows)`, async function() {
+            let v = assertSameValue(await runBothModes(interp1, [[0, B], [10, -B]], [0, 10]))
+            assert.strict.deepStrictEqual(v, pts([0, 10], [null, null]))
+        })
+
+        it(`should put null under the custom key when interp1(keyX, keyY and overflow)`, async function() {
+            let ps = [{ a: 0, b: B }, { a: 10, b: B }, { a: 20, b: 1 }]
+            let opt = { keyX: 'a', keyY: 'b' }
+            assert.strict.deepStrictEqual(assertSameValue(await runBothModes(interp1, ps, { a: 5 }, opt)), { a: 5, b: null })
+            assert.strict.deepStrictEqual(assertSameValue(await runBothModes(interp1, ps, 5, opt)), { a: 5, b: null })
+            assert.strict.deepStrictEqual(assertSameValue(await runBothModes(interp1, ps, [{ a: 20 }, { a: 5 }], opt)), [{ a: 20, b: 1 }, { a: 5, b: null }])
+        })
+
+        //對照: 不溢位者與有限之極值照原值輸出(含真正之±Number.MAX_VALUE、-0、次正規數)
+        it(`should keep large finite results when interp1(linear without overflow)`, async function() {
+            let v = assertSameValue(await runBothModes(interp1, [[0, 1e305], [1000, 1e305]], [500, 0, 1000]))
+            assert.strict.deepStrictEqual(v, pts([500, 0, 1000], [1e305, 1e305, 1e305]))
+        })
+
+        it(`should keep Number.MAX_VALUE, -0 and subnormal values when interp1(they are the finite results)`, async function() {
+            for (let y of [M, -M, -0, 0, 5e-324, -5e-324]) {
+                for (let method of ['stairs', 'blocks', 'linear']) {
+                    let v = assertSameValue(await runBothModes(interp1, [[0, y], [1, y]], [0, 1], { method }), `${method} ${y}`)
+                    assert.strict.deepStrictEqual(v, pts([0, 1], [y, y]), `${method} ${y}`) //x差為1, linear之乘積不溢位
+                }
+            }
+        })
+
+        it(`should return null when interp1(only one valid data point)`, async function() {
+            let v = assertSameValue(await runBothModes(interp1, [[0, B]], [0, 1]))
+            assert.strict.deepStrictEqual(v, pts([0, 1], [null, null]))
+        })
+    })
+
+    //stairs之xMin、xMax(JSDoc之opt.xMin、opt.xMax, 規則帳本R-I1): 有效數字(含數字字串)才生效, 其餘視為未給; 有效而與數據矛盾者各點為null而不是失敗
+    describe(`opt.xMin and opt.xMax of stairs`, function() {
+        let psDis = [[0, 1], [10, 2]]
+        let psDup = [[0, 1], [10, 2], [10, 3]] //x=10取該組第1個y
+        let psDupMin = [[0, 1], [0, 4], [10, 2]] //x=0取該組第1個y
+        let notGiven = [undefined, null, Infinity, -Infinity, NaN, 'abc', '', 'Infinity', '0x10', '1e400', true, false, new Number(20), new Number(-20)]
+        let run = async (ps, p, opt) => assertSameValue(await runBothModes(interp1, ps, p, { method: 'stairs', ...opt }), `${JSON.stringify(ps)} ${Object.entries(opt).map(([k, v]) => `${k}=${typeof v}:${String(v)}`).join()}`)
+
+        for (let [name, psMax, yMax, psMin, yMin] of [['distinct x', psDis, 2, psDis, 1], ['duplicate x', psDup, 3, psDupMin, 1]]) {
+
+            it(`should treat a value that is not a valid number as not given when interp1(stairs, xMin or xMax, ${name})`, async function() {
+                for (let v of notGiven) {
+                    assert.strict.deepStrictEqual(await run(psMax, [15, 10], { xMax: v }), pts([15, 10], [null, 2]))
+                    assert.strict.deepStrictEqual(await run(psMin, [-15, 0], { xMin: v }), pts([-15, 0], [null, 1]))
+                }
+            })
+
+            it(`should extend the range to a valid number or numeric string when interp1(stairs, xMin or xMax, ${name})`, async function() {
+                for (let v of [20, '20', ' 2e1 ']) {
+                    assert.strict.deepStrictEqual(await run(psMax, [15, 20, 21, 10], { xMax: v }), pts([15, 20, 21, 10], [yMax, yMax, null, 2]))
+                }
+                for (let v of [-20, '-20', ' -2e1 ']) {
+                    assert.strict.deepStrictEqual(await run(psMin, [-15, -20, -21, 0], { xMin: v }), pts([-15, -20, -21, 0], [yMin, yMin, null, 1]))
+                }
+            })
+
+            it(`should return null at every point without failing when interp1(stairs, xMin or xMax contradicts the data, ${name})`, async function() {
+                for (let v of [5, '5']) {
+                    assert.strict.deepStrictEqual(await run(psMax, [15, 10, 0], { xMax: v }), pts([15, 10, 0], [null, null, null]))
+                    assert.strict.deepStrictEqual(await run(psMax, 10, { xMax: v }), { x: 10, y: null })
+                    assert.strict.deepStrictEqual(await run(psMin, [-15, 0, 10], { xMin: v }), pts([-15, 0, 10], [null, null, null]))
+                    assert.strict.deepStrictEqual(await run(psMin, { x: 0 }, { xMin: v }), { x: 0, y: null })
+                }
+            })
+        }
+
+        it(`should ignore xMin and xMax when interp1(method is linear or blocks)`, async function() {
+            for (let [method, y] of [['linear', 1.5], ['blocks', 2]]) {
+                for (let opt of [{ xMin: -20, xMax: 20 }, { xMin: 5 }, { xMax: 5 }]) {
+                    let v = assertSameValue(await runBothModes(interp1, psDis, [-15, 5, 15], { method, ...opt }))
+                    assert.strict.deepStrictEqual(v, pts([-15, 5, 15], [null, y, null]), method)
+                }
+            }
+        })
+    })
+
+    //JSDoc之opt.method: 只收'linear'、'stairs'、'blocks', 其餘視為未給而用'linear'
+    it(`should use linear when interp1(opt.method is not one of the three names)`, async function() {
+        let ps = [[0, 0], [10, 10]]
+        for (let [method, y] of [['linear', 3], ['stairs', 0], ['blocks', 10], [undefined, 3], [null, 3], ['cubic', 3], ['Stairs', 3], ['', 3], [5, 3], [['blocks'], 3]]) {
+            let v = assertSameValue(await runBothModes(interp1, ps, 3, { method }), `method=${String(method)}`)
+            assert.strict.deepStrictEqual(v, { x: 3, y }, `method=${String(method)}`)
+        }
     })
 
 })

@@ -187,3 +187,13 @@
 - **變異驗證之結果與處置**:抽樣 200／983,首輪 129 殺、71 存活;存活分三類——①警告文字(描述、預設值描述、tag)改動:`getOptReader` 之警告同(tag, key)每行程只出一次,主行程之測試無法重複驗,故以子行程逐案實跑(`test/unit-optWarnText.test.mjs`＋`test/tools/optWarnCases.mjs`、`optWarnProbeChild.mjs`;每案先給有效值斷言不警告、再給無效值斷言警告全文恰一則),新增 opt 鍵須同步補一案;②共用內部模組之分支(`_findPointInKpBoxPolygonsCore` 之 box 邊界、`_ptsToArr` 之迴圈上界與 `keyInd` 覆蓋、`forwardAll` 之 `__proto__`、`getReaderHot` 之共用空讀取器等)缺直接測試——補 `test/unit-optCoreBranches.test.mjs`;迴圈上界多一格之變異(`i < n`→`i <= n`)要靠「索引 n 為計數用存取器、斷言讀取次數為 0」才辨得出;③等價者 12 個,不憑口頭宣告:以可重跑之差異對拍腳本(`equiv-evidence.mjs`,置於任務交付夾而非套件內)對單點變異之模組複本與原模組對拍(含非等價對照,對照必須轉紅工具才可信).補案後只重跑存活之 id(`--rerun … --ids … --out <新夾>`),結果自動寫回首輪 `survivors.md` 之處置欄.
 - **mutcheck 執行中不讀、不探 `src/`**:它就地改寫 `src/` 再還原,期間讀檔或以 `node -e` 探測會看到被變異之檔(本輪一次讀到 `_readOpt.mjs` 之 `===` 被改成 `!==` 而差點誤判現況);要看原文讀 `<out>/orig/` 之副本,跑完後以 `git diff --no-index --stat <改前副本> src` 回驗 `src` 還原(統計與跑前相同)且結果 `integrity.restoreBad` 為空.
 - **修前紅之取法**:`tmp/…/prered` 放「修前 src 之複本＋修後測試與 `test/tools`」,以複本根為 `--cwd` 跑(`node_modules` 沿祖先目錄解析,不建連結);測內部新模組之檔(`unit-optCoreBranches`)於修前碼載入即 `ERR_MODULE_NOT_FOUND`,會使整次 mocha 中止,須自檔案清單剔除並於報告註明「修前無該模組」.mocha 之離開碼即失敗案數(本輪修前 135).
+
+## 2026-12-23 gi1441(`interp1` 計算溢位之點改為 `null`;規則帳本 R-I1、L5、L13)
+
+- **`cdbl` 會夾值**:`isnum` 收 `±Infinity`,`cdbl` 把它轉成 `±Number.MAX_VALUE`,讀「計算輸出」時用這一組會把溢位變成看似有效之有限數.讀輸出一律用 `isenum`＋`Number()`;輸入端已先經 `isenum` 者用 `cdbl` 才不會夾值(`_interp1DupX` 之 `xMin`、`xMax`).
+- **溢位不一定得到非有限數**:linear 之分母(x 差)溢位而分子有限時得 0,stairs 之中點溢位時取到前一階,都是有限而錯誤之值,「非有限即 null」之輸出判定攔不到(L13).審「溢位」時須逐一看公式之每個中間值,不只看最後結果.
+- **已知限制寫「上游改了須重評」者要有會轉紅之測試**:L5 寫明 wsemi 改收緊須重評,而測試只比對「真實與嚴格版 wsemi 結果一致」、未釘數值;wsemi 於 2026-11-16 改以 `isenum` 判定 `xMin`、`xMax` 後,兩邊一起變而測試全綠,帳本錯了五週才被發現.此類限制須以具體數值釘住.
+- **夾具須先斷言走到該類**:`Infinity`、`-Infinity`、`NaN` 三類之輸出修後同為 `null`,只看輸出無從分辨夾具是否真的溢位;測試先對內部模組(`src/_interp1DupX.mjs`)取原始值斷言其類別,再驗公開函數之輸出.
+- **對拍之夾具要含兩端**:隨機輸入須混入 `±Number.MAX_VALUE`、`-0`、次正規數與三成大數量級資料,否則「把真正之 `MAX_VALUE` 也變 null」「`-0` 變 `0`」之缺陷辨不出;本輪以 11 個種入缺陷之複本驗工具,全數辨出後才採信.
+- **`rd.enum` 取代手寫列舉**:警告全文(含預設值描述)與手寫者逐字相同(`test/unit-optWarnText.test.mjs` 之 `interp1 method` 案未改而綠),可直接換.
+- **機器滿載時 `unit-entryDist` 之建置鉤子會逾 180 秒**:平時建置約 10～20 秒,全機 CPU 近 100% 且同時另跑一組 mocha 時逾時,其後 `after` 之刪除因建置子行程仍開著檔案而 `EPERM`,留下 `test/_tmp/unit-entryDist`(下次執行之 `before` 會先清).同一次取鎖內不要把全套與另一組測試並行.

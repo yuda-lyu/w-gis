@@ -154,7 +154,16 @@ console.log(await wg.interp2(ps, { x: 5, y: 5 }))
 
 ## Breaking changes
 
-### Next release
+### Releases after 1.1.81
+- `interp1`: a point whose computation overflows (the result is not a finite number) is now `null`. Previously `Infinity` / `-Infinity` was returned as `Number.MAX_VALUE` / `-Number.MAX_VALUE`, which looks like a valid value. It happens with `method: 'linear'` when an x difference multiplied by y, or the sum of two such products, exceeds about 1.8e308, even if the true value is finite or the target equals the x of a data point. It is not a failure: nothing is thrown or rejected, and the other points are not affected. Finite results are unchanged. Example:
+
+  ```js
+  await interp1([[0, 1e308], [10, 1e308], [20, 1]], [5, 20])
+  // before: [{ x: 5, y: 1.7976931348623157e+308 }, { x: 20, y: 1 }]
+  // now:    [{ x: 5, y: null }, { x: 20, y: 1 }]
+  ```
+
+### 1.1.28 to 1.1.81
 - Numeric inputs are judged as *effective numbers* (a finite number or a decimal numeric string, as wsemi `isenum`). `Infinity`, `'Infinity'`, `'0x10'`, `'0b11'`, overflowing or underflowing strings and wrapper objects are now invalid (previously `Infinity` was clamped to `Number.MAX_VALUE` and `'0x10'` was read as 16); numeric strings are converted before use. This applies to `ptsXtoArr` / `ptsXYtoArr` / `ptsXYZtoArr` / `ptsXYZVtoArr` (such points are skipped, including the source and query points of `interp2Kriging`, `interp2NaturalNeighbor`, `interp2`, `calcContours`, `calcDelaunay` and `calcVoronoi`), `ptXYtoObj` and the point queries (`findPointInKp*`, `isPointInPolygons`, `buildFindPointInTiff` `getPoint`), `normalizeArray`, `interp2Normalize`, and the numeric parameters and options of `interp2Grid`, `interp2Raster`, `aggregatePoints`, `calcVoronoi`, `writeTiff`, `bufferMultiPolygon`, `fixGeometryMultiPolygon`, `simplifyMultiPolygon`, `splineMultiPolygon`, `interp2Kriging` and `interp2NaturalNeighbor`.
 - `ptsXtoArr` / `ptsXYtoArr` / `ptsXYZtoArr` / `ptsXYZVtoArr` return `[]` for a non-array input (previously a string was read character by character and an object by its values), including typed arrays.
 - `interp2NaturalNeighbor`: query points containing `Infinity` are skipped like other invalid points (previously `z: null` reported as `nonFiniteCoordinate`), and source points containing `Infinity` are skipped (previously every query point returned `null`).

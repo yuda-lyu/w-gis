@@ -116,7 +116,7 @@ function getCases() {
     add('valid', 'stairs xMin greater than first', psDesc, sx, { method: 'stairs', xMin: 2 })
     add('valid', 'stairs xMax less than last', psDesc, sx, { method: 'stairs', xMax: 3 })
     add('valid', 'stairs xMin negative', psDesc, sx, { method: 'stairs', xMin: -5, xMax: 9 })
-    add('valid', 'stairs xMin numeric string ignored', psDesc, sx, { method: 'stairs', xMin: '0', xMax: '4.5' })
+    add('valid', 'stairs xMin xMax numeric string used', psDesc, sx, { method: 'stairs', xMin: '0', xMax: '4.5' })
     add('valid', 'linear ignores xMin xMax', psDesc, sx, { method: 'linear', xMin: 0, xMax: 4.5 })
     add('valid', 'stairs xMin null undefined', psDesc, sx, { method: 'stairs', xMin: null, xMax: undefined })
     add('valid', 'stairs xMin boolean', psDesc, sx, { method: 'stairs', xMin: true, xMax: false })
@@ -163,12 +163,12 @@ function getCases() {
     add('invalid', 'points hex string value', [{ x: 1, y: '0x10' }, { x: 3, y: 4 }], [{ x: 1 }, { x: 2 }, { x: 3 }])
     add('invalid', 'points array form Infinity', [[1, 2], [Infinity, 3], [3, 4], [5, '0x10'], [7, 8]], [{ x: 2 }, { x: 5 }, { x: 7 }])
 
-    //stairs之xMin/xMax含Infinity/NaN/包裝物件: 本輪不屬wsemi更動之契約(僅px與資料點), 本套件原樣交給wsemi, 結果與修前相同(Infinity表該側無界, 後續輪次是否收緊另議)
-    add('valid', 'stairs xMax Infinity passes through', psDesc, sx, { method: 'stairs', xMax: Infinity })
-    add('valid', 'stairs xMin -Infinity passes through', psDesc, sx, { method: 'stairs', xMin: -Infinity })
-    add('valid', 'stairs xMin xMax Infinity both passes through', psDesc, sx, { method: 'stairs', xMin: -Infinity, xMax: Infinity })
-    add('valid', 'stairs xMin NaN passes through', psDesc, sx, { method: 'stairs', xMin: NaN })
-    add('valid', 'stairs xMax wrapper passes through', psDesc, sx, { method: 'stairs', xMax: new Number(4.5) })
+    //stairs之xMin/xMax含Infinity/NaN/包裝物件: 本套件原樣交給wsemi, wsemi以isenum判定, 非有效數字者視為未給(數值由interp1.test.mjs釘住)
+    add('valid', 'stairs xMax Infinity treated as not given', psDesc, sx, { method: 'stairs', xMax: Infinity })
+    add('valid', 'stairs xMin -Infinity treated as not given', psDesc, sx, { method: 'stairs', xMin: -Infinity })
+    add('valid', 'stairs xMin xMax Infinity both treated as not given', psDesc, sx, { method: 'stairs', xMin: -Infinity, xMax: Infinity })
+    add('valid', 'stairs xMin NaN treated as not given', psDesc, sx, { method: 'stairs', xMin: NaN })
+    add('valid', 'stairs xMax wrapper treated as not given', psDesc, sx, { method: 'stairs', xMax: new Number(4.5) })
 
     return cs
 }
