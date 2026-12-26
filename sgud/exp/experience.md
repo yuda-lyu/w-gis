@@ -17,7 +17,7 @@
 - `rollupFile` 不接受 `onwarn`;rollup 之警告經預設 onwarn 以 `console.warn(message)` 印出,要收集就包住 `console.warn`。要取得警告之 `code` 欄位,直接以 rollup + `@rollup/plugin-node-resolve({ browser:true, preferBuiltins:false })` 建置並給 `onwarn`(rollupFile 之 runin='browser' 即此設定)。
 - 在上述 browser 設定下,任何 Node 內建(如 `fs`)若未列入 `external`,警告碼即為 `UNRESOLVED_IMPORT`(與不存在之模組同碼)。w-package-tools 1.1.19 擬把未列 external 之 UNRESOLVED_IMPORT 改為建置失敗。
 - `rollupWorker` 會在 cwd 暫寫 `./temp-<id>-{nw,ww,mg}.js` 並於 finally 刪除;其 both 模式之產物必外部引用 `worker_threads`(每次 2 筆 MISSING_NODE_BUILTINS),因此 `interp2.wk.umd.js` 無法由 webpack(web)打包,只能 `<script>` 或 Node 使用。
-- worker 產物在 Node 內以 `new Worker(code,{eval:true})` 執行 CJS 字串:勿用 `node --input-type=module -e` 測 worker(會得 `require is not defined in ES module scope`,w-package-tools 帳本 `sgud/rule/rulebook.md:330` 已列為不支援);改寫成一般 `.mjs` 檔再跑。
+- worker 產物在 Node 內以 `new Worker(code,{eval:true})` 執行 CJS 字串:勿用 `node --input-type=module -e` 測 worker(會得 `require is not defined in ES module scope`,w-package-tools 帳本 `sgud/rule/rulebook.md`〈四之二、設計限制〉「宿主不得以 `--input-type=module` 啟動」已列為不支援);改寫成一般 `.mjs` 檔再跑。
 
 ### 本套件之事實(審計時點)
 - `toolg/gPackageIndex.mjs` 依 `src/` 頂層 `.mjs`(扣 `WGis.mjs` 與 `_` 開頭)產生 `src/WGis.mjs`(`\r\n` 接合);它與 `toolg/gDistRollup.mjs` 都是 import 即執行,測試不可直接 import 它們。

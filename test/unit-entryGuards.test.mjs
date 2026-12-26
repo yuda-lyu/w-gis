@@ -526,11 +526,11 @@ describe(`unit-entryGuards`, function() {
             assert.strict.deepStrictEqual(calcContours([{ x: '-', y: 1, z: 1 }]), { err: 'points has no effective data' })
         })
 
-        it(`裁切失敗時原樣拋出原錯誤(訊息不重複Error:前綴)`, function() {
-            assert.throws(() => calcContours(PS, { clipInner: [[[['a', 'b']]]] }), (err) => {
-                assert.strict.equal(err.message, 'invalid p: must be coordinates with a point depth from 0 to 3')
-                return true
-            })
+        it(`裁切失敗時回傳{ err }而不拋錯(帳本R-CT1之d、f), 訊息指明鍵名`, function() {
+            assert.strict.deepStrictEqual(
+                calcContours(PS, { clipInner: [[[['a', 'b']]]] }),
+                { err: 'can not clip contours by opt.clipInner, must be a polygon or multipolygon of effective numbers without empty rings' }
+            )
         })
 
     })

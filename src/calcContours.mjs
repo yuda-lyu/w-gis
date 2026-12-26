@@ -5,11 +5,15 @@ import max from 'lodash-es/max.js'
 import get from 'lodash-es/get.js'
 import take from 'lodash-es/take.js'
 import size from 'lodash-es/size.js'
+import filter from 'lodash-es/filter.js'
+import sortBy from 'lodash-es/sortBy.js'
+import sortedUniq from 'lodash-es/sortedUniq.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
 import isearr from 'wsemi/src/isearr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import oc from 'wsemi/src/color.mjs'
@@ -20,6 +24,38 @@ import getCentroidMultiPolygon from './getCentroidMultiPolygon.mjs'
 import clipMultiPolygon from './clipMultiPolygon.mjs'
 import intersectMultiPolygon from './intersectMultiPolygon.mjs'
 import invCoordMultiPolygon from './invCoordMultiPolygon.mjs'
+
+
+//預設之內插顏色用梯度
+const DEF_GRADIENT = {
+    0: 'rgb(255, 255, 255)',
+    0.2: 'rgb(254, 178, 76)',
+    0.4: 'rgb(252, 78, 42)',
+    0.6: 'rgb(220, 58, 38)',
+    0.8: 'rgb(200, 40, 23)',
+    1: 'rgb(180, 30, 60)',
+}
+
+
+//是否為可內插之梯度
+function isGradient(v) {
+    if (!iseobj(v)) {
+        return false
+    }
+    try {
+        oc.interp(v)(0.5)
+        return true
+    }
+    catch (err) {
+        return false
+    }
+}
+
+
+//是否為門檻值陣列
+function isThresholds(v) {
+    return isearr(v) && v.every((t) => isenum(t))
+}
 
 
 function getContours(pts, thresholds) {
@@ -91,12 +127,12 @@ function getContours(pts, thresholds) {
  * @param {String} [opt.keyX='x'] 輸入點物件之x座標欄位字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y座標欄位字串，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z座標或值欄位字串，預設'z'
- * @param {Array} [opt.containInner=null] 輸入等值線圖須保留之MultiPolygon陣列，也就是等值線圖取交集，預設null
+ * @param {Array} [opt.containInner=null] 輸入等值線圖須保留之MultiPolygon陣列，也就是等值線圖取交集，含空環或非有效數字而無法計算者回傳錯誤訊息物件，clipInner與clipOuter亦同，預設null
  * @param {Array} [opt.clipInner=null] 輸入等值線圖須剔除以內之MultiPolygon陣列，也就是等值線圖取差集，預設null
  * @param {Array} [opt.clipOuter=null] 輸入等值線圖須剔除以外之MultiPolygon陣列，效果同containInner是等值線圖取交集，預設null
- * @param {Array} [opt.thresholds=null] 輸入指定等值線切分值陣列，預設null
+ * @param {Array} [opt.thresholds=null] 輸入指定等值線切分值陣列，不拘順序，相同者只計一次，含非有效數字者視為未給而自動計算，預設null
  * @param {Boolean} [opt.withStyle=false] 輸入是否給予樣式布林值，若returnGeojson給予true也會強制給予樣式，預設false
- * @param {Function} [opt.kpGradientColor={0: 'rgb(255, 255, 255)',0.2: 'rgb(254, 178, 76)',0.4: 'rgb(252, 78, 42)',0.6: 'rgb(220, 58, 38)',0.8: 'rgb(200, 40, 23)',1: 'rgb(180, 30, 60)'}] 輸入內插顏色用梯度物件，預設{0: 'rgb(255, 255, 255)',0.2: 'rgb(254, 178, 76)',0.4: 'rgb(252, 78, 42)',0.6: 'rgb(220, 58, 38)',0.8: 'rgb(200, 40, 23)',1: 'rgb(180, 30, 60)'}
+ * @param {Object} [opt.kpGradientColor={0: 'rgb(255, 255, 255)',0.2: 'rgb(254, 178, 76)',0.4: 'rgb(252, 78, 42)',0.6: 'rgb(220, 58, 38)',0.8: 'rgb(200, 40, 23)',1: 'rgb(180, 30, 60)'}] 輸入內插顏色用梯度物件，預設{0: 'rgb(255, 255, 255)',0.2: 'rgb(254, 178, 76)',0.4: 'rgb(252, 78, 42)',0.6: 'rgb(220, 58, 38)',0.8: 'rgb(200, 40, 23)',1: 'rgb(180, 30, 60)'}
  * @param {Function} [opt.funGetFillColor=null] 輸入內插面顏色用函數，輸入為(k,n)，分別代表當前等值線指標與最大指標(也就是等值線數-1)，不提供函數時使用預設kpGradientColor進行內插，預設null
  * @param {Number} [opt.fillOpacity=0.2] 輸入面顏色透明度數字，0至1，0為有效值，超出範圍或非有效數字改用預設0.2
  * @param {Number} [opt.lineColor=''] 輸入線顏色字串，若有funGetLineColor則優先使用，若無則預設使用面顏色，預設''
@@ -105,7 +141,7 @@ function getContours(pts, thresholds) {
  * @param {Number} [opt.lineWidth=1] 輸入線寬度數字，0以上，0為有效值，負值或非有效數字改用預設1
  * @param {Boolean} [opt.returnGeojson=false] 輸入是否回傳GeoJSON布林值，若為true會強制withStyle給予true，預設false
  * @param {Boolean} [opt.inverseCoordinate=false] 輸入是否交換經緯度布林值，因GeoJSON之各點為經緯度，而Leaflet為緯經度，若座標來源與輸出須交換經緯度則使用此設定。預設false
- * @returns {Array|Object} 回傳點物件陣列或點物件，若使用returnWithVariogram=true則回傳物件資訊，若發生錯誤則回傳錯誤訊息物件
+ * @returns {Array|Object} 回傳各等值區物件陣列，若使用returnGeojson=true則回傳GeoJSON物件，無法計算時回傳錯誤訊息物件{err}而不拋錯，惟使用端所給之函數拋錯者照拋
  * @example
  *
  * let opt
@@ -676,19 +712,24 @@ function calcContours(points, opt = {}) {
     }
 
     //containInner
-    let containInner = rd.read('containInner')
+    let containInner = rd('containInner', null, isearr, 'an effective array', 'null')
 
     //clipInner
-    let clipInner = rd.read('clipInner')
+    let clipInner = rd('clipInner', null, isearr, 'an effective array', 'null')
 
     //clipOuter
-    let clipOuter = rd.read('clipOuter')
+    let clipOuter = rd('clipOuter', null, isearr, 'an effective array', 'null')
 
     //thresholds
-    let thresholds = rd.read('thresholds')
+    let thresholds = rd('thresholds', null, isThresholds, 'an array of effective numbers', 'null')
+
+    //由小到大且不重複: 各等值區由相鄰兩門檻值構成, 次序不對者會少區或無法計算
+    if (thresholds !== null) {
+        thresholds = sortedUniq(sortBy(map(thresholds, Number)))
+    }
 
     //useThresholds
-    let useThresholds = isearr(thresholds)
+    let useThresholds = thresholds !== null
 
     //valueMin, valueMax
     let valueMin = points[0][2]
@@ -814,7 +855,7 @@ function calcContours(points, opt = {}) {
         else if (p1.sepZone === 'top') { //若後者sepZone為top, 代表無多邊形數據, 得要使用前者多邊形建構
             latLngs = latLngs0
         }
-        else {
+        else if (size(latLngs0) > 0) { //前者無多邊形(門檻值高於全部數據, 或各點構不成三角形)者無等值區域
             latLngs = clipMultiPolygon(latLngs0, latLngs1)
         }
 
@@ -838,95 +879,29 @@ function calcContours(points, opt = {}) {
     }
     // console.log('polygonSets from polylines', cloneDeep(polygonSets))
 
-    //polygonsContainInner, 保留指定多polygon以內區域
-    if (true) {
-        let t = []
-        each(polygonSets, (polygonSet, k) => {
+    //剔除無區域者
+    polygonSets = filter(polygonSets, (polygonSet) => size(polygonSet.latLngs) > 0)
 
-            //latLngs
-            let latLngs = null
-            if (isearr(containInner)) {
-
-                //intersectMultiPolygon
-                latLngs = intersectMultiPolygon(polygonSet.latLngs, containInner)
-
+    //依序裁切: containInner為保留指定多polygon以內區域, clipInner為剔除指定多polygon以內區域, clipOuter為剔除指定polygon以外區域
+    let clips = [
+        { key: 'containInner', pgs: containInner, fun: intersectMultiPolygon },
+        { key: 'clipInner', pgs: clipInner, fun: clipMultiPolygon },
+        { key: 'clipOuter', pgs: clipOuter, fun: intersectMultiPolygon },
+    ]
+    for (let { key, pgs, fun } of clips) {
+        if (pgs === null) {
+            continue
+        }
+        try {
+            polygonSets = map(polygonSets, (polygonSet) => ({ ...polygonSet, latLngs: fun(polygonSet.latLngs, pgs) }))
+        }
+        catch (err) {
+            return {
+                err: `can not clip contours by opt.${key}, must be a polygon or multipolygon of effective numbers without empty rings`
             }
-            else {
-                latLngs = polygonSet.latLngs
-            }
-
-            //check
-            if (size(latLngs) > 0) {
-                t.push({
-                    ...polygonSet,
-                    latLngs,
-                })
-            }
-
-        })
-        polygonSets = t
+        }
+        polygonSets = filter(polygonSets, (polygonSet) => size(polygonSet.latLngs) > 0)
     }
-    // console.log('polygonSets for polygonsContainInner', cloneDeep(polygonSets))
-
-    //polygonsClipInner, 剔除指定多polygon以內區域
-    if (true) {
-        let t = []
-        each(polygonSets, (polygonSet, k) => {
-
-            //latLngs
-            let latLngs = null
-            if (isearr(clipInner)) {
-
-                //clipMultiPolygon
-                latLngs = clipMultiPolygon(polygonSet.latLngs, clipInner)
-
-            }
-            else {
-                latLngs = polygonSet.latLngs
-            }
-
-            //check
-            if (size(latLngs) > 0) {
-                t.push({
-                    ...polygonSet,
-                    latLngs,
-                })
-            }
-
-        })
-        polygonSets = t
-    }
-    // console.log('polygonSets for polygonsClipInner', cloneDeep(polygonSets))
-
-    //polygonClipOuter, 剔除指定polygon以外區域
-    if (true) {
-        let t = []
-        each(polygonSets, (polygonSet) => {
-
-            //latLngs
-            let latLngs = null
-            if (isearr(clipOuter)) {
-
-                //intersectMultiPolygon
-                latLngs = intersectMultiPolygon(polygonSet.latLngs, clipOuter)
-
-            }
-            else {
-                latLngs = polygonSet.latLngs
-            }
-
-            //check
-            if (size(latLngs) > 0) {
-                t.push({
-                    ...polygonSet,
-                    latLngs,
-                })
-            }
-
-        })
-        polygonSets = t
-    }
-    // console.log('polygonSets for polygonClipOuter', cloneDeep(polygonSets))
 
     //center
     if (true) {
@@ -957,17 +932,7 @@ function calcContours(points, opt = {}) {
     if (withStyle || returnGeojson) {
 
         //kpGradientColor
-        let kpGradientColor = rd.read('kpGradientColor')
-        if (!iseobj(kpGradientColor)) {
-            kpGradientColor = {
-                0: 'rgb(255, 255, 255)',
-                0.2: 'rgb(254, 178, 76)',
-                0.4: 'rgb(252, 78, 42)',
-                0.6: 'rgb(220, 58, 38)',
-                0.8: 'rgb(200, 40, 23)',
-                1: 'rgb(180, 30, 60)',
-            }
-        }
+        let kpGradientColor = rd('kpGradientColor', DEF_GRADIENT, isGradient, 'an object of valid colors', 'the default colors')
 
         //funGetFillColor
         let funGetFillColor = rd.read('funGetFillColor')

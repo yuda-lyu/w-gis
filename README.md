@@ -190,6 +190,11 @@ console.log(JSON.stringify(bd.getSection({ origin: [1, 0, 0], normal: [1, 0, 0] 
 
 ## Breaking changes
 
+### Releases after 1.1.83
+- `calcContours` returns `{ err }` instead of throwing when it can not calculate: a polygon of `containInner`, `clipInner` or `clipOuter` with an empty ring or a non-effective number (the message names the option), thresholds that are all above the data, or points that form no triangle. Code that catches the error must check `err`. Errors thrown by your own `funGetFillColor` and `funGetLineColor` are still thrown.
+- `calcContours`: `thresholds` may be given in any order and may repeat. Previously unsorted thresholds lost bands without a message (`[30, 0, 90, 10, 60]` gave the single band `0 - 90`) or threw. An array with a non-effective number is treated as not given.
+- `calcContours`: a `kpGradientColor` that can not be interpolated uses the default colors (previously an error was thrown).
+
 ### Releases after 1.1.81
 - `interp1`: a point whose computation overflows (the result is not a finite number) is now `null`. Previously `Infinity` / `-Infinity` was returned as `Number.MAX_VALUE` / `-Number.MAX_VALUE`, which looks like a valid value. It happens with `method: 'linear'` when an x difference multiplied by y, or the sum of two such products, exceeds about 1.8e308, even if the true value is finite or the target equals the x of a data point. It is not a failure: nothing is thrown or rejected, and the other points are not affected. Finite results are unchanged. Example:
 
