@@ -40,10 +40,14 @@ import interp2Kriging from '../src/interp2Kriging.mjs'
 import interp2NaturalNeighbor from '../src/interp2NaturalNeighbor.mjs'
 import interp2Grid from '../src/interp2Grid.mjs'
 import writeTiff from '../src/writeTiff.mjs'
+import calcMeshSection from '../src/calcMeshSection.mjs'
+import buildCalcMeshSection from '../src/buildCalcMeshSection.mjs'
 import b642u8arr from 'wsemi/src/b642u8arr.mjs'
 import { makeHostileOpts, catchConsole, assertHostileCase, SECRET } from './tools/hostileOpts.mjs'
+import { box } from './tools/meshSectionKit.mjs'
 
-//此四者為class, new時以大寫別名呼叫(符合eslint new-cap)
+//此五者為class, new時以大寫別名呼叫(符合eslint new-cap)
+let BuildSection = buildCalcMeshSection
 let BuildKpBox = buildFindPointInKpBoxPolygons
 let BuildKp = buildFindPointInKpPolygons
 let BuildGeojson = buildFindPointInGeojson
@@ -135,6 +139,15 @@ describe(`unit-optHostile`, function() {
     after(function() {
         fs.rmSync(fd, { recursive: true, force: true })
     })
+
+    //三維網格(4×3×2之長方體)之切面: 平面在頂面上方0.1者, 只有tolPlane夠大時頂面視為在平面上而得切面; 在底面上方0.1者, 對角線之點距角點0.2而可被tolMerge合併
+    let mesh = { positions: box(0, 4, 0, 3, 0, 2) }
+    let planeAt = (z) => ({ origin: [0, 0, z], normal: [0, 0, 1] })
+    let getSection = (z, o) => {
+        let bd = new BuildSection()
+        bd.init(mesh)
+        return bd.getSection(planeAt(z), o)
+    }
 
     //模式觀察, 回傳是否為Promise與其值(useSync之差異在於同步直接回傳值)
     let withMode = async(fun) => {
@@ -325,6 +338,14 @@ describe(`unit-optHostile`, function() {
         { name: 'interp2Grid keyX', key: 'keyX', val: 'a', base: { funKriging: (pts, vpts) => vpts.map((p) => ({ ...p, z: p.x === undefined ? -1 : 1 })) }, run: (o) => interp2Grid(cl(ps), 0, 2, 1, 0, 2, 1, o) },
         { name: 'interp2Grid funAdjust', key: 'funAdjust', val: (x, y, z) => z + 1000, base: { funKriging }, run: (o) => interp2Grid(cl(ps), 0, 2, 1, 0, 2, 1, o) },
         { name: 'interp2Grid funValid', key: 'funValid', val: () => false, base: { funKriging: (pts, vpts) => vpts.map((p) => ({ ...p, z: pts.length })) }, run: (o) => interp2Grid(cl(ps), 0, 2, 1, 0, 2, 1, o) },
+
+        //三維網格切面族
+        { name: 'calcMeshSection tolPlane', key: 'tolPlane', val: 0.5, run: (o) => calcMeshSection(mesh, planeAt(2.1), o) },
+        { name: 'calcMeshSection tolMerge', key: 'tolMerge', val: 0.3, run: (o) => calcMeshSection(mesh, planeAt(0.1), o) },
+        { name: 'calcMeshSection tolSimplify', key: 'tolSimplify', val: 0.001, run: (o) => calcMeshSection(mesh, planeAt(1), o) },
+        { name: 'buildCalcMeshSection.getSection tolPlane', key: 'tolPlane', val: 0.5, run: (o) => getSection(2.1, o) },
+        { name: 'buildCalcMeshSection.getSection tolMerge', key: 'tolMerge', val: [0.3, 0.3, 0.3], run: (o) => getSection(0.1, o) },
+        { name: 'buildCalcMeshSection.getSection tolSimplify', key: 'tolSimplify', val: 0.001, run: (o) => getSection(1, o) },
     ]
 
     for (let c of cases) {

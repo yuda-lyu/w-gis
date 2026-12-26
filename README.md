@@ -16,6 +16,7 @@ A tool for geotech analysis.
 - 適用:由散點做內插(自然鄰點、克利金)、三角網、Voronoi 與等值線
 - 適用:多邊形之裁切、聯集、交集、緩衝、面積與點位所在區域判斷
 - 適用:由 GeoTIFF 查值或寫出 GeoTIFF
+- 適用:三維三角網格被平面切割之切面形狀(剖面),只做計算、不含繪圖
 - 不適用:網頁地圖顯示請用 `w-leaflet-vue` 或 `w-maplibregl-vue`
 - 不適用:土壤分類、CPT 與液化分析請用 `w-geo`
 - 不適用:三維克利金內插請用 `w-kriging`(僅限 Windows)
@@ -27,12 +28,14 @@ A tool for geotech analysis.
 | --- | --- | --- |
 | aggregatePoints | ops, xmin, dx, ymin, dy, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.modePick] | 依照規則網格提取點數據 |
 | bufferMultiPolygon | pgs, w, [opt], [opt.supposeType], [opt.units] | 針對MultiPolygon進行Buffer處理 |
+| buildCalcMeshSection |  | 建立可重複計算同一三維三角網格切面之函數物件，結果與calcMeshSection相同，同一網格須切很多次(例如拖曳切面)時使用，各函數皆為同步 |
 | buildFindPointInGeojson |  | 判斷點陣列[x,y]或點物件{x,y}是否位於某一特徵(Feature)內之字典物件，若有則回傳該特徵之鍵名，若無則回傳def值 |
 | buildFindPointInKpBoxPolygons |  | 判斷點陣列[x,y]或點物件{x,y}是否位於某一多邊形與其邊界內之字典物件，若有則回傳該特徵之鍵名，若無則回傳def值 |
 | buildFindPointInKpPolygons |  | 判斷點陣列[x,y]或點物件{x,y}是否位於某一多邊形內之字典物件，若有則回傳該多邊形之鍵名，若無則回傳def值 |
 | buildFindPointInTiff |  | 查詢點陣列[x,y]或點物件{x,y}於指定Tiff點陣圖內數值，若無則回傳def值 |
 | calcContours | points, [opt.keyX], [opt.keyY], [opt.keyZ], [opt.containInner], [opt.clipInner], [opt.clipOuter], [opt.thresholds], [opt.withStyle], [opt.kpGradientColor], [opt.funGetFillColor], [opt.fillOpacity], [opt.lineColor], [opt.funGetLineColor], [opt.lineOpacity], [opt.lineWidth], [opt.returnGeojson], [opt.inverseCoordinate] | 不規則點基於三角化網格計算等值線圖 |
 | calcDelaunay | points, [opt], [opt.keyX], [opt.keyY], [opt.withFinder], [opt.withInst] | 計算Delaunay三角網格 |
+| calcMeshSection | mesh, mesh.positions, [mesh.indices], plane, plane.origin, plane.normal, [plane.u], [opt], [opt.tolPlane], [opt.tolMerge], [opt.tolSimplify] | 計算三維三角網格被平面切割之切面，回傳切面之多邊形與不封閉處之折線，為同步函數 |
 | calcVoronoi | points, [opt], [opt.keyX], [opt.keyY], [opt.scaleBox], [opt.box], [opt.withFinder], [opt.withInst] | 計算Voronoi多邊形網格 |
 | clipMultiPolygon | pgs1, pgs2, [opt], [opt.supposeType] | 針對MultiPolygon進行差集(clip)處理，代表pgs1減去pgs2 |
 | clipPolygon | pgs1, pgs2, [opt], [opt.epsilon] | 針對Polygon進行差集(clip)處理，代表pgs1減去pgs2 |
@@ -151,6 +154,39 @@ let ps = [{ x: 0, y: 0, z: 0 }, { x: 10, y: 0, z: 10 }, { x: 10, y: 10, z: 20 },
 console.log(await wg.interp2(ps, { x: 5, y: 5 }))
 // => { x: 5, y: 5, z: 10 }
 ```
+
+三維網格之切面(晚於 1.1.82),範例取自 `g_calcMeshSection.mjs`、`g_buildCalcMeshSection.mjs`(精簡)。
+```alias
+//長方體(4×3×2)之頂點與三角形
+let mesh = {
+    positions: [0, 0, 0, 4, 0, 0, 4, 3, 0, 0, 3, 0, 0, 0, 2, 4, 0, 2, 4, 3, 2, 0, 3, 2],
+    indices: [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7],
+}
+
+//切一次, polygons為[[外環,內環,...],...], 座標為平面座標[u,v], 三維位置為origin + u × axes.u + v × axes.v
+let r = wg.calcMeshSection(mesh, { origin: [0, 0, 1], normal: [0, 0, 1] }, { tolSimplify: 0.001 })
+console.log(JSON.stringify(r))
+// => {"polygons":[[[[0,0],[4,0],[4,3],[0,3],[0,0]]]],"openLines":[],"repeated":false,"axes":{"u":[1,0,0],"v":[0,1,0],"n":[0,0,1]}}
+
+//同一網格切很多次(例如拖曳切面), 各函數皆為同步, 結果與calcMeshSection相同
+let bd = new wg.buildCalcMeshSection()
+bd.init(mesh)
+console.log(JSON.stringify(bd.getSection({ origin: [1, 0, 0], normal: [1, 0, 0] }, { tolSimplify: 0.001 }).polygons))
+// => [[[[0,0],[3,0],[3,2],[0,2],[0,0]]]]
+```
+
+`polygons` 內之塊可能重疊(網格含互相穿插之實體時),計算總面積前須先取聯集(例如 `unionMultiPolygon`);網格不封閉時不補面,不封閉處列於 `openLines`。
+
+`repeated` 為 `true` 時,網格有重複或缺少之面且因此無法確定填滿之範圍,切面可能缺塊或多填;不影響填滿之重複面(例如同一面正反各多一份)不列入。預設之容許值由網格範圍盒之最大邊長決定,可辨識之最小厚度約為其 2e-5 倍;各項限制詳見 `calcMeshSection` 之說明。
+
+輸入之注意事項:
+- `mesh` 須為一般物件(類別之實例無效)。three.js 之 `geometry` 不可直接給,須取出陣列:`{ positions: geometry.attributes.position.array, indices: geometry.index ? geometry.index.array : null }`,`indices` 為 `null` 或不給時每三個頂點為一個三角形。
+- `indices` 之型別陣列只收 `Uint16Array`、`Uint32Array`,`Uint8Array` 須先轉型,例如 `Uint16Array.from(arr)`。
+- 切面座標、`tolPlane`、`tolMerge`、`tolSimplify` 之單位即輸入網格之長度單位。
+- 未給 `plane.u` 時以 +z 為上:水平軸取水平方向且使 v 朝上,法向為鉛直時取 +x。
+- `plane` 之 `origin`、`normal`、`u` 與 `tolMerge` 之三軸亦可為型別陣列,各數值亦可為有效數字之字串。
+- `tolMerge` 於切面上以三軸容許值投影至 u、v 兩軸後之和判定:兩軸未皆與座標軸平行時,亦可能合併某軸之差超過其容許值之點(三軸相同者至多約 2.4 倍,三軸懸殊者可達較大者之量級)。
+- `tolSimplify` 減點後,環與環之相交、包含關係有增減者用未減點之環;只相接於頂點或沿邊相接而未穿過者不算相交。
 
 ## Breaking changes
 

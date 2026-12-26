@@ -74,7 +74,7 @@ describe(`unit-optWarnText`, function() {
 
     //數量守門: 案例表壞了(被清空或少收)時紅燈; 案例名不得重複(結果以名稱為鍵)
     it(`should keep every case name unique and the (tag, key) pairs unique`, function() {
-        assert.strict.ok(cases.length >= 22, `cases: ${cases.length}`)
+        assert.strict.ok(cases.length >= 26, `cases: ${cases.length}`)
         assert.strict.equal(new Set(cases.map((c) => c.name)).size, cases.length)
         assert.strict.equal(new Set(cases.map((c) => `${c.tag}|${c.key}`)).size, cases.length)
         assert.strict.equal(Object.keys(results).length, cases.length)

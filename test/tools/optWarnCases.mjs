@@ -13,6 +13,9 @@ import interp2Grid from '../../src/interp2Grid.mjs'
 import interp2Kriging from '../../src/interp2Kriging.mjs'
 import interp2NaturalNeighbor from '../../src/interp2NaturalNeighbor.mjs'
 import writeTiff from '../../src/writeTiff.mjs'
+import calcMeshSection from '../../src/calcMeshSection.mjs'
+import buildCalcMeshSection from '../../src/buildCalcMeshSection.mjs'
+import { box } from './meshSectionKit.mjs'
 
 
 /**
@@ -42,6 +45,16 @@ let funKriging = (pts, vpts) => vpts.map((p) => ({ ...p, z: p.x + p.y * 10 }))
 let S_STR = 'a non-empty string'
 let S_BOL = 'a boolean'
 let S_FUN = 'a function'
+let S_NNEG = 'a non-negative number'
+let S_TOLM = 'a positive number or an array of 3 positive numbers'
+let S_BYMESH = 'the value derived from the size of the mesh'
+
+//三維網格切面, buildCalcMeshSection為class, 以大寫別名new(符合eslint new-cap)
+let mesh = { positions: box(0, 4, 0, 3, 0, 2) }
+let plane = { origin: [0, 0, 1], normal: [0, 0, 1] }
+let BuildSection = buildCalcMeshSection
+let bdSection = new BuildSection()
+bdSection.init(mesh)
 
 
 /**
@@ -82,6 +95,14 @@ function buildCases(dir) {
         c('interp2NaturalNeighbor funInterpFragment', 'w-gis interp2NaturalNeighbor', 'funInterpFragment', 'x', (m) => m.v, S_FUN, 'none', (o) => interp2NaturalNeighbor(cl(ps), { x: 243, y: 207 }, o)),
         c('interp2NaturalNeighbor funInterpFragments', 'w-gis interp2NaturalNeighbor', 'funInterpFragments', 'x', (m) => m.v, S_FUN, 'none', (o) => interp2NaturalNeighbor(cl(ps), { x: 243, y: 207 }, o)),
         c('interp2NaturalNeighbor funInterpError', 'w-gis interp2NaturalNeighbor', 'funInterpError', 'x', () => {}, S_FUN, 'none', (o) => interp2NaturalNeighbor(cl(ps), { x: 243, y: 207 }, o)),
+
+        //三維網格切面(兩函數共用同一份讀取, 只有tag不同)
+        c('calcMeshSection tolPlane', 'w-gis calcMeshSection', 'tolPlane', -1, 0, S_NNEG, S_BYMESH, (o) => calcMeshSection(mesh, plane, o)),
+        c('calcMeshSection tolMerge', 'w-gis calcMeshSection', 'tolMerge', [1, 1], [0.1, 0.1, 0.1], S_TOLM, S_BYMESH, (o) => calcMeshSection(mesh, plane, o)),
+        c('calcMeshSection tolSimplify', 'w-gis calcMeshSection', 'tolSimplify', -1, 0, S_NNEG, '0', (o) => calcMeshSection(mesh, plane, o)),
+        c('buildCalcMeshSection.getSection tolPlane', 'w-gis buildCalcMeshSection', 'tolPlane', '0x10', 0, S_NNEG, S_BYMESH, (o) => bdSection.getSection(plane, o)),
+        c('buildCalcMeshSection.getSection tolMerge', 'w-gis buildCalcMeshSection', 'tolMerge', [0.1, 0.1, ''], 0.1, S_TOLM, S_BYMESH, (o) => bdSection.getSection(plane, o)),
+        c('buildCalcMeshSection.getSection tolSimplify', 'w-gis buildCalcMeshSection', 'tolSimplify', 'abc', 0.1, S_NNEG, '0', (o) => bdSection.getSection(plane, o)),
 
         //輸出類
         c('writeTiff typeGeoKey', 'w-gis writeTiff', 'typeGeoKey', 'abc', 4326, 'an integer from 1 to 65535', '4326', (o) => writeTiff(10, 12, 3, 1, 20, 21, 2, 1, [[1, 2, 3], [4, 5, 255]], `${dir}/probe.tif`, o)),
