@@ -14,6 +14,7 @@ import getAreaRingString from './getAreaRingString.mjs'
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/getAreaPolygon.test.mjs Github}
  * @memberOf w-gis
  * @param {Array} pg 輸入Polygon資料陣列，為[[[x1,y1],[x2,y2],...]]構成之陣列
+ * @param {Object} [opt={}] 輸入設定物件，本函數沒有選項，給予者不使用，預設{}
  * @returns {Number} 回傳面積數字
  * @example
  *

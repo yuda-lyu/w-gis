@@ -28,14 +28,16 @@ import { forwardAll } from './_readOpt.mjs'
  * @param {Number} [opt.dyAgr=opt.dy*2] 輸入先聚合時網格y向間距數字，須大於0，未給或無效改用opt.dy*2
  * @param {Function} [opt.funValid=(x,y)=>{return true}] 輸入確認點座標(x,y)是否有效函數，回傳布林值，可使用Promise回傳，預設(x,y)=>{return true}
  * @param {Function} [opt.funKriging=interp2Kriging] 輸入克利金處理函數，預設使用內建interp2Kriging
- * @param {Function} [opt.funAdjust=(x,y,z)=>{return z}] 輸入內插後值調整函數，用於修正不合理值或做後處理，回傳布林值，可使用Promise回傳，預設(x,y,z)=>{return z}
- * @param {Number} [opt.scale=1] 輸入當funKriging使用interp2Kriging時，正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，預設1
+ * @param {Function} [opt.funAdjust=(x,y,z)=>{return z}] 輸入內插後值調整函數，用於修正不合理值或做後處理，回傳值即為該格點之值，null代表無值，可使用Promise回傳，預設(x,y,z)=>{return z}
+ * @param {Number} [opt.scale=1] 輸入當funKriging使用interp2Kriging時，正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，須大於0，預設1
  * @param {String} [opt.method='friedrich'] 輸入當funKriging使用interp2Kriging時，後端引擎字串，可選'friedrich'(Gaussian Process Regression，核函數)、'invall'(經典Ordinary Kriging，半變異圖擬合)，預設'friedrich'
  * @param {String} [opt.model='exponential'] 輸入當funKriging使用interp2Kriging時，擬合模式字串，method='invall'時可選'exponential'、'gaussian'、'spherical'；method='friedrich'時'gaussian'對應SquaredExp、其餘(含spherical)對應Exponential，預設'exponential'
  * @param {Number} [opt.sigma2=0] 輸入當funKriging使用interp2Kriging時，自動擬合參數sigma2數值，僅method='invall'時有效，預設0
  * @param {Number} [opt.alpha=100] 輸入當funKriging使用interp2Kriging時，自動擬合參數alpha數值，僅method='invall'時有效，預設100
- * @param {Number} [opt.ls=0.5] 輸入當funKriging使用interp2Kriging時，friedrich核函數lengthscale數值(對應正規化後值域)，僅method='friedrich'時有效，預設0.5
- * @param {Number} [opt.noise=0.01] 輸入當funKriging使用interp2Kriging時，friedrich觀測噪音標準差(對應正規化後值域)，僅method='friedrich'時有效，預設0.01
+ * @param {Number} [opt.ls=0.5] 輸入當funKriging使用interp2Kriging時，friedrich核函數lengthscale數值(對應正規化後值域)，須大於0，僅method='friedrich'時有效，預設0.5
+ * @param {Number} [opt.noise=0.01] 輸入當funKriging使用interp2Kriging時，friedrich觀測噪音標準差(對應正規化後值域)，不可為負，為0或過小而數據點重複或過近時無法計算，僅method='friedrich'時有效，預設0.01
+ * @param {String} [opt.variogram_model] 輸入使用端自給之opt.funKriging(如w-kriging之WKriging)之變異函數模型字串，原樣轉傳，本函數與內建interp2Kriging皆不使用、不檢測，預設由該函數決定
+ * @param {Number} [opt.nlags] 輸入使用端自給之opt.funKriging(如w-kriging之WKriging)之分箱數量整數，原樣轉傳，本函數與內建interp2Kriging皆不使用、不檢測，預設由該函數決定
  * @returns {Object} 回傳規則網格物件，物件內grds為規則網格之二維陣列；funKriging回傳{ err }時reject(同interp2Grid：訊息'funKriging returned an error'，內建interp2Kriging之固定訊息附於其後，原err置於Error之errKriging欄位)
  * @example
  *
@@ -159,13 +161,24 @@ async function interp2Raster(ops, opt = {}) {
     })
     // console.log('pts', take(pts, 5), size(pts))
 
+    //optFwd, 須提供自定義參數給funKriging使用(轉傳已讀快照之複本, 各鍵只對原opt讀過一次)
+    let optFwd = forwardAll(rd, opt)
+
+    //modePick, 已於聚合時使用, 不是interp2Grid之選項, 故只交給使用端自給之funKriging
+    let funKrigingFwd = funKriging
+    if (funKriging !== _kriging && 'modePick' in optFwd) {
+        let v = optFwd.modePick
+        funKrigingFwd = (psSrc, psTar, o) => funKriging(psSrc, psTar, { ...o, modePick: v })
+    }
+    delete optFwd.modePick
+
     //rg
     let rg = await interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, {
-        ...forwardAll(rd, opt), //須提供自定義參數給funKriging使用(轉傳已讀快照之複本, 各鍵只對原opt讀過一次)
+        ...optFwd,
         keyX,
         keyY,
         keyZ,
-        funKriging,
+        funKriging: funKrigingFwd,
         funValid,
         funAdjust,
         returnGrid: true,

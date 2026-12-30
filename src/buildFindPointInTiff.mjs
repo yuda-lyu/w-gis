@@ -18,11 +18,11 @@ import { getReaderHot, rdKey, readDef } from './_readOpt.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/buildFindPointInTiff.test.mjs Github}
  * @memberOf w-gis
- * @returns {Object} 回傳函數物件，包含init、isInit、getPoint函數。init為初始化，輸入inp(ArrayBuffer、Uint8Array(只讀其byteOffset與byteLength所視範圍)或Blob)與opt(opt.type可指定'ab'、'u8a'、'blob'，其他非空字串拋錯)，無輸出，isInit為回傳是否初始化布林值，無輸入。getPoint為查詢點位於點陣圖內數值，輸入p([x,y]或{x,y}，x、y須為有效數字)與opt(opt.def為查無時之回傳字串，預設'unknow')；查詢點落於影像外或格值非有限數時回傳def。
+ * @returns {Object} 回傳函數物件，包含init、isInit、getPoint函數。init為初始化，輸入inp(ArrayBuffer、Uint8Array(只讀其byteOffset與byteLength所視範圍)或Blob)與opt(opt.type可指定'ab'、'u8a'、'blob'，其他非空字串拋錯)，無輸出，isInit為回傳是否初始化布林值，無輸入。getPoint為查詢點位於點陣圖內數值，輸入p([x,y]或{x,y}，x、y須為有效數字)與opt(opt.keyX、opt.keyY為點物件之x、y座標鍵字串，預設'x'、'y'，opt.def為查無時之回傳字串，預設'unknow')；查詢點落於影像外或格值非有限數時回傳def。
  * @example
  *
  * import b642u8arr from 'wsemi/src/b642u8arr.mjs'
- * import buildFindPointInTiff from 'wsemi/src/buildFindPointInTiff.mjs'
+ * import buildFindPointInTiff from 'w-gis/src/buildFindPointInTiff.mjs'
  *
  * let p
  * let r

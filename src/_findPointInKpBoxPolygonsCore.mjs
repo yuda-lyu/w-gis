@@ -7,10 +7,25 @@ import isbol from 'wsemi/src/isbol.mjs'
 import turf from './importTurf.mjs'
 import fixCloseMultiPolygonCore from './_fixCloseMultiPolygonCore.mjs'
 import ptXYtoObjCore from './_ptXYtoObjCore.mjs'
+import isKp from './_isKp.mjs'
 import { rdKey, readDef, readToTurfMultiPolygon, readSupposeType } from './_readOpt.mjs'
 
 
-//本檔為套件內部使用(不公開): findPointInKpBoxPolygons之主體, 由已建立之rd讀opt(只讀一次); toTurfFixed為布林時以其為toTurfMultiPolygon而不讀opt(供buildFindPointInKpBoxPolygons之getPoint, 其kp已先轉換), 否則讀opt.toTurfMultiPolygon(帳本R-OPT)
+//eachKp, 依序走訪區域, kpPgs為Map(內部呼叫者)或字典物件(公開呼叫者), fun回傳false者停止
+function eachKp(kpPgs, fun) {
+    if (kpPgs instanceof Map) {
+        for (let [k, v] of kpPgs) {
+            if (fun(v, k) === false) {
+                return
+            }
+        }
+        return
+    }
+    each(kpPgs, fun)
+}
+
+
+//本檔為套件內部使用(不公開): findPointInKpBoxPolygons之主體, 由已建立之rd讀opt(只讀一次); toTurfFixed為布林時以其為toTurfMultiPolygon而不讀opt(供buildFindPointInKpBoxPolygons之getPoint, 其kpPgs為Map, 其kp已先轉換), 否則讀opt.toTurfMultiPolygon(帳本R-OPT)
 function findPointInKpBoxPolygonsCore(rd, p, kpPgs, toTurfFixed) {
 
     //keyX
@@ -31,8 +46,11 @@ function findPointInKpBoxPolygonsCore(rd, p, kpPgs, toTurfFixed) {
     let x = pt.x
     let y = pt.y
 
+    //isInner, 內部呼叫者之kpPgs為Map, 不須檢測
+    let isInner = isbol(toTurfFixed)
+
     //check
-    if (!iseobj(kpPgs)) {
+    if (!isInner && !isKp(kpPgs)) {
         throw new Error(`kpPgs is not an effective object`)
     }
 
@@ -40,7 +58,7 @@ function findPointInKpBoxPolygonsCore(rd, p, kpPgs, toTurfFixed) {
     let def = readDef(rd)
 
     //toTurfMultiPolygon
-    let toTurfMultiPolygon = isbol(toTurfFixed) ? toTurfFixed : readToTurfMultiPolygon(rd)
+    let toTurfMultiPolygon = isInner ? toTurfFixed : readToTurfMultiPolygon(rd)
 
     //supposeType
     let supposeType = readSupposeType(rd)
@@ -51,7 +69,7 @@ function findPointInKpBoxPolygonsCore(rd, p, kpPgs, toTurfFixed) {
 
     //booleanPointInPolygon
     let name = ''
-    each(kpPgs, (v, kpgs) => {
+    eachKp(kpPgs, (v, kpgs) => {
         // console.log(kpgs, v)
 
         //box

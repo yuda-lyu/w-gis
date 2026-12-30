@@ -12,7 +12,7 @@ import ptsToArr from './_ptsToArr.mjs'
  * @param {String} [opt.keyY='y'] 輸入點物件y座標鍵字串，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件z座標鍵字串，預設'z'
  * @param {String} [opt.keyInd='ind'] 輸入點物件指標鍵字串，預設'ind'
- * @param {Boolean} [opt.returnObjArray=true] 輸入是否回傳物件陣列，若true代表回傳點為物件{x,y,z}之陣列，若false回傳點陣列[x,y,z]之陣列，預設true
+ * @param {Boolean} [opt.returnObjArray=true] 輸入是否回傳物件陣列，若true代表回傳點為物件(含指標鍵opt.keyInd)之陣列，若false回傳點陣列[x,y,z,ind]之陣列，各點陣列之末元素ind為該點於輸入ps之原始索引(由0起算，因無效點略過，故各點之索引未必連續)，預設true
  * @returns {Array} 回傳點{x,y,z}陣列
  * @example
  *
@@ -45,6 +45,11 @@ import ptsToArr from './_ptsToArr.mjs'
  * //   { x: 233, y: 225, z: 146, ind: 1 },
  * //   { x: 21, y: 325, z: 22, ind: 2 }
  * // ]
+ *
+ * ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 'abc' }, { x: 21, y: 325, z: 22 }]
+ * r = ptsXYZtoArr(ps, { returnObjArray: false })
+ * console.log(r)
+ * // => [ [ 243, 206, 95, 0 ], [ 21, 325, 22, 2 ] ] //各點之末元素為原始索引, 第2點無效故略過
  *
  */
 function ptsXYZtoArr(ps, opt = {}) {

@@ -123,8 +123,9 @@ function normalizeArrayCore(arr) {
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/normalizeArray.test.mjs Github}
  * @memberOf w-gis
- * @param {Array} arr 輸入資料陣列，為[x1,x2,...]之一維陣列，或[[x1,y1],[x2,y2],...]之二維陣列；非有效數字(含Infinity、'0x10')之元素(二維時為整列)略過，數字字串轉值
- * @returns {Array|Object} 回傳正規化數據之物件或陣列
+ * @param {Array} arr 輸入資料陣列，為[x1,x2,...]之一維陣列，或[[x1,y1],[x2,y2],...]之二維陣列；非有效數字(含Infinity、'0x10')之元素(二維時為整列)略過，數字字串轉值；為物件陣列[{x:x1,y:y1},{x:x2,y:y2},...]者須給keys
+ * @param {Array} [keys=[]] 輸入arr各元素為物件時所取之鍵名陣列，依序取各鍵之值成為一欄，例如['x','y','z']；給予時arr之第1個元素須為物件，否則回傳錯誤訊息物件，預設[]
+ * @returns {Array|Object} 回傳正規化數據之物件(一維)或物件之陣列(二維，各欄一個)，物件為{arr,min,max,range,mid,avg}，arr為正規化後之值，mid為(min+max)/2，avg為平均；arr無效或沒有有效數據時回傳錯誤訊息物件{err}
  * @example
  *
  * let arr
@@ -161,6 +162,7 @@ function normalizeArrayCore(arr) {
  * //     min: 21,
  * //     max: 1151,
  * //     range: 1130,
+ * //     mid: 586,
  * //     avg: 596.2
  * //   },
  * //   {
@@ -179,6 +181,7 @@ function normalizeArrayCore(arr) {
  * //     min: 3,
  * //     max: 371,
  * //     range: 368,
+ * //     mid: 187,
  * //     avg: 226.8
  * //   },
  * //   {
@@ -197,6 +200,7 @@ function normalizeArrayCore(arr) {
  * //     min: 22,
  * //     max: 249,
  * //     range: 227,
+ * //     mid: 135.5,
  * //     avg: 119.8
  * //   }
  * // ]
@@ -225,6 +229,7 @@ function normalizeArrayCore(arr) {
  * //   min: 21,
  * //   max: 1151,
  * //   range: 1130,
+ * //   mid: 586,
  * //   avg: 596.2
  * // }
  *
@@ -248,6 +253,7 @@ function normalizeArrayCore(arr) {
  * //     min: 21,
  * //     max: 1151,
  * //     range: 1130,
+ * //     mid: 586,
  * //     avg: 596.2
  * //   },
  * //   {
@@ -266,6 +272,7 @@ function normalizeArrayCore(arr) {
  * //     min: 3,
  * //     max: 371,
  * //     range: 368,
+ * //     mid: 187,
  * //     avg: 226.8
  * //   },
  * //   {
@@ -284,6 +291,7 @@ function normalizeArrayCore(arr) {
  * //     min: 22,
  * //     max: 249,
  * //     range: 227,
+ * //     mid: 135.5,
  * //     avg: 119.8
  * //   }
  * // ]

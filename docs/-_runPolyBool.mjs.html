@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="utf-8">
+    <title>_runPolyBool.mjs - Documentation</title>
+    
+    
+    <script src="scripts/prettify/prettify.js"></script>
+    <script src="scripts/prettify/lang-css.js"></script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc.css">
+    <script src="scripts/nav.js" defer></script>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<input type="checkbox" id="nav-trigger" class="nav-trigger" />
+<label for="nav-trigger" class="navicon-button x">
+  <div class="navicon"></div>
+</label>
+
+<label for="nav-trigger" class="overlay"></label>
+
+<nav >
+    
+    
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="CholeskyDecomposition.html">CholeskyDecomposition</a><ul class='methods'><li data-type='method'><a href="CholeskyDecomposition.html#insertColumn">insertColumn</a></li><li data-type='method'><a href="CholeskyDecomposition.html#inverse">inverse</a></li><li data-type='method'><a href="CholeskyDecomposition.html#l">l</a></li><li data-type='method'><a href="CholeskyDecomposition.html#solve">solve</a></li><li data-type='method'><a href="CholeskyDecomposition.html#solveLower">solveLower</a></li></ul></li><li><a href="ConstantPrior.html">ConstantPrior</a><ul class='methods'><li data-type='method'><a href="ConstantPrior.html#fit">fit</a></li><li data-type='method'><a href="ConstantPrior.html#prior">prior</a></li><li data-type='method'><a href="ConstantPrior.html#.default">default</a></li></ul></li><li><a href="Exponential.html">Exponential</a><ul class='methods'><li data-type='method'><a href="Exponential.html#gradient">gradient</a></li><li data-type='method'><a href="Exponential.html#heuristicFit">heuristicFit</a></li><li data-type='method'><a href="Exponential.html#kernel">kernel</a></li><li data-type='method'><a href="Exponential.html#rescale">rescale</a></li><li data-type='method'><a href="Exponential.html#setParameters">setParameters</a></li></ul></li><li><a href="ExtendableMatrix.html">ExtendableMatrix</a><ul class='methods'><li data-type='method'><a href="ExtendableMatrix.html#addRows">addRows</a></li><li data-type='method'><a href="ExtendableMatrix.html#asMatrix">asMatrix</a></li></ul></li><li><a href="ExtendableVector.html">ExtendableVector</a><ul class='methods'><li data-type='method'><a href="ExtendableVector.html#addRows">addRows</a></li><li data-type='method'><a href="ExtendableVector.html#asVector">asVector</a></li><li data-type='method'><a href="ExtendableVector.html#assign">assign</a></li></ul></li><li><a href="GaussianProcess.html">GaussianProcess</a><ul class='methods'><li data-type='method'><a href="GaussianProcess.html#add_samples">add_samples</a></li><li data-type='method'><a href="GaussianProcess.html#fit_parameters">fit_parameters</a></li><li data-type='method'><a href="GaussianProcess.html#likelihood">likelihood</a></li><li data-type='method'><a href="GaussianProcess.html#predict">predict</a></li><li data-type='method'><a href="GaussianProcess.html#predict_covariance">predict_covariance</a></li><li data-type='method'><a href="GaussianProcess.html#predict_mean_variance">predict_mean_variance</a></li><li data-type='method'><a href="GaussianProcess.html#predict_variance">predict_variance</a></li><li data-type='method'><a href="GaussianProcess.html#sample_at">sample_at</a></li><li data-type='method'><a href="GaussianProcess.html#.builder">builder</a></li><li data-type='method'><a href="GaussianProcess.html#.default">default</a></li><li data-type='method'><a href="GaussianProcess.html#.fromData">fromData</a></li></ul></li><li><a href="GaussianProcessBuilder.html">GaussianProcessBuilder</a><ul class='methods'><li data-type='method'><a href="GaussianProcessBuilder.html#fitKernel">fitKernel</a></li><li data-type='method'><a href="GaussianProcessBuilder.html#fitPrior">fitPrior</a></li><li data-type='method'><a href="GaussianProcessBuilder.html#setCholeskyEpsilon">setCholeskyEpsilon</a></li><li data-type='method'><a href="GaussianProcessBuilder.html#setFitParameters">setFitParameters</a></li><li data-type='method'><a href="GaussianProcessBuilder.html#setKernel">setKernel</a></li><li data-type='method'><a href="GaussianProcessBuilder.html#setNoise">setNoise</a></li><li data-type='method'><a href="GaussianProcessBuilder.html#setPrior">setPrior</a></li><li data-type='method'><a href="GaussianProcessBuilder.html#train">train</a></li></ul></li><li><a href="HyperTan.html">HyperTan</a><ul class='methods'><li data-type='method'><a href="HyperTan.html#gradient">gradient</a></li><li data-type='method'><a href="HyperTan.html#kernel">kernel</a></li><li data-type='method'><a href="HyperTan.html#setParameters">setParameters</a></li></ul></li><li><a href="KernelProd.html">KernelProd</a><ul class='methods'><li data-type='method'><a href="KernelProd.html#gradient">gradient</a></li><li data-type='method'><a href="KernelProd.html#heuristicFit">heuristicFit</a></li><li data-type='method'><a href="KernelProd.html#kernel">kernel</a></li><li data-type='method'><a href="KernelProd.html#rescale">rescale</a></li><li data-type='method'><a href="KernelProd.html#setParameters">setParameters</a></li></ul></li><li><a href="KernelSum.html">KernelSum</a><ul class='methods'><li data-type='method'><a href="KernelSum.html#gradient">gradient</a></li><li data-type='method'><a href="KernelSum.html#heuristicFit">heuristicFit</a></li><li data-type='method'><a href="KernelSum.html#kernel">kernel</a></li><li data-type='method'><a href="KernelSum.html#rescale">rescale</a></li><li data-type='method'><a href="KernelSum.html#setParameters">setParameters</a></li></ul></li><li><a href="Linear.html">Linear</a><ul class='methods'><li data-type='method'><a href="Linear.html#gradient">gradient</a></li><li data-type='method'><a href="Linear.html#heuristicFit">heuristicFit</a></li><li data-type='method'><a href="Linear.html#kernel">kernel</a></li><li data-type='method'><a href="Linear.html#setParameters">setParameters</a></li></ul></li><li><a href="LinearPrior.html">LinearPrior</a><ul class='methods'><li data-type='method'><a href="LinearPrior.html#fit">fit</a></li><li data-type='method'><a href="LinearPrior.html#prior">prior</a></li><li data-type='method'><a href="LinearPrior.html#.default">default</a></li></ul></li><li><a href="Matern1.html">Matern1</a><ul class='methods'><li data-type='method'><a href="Matern1.html#gradient">gradient</a></li><li data-type='method'><a href="Matern1.html#heuristicFit">heuristicFit</a></li><li data-type='method'><a href="Matern1.html#kernel">kernel</a></li><li data-type='method'><a href="Matern1.html#rescale">rescale</a></li><li data-type='method'><a href="Matern1.html#setParameters">setParameters</a></li></ul></li><li><a href="Matern2.html">Matern2</a><ul class='methods'><li data-type='method'><a href="Matern2.html#gradient">gradient</a></li><li data-type='method'><a href="Matern2.html#heuristicFit">heuristicFit</a></li><li data-type='method'><a href="Matern2.html#kernel">kernel</a></li><li data-type='method'><a href="Matern2.html#rescale">rescale</a></li><li data-type='method'><a href="Matern2.html#setParameters">setParameters</a></li></ul></li><li><a href="Multiquadric.html">Multiquadric</a><ul class='methods'><li data-type='method'><a href="Multiquadric.html#gradient">gradient</a></li><li data-type='method'><a href="Multiquadric.html#kernel">kernel</a></li><li data-type='method'><a href="Multiquadric.html#setParameters">setParameters</a></li></ul></li><li><a href="MultivariateNormal.html">MultivariateNormal</a><ul class='methods'><li data-type='method'><a href="MultivariateNormal.html#mean">mean</a></li><li data-type='method'><a href="MultivariateNormal.html#sample">sample</a></li></ul></li><li><a href="Polynomial.html">Polynomial</a><ul class='methods'><li data-type='method'><a href="Polynomial.html#gradient">gradient</a></li><li data-type='method'><a href="Polynomial.html#kernel">kernel</a></li><li data-type='method'><a href="Polynomial.html#setParameters">setParameters</a></li></ul></li><li><a href="RationalQuadratic.html">RationalQuadratic</a><ul class='methods'><li data-type='method'><a href="RationalQuadratic.html#gradient">gradient</a></li><li data-type='method'><a href="RationalQuadratic.html#kernel">kernel</a></li><li data-type='method'><a href="RationalQuadratic.html#setParameters">setParameters</a></li></ul></li><li><a href="SquaredExp.html">SquaredExp</a><ul class='methods'><li data-type='method'><a href="SquaredExp.html#gradient">gradient</a></li><li data-type='method'><a href="SquaredExp.html#heuristicFit">heuristicFit</a></li><li data-type='method'><a href="SquaredExp.html#kernel">kernel</a></li><li data-type='method'><a href="SquaredExp.html#rescale">rescale</a></li><li data-type='method'><a href="SquaredExp.html#setParameters">setParameters</a></li></ul></li><li><a href="ZeroPrior.html">ZeroPrior</a><ul class='methods'><li data-type='method'><a href="ZeroPrior.html#fit">fit</a></li><li data-type='method'><a href="ZeroPrior.html#prior">prior</a></li><li data-type='method'><a href="ZeroPrior.html#.default">default</a></li></ul></li><li><a href="w-gis.html">w-gis</a><ul class='methods'><li data-type='method'><a href="w-gis.html#.Build">Build</a></li><li data-type='method'><a href="w-gis.html#.Build">Build</a></li><li data-type='method'><a href="w-gis.html#.Build">Build</a></li><li data-type='method'><a href="w-gis.html#.Build">Build</a></li><li data-type='method'><a href="w-gis.html#.Build">Build</a></li><li data-type='method'><a href="w-gis.html#.aggregatePoints">aggregatePoints</a></li><li data-type='method'><a href="w-gis.html#.bufferMultiPolygon">bufferMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.calcContours">calcContours</a></li><li data-type='method'><a href="w-gis.html#.calcDelaunay">calcDelaunay</a></li><li data-type='method'><a href="w-gis.html#.calcMeshSection">calcMeshSection</a></li><li data-type='method'><a href="w-gis.html#.calcVoronoi">calcVoronoi</a></li><li data-type='method'><a href="w-gis.html#.clipMultiPolygon">clipMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.clipPolygon">clipPolygon</a></li><li data-type='method'><a href="w-gis.html#.convertCoordinate">convertCoordinate</a></li><li data-type='method'><a href="w-gis.html#.distilMultiPolygon">distilMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.findPointInKpBoxPolygons">findPointInKpBoxPolygons</a></li><li data-type='method'><a href="w-gis.html#.findPointInKpFeature">findPointInKpFeature</a></li><li data-type='method'><a href="w-gis.html#.findPointInKpPolygons">findPointInKpPolygons</a></li><li data-type='method'><a href="w-gis.html#.fixCloseMultiPolygon">fixCloseMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.fixClosePolygon">fixClosePolygon</a></li><li data-type='method'><a href="w-gis.html#.fixGeometryMultiPolygon">fixGeometryMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.flattenMultiPolygon">flattenMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.geojsonToMultiPolygon">geojsonToMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.getAreaMultiPolygon">getAreaMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.getAreaMultiPolygonSm">getAreaMultiPolygonSm</a></li><li data-type='method'><a href="w-gis.html#.getAreaPolygon">getAreaPolygon</a></li><li data-type='method'><a href="w-gis.html#.getAreaRingString">getAreaRingString</a></li><li data-type='method'><a href="w-gis.html#.getBox">getBox</a></li><li data-type='method'><a href="w-gis.html#.getBoxFromGeojson">getBoxFromGeojson</a></li><li data-type='method'><a href="w-gis.html#.getBoxPolygon">getBoxPolygon</a></li><li data-type='method'><a href="w-gis.html#.getCenterOfMassMultiPolygon">getCenterOfMassMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.getCentroidMultiPolygon">getCentroidMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.getKpFeatureFromGeojson">getKpFeatureFromGeojson</a></li><li data-type='method'><a href="w-gis.html#.getPointDepth">getPointDepth</a></li><li data-type='method'><a href="w-gis.html#.interp1">interp1</a></li><li data-type='method'><a href="w-gis.html#.interp2">interp2</a></li><li data-type='method'><a href="w-gis.html#.interp2Grid">interp2Grid</a></li><li data-type='method'><a href="w-gis.html#.interp2Kriging">interp2Kriging</a></li><li data-type='method'><a href="w-gis.html#.interp2NaturalNeighbor">interp2NaturalNeighbor</a></li><li data-type='method'><a href="w-gis.html#.interp2Normalize">interp2Normalize</a></li><li data-type='method'><a href="w-gis.html#.interp2Raster">interp2Raster</a></li><li data-type='method'><a href="w-gis.html#.intersectMultiPolygon">intersectMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.intersectPolygon">intersectPolygon</a></li><li data-type='method'><a href="w-gis.html#.invCoordMultiPolygon">invCoordMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.invCoordMultiPolygonOrMultiPolyline">invCoordMultiPolygonOrMultiPolyline</a></li><li data-type='method'><a href="w-gis.html#.invCoordMultiPolyline">invCoordMultiPolyline</a></li><li data-type='method'><a href="w-gis.html#.invCoordPolygon">invCoordPolygon</a></li><li data-type='method'><a href="w-gis.html#.invCoordPolygonOrPolyline">invCoordPolygonOrPolyline</a></li><li data-type='method'><a href="w-gis.html#.invCoordPolyline">invCoordPolyline</a></li><li data-type='method'><a href="w-gis.html#.isPointInPolygons">isPointInPolygons</a></li><li data-type='method'><a href="w-gis.html#.normalizeArray">normalizeArray</a></li><li data-type='method'><a href="w-gis.html#.ptXYtoObj">ptXYtoObj</a></li><li data-type='method'><a href="w-gis.html#.ptsXYZVtoArr">ptsXYZVtoArr</a></li><li data-type='method'><a href="w-gis.html#.ptsXYZtoArr">ptsXYZtoArr</a></li><li data-type='method'><a href="w-gis.html#.ptsXYtoArr">ptsXYtoArr</a></li><li data-type='method'><a href="w-gis.html#.ptsXtoArr">ptsXtoArr</a></li><li data-type='method'><a href="w-gis.html#.simplifyMultiPolygon">simplifyMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.splineMultiPolygon">splineMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.toMultiPoint">toMultiPoint</a></li><li data-type='method'><a href="w-gis.html#.toMultiPolygon">toMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.toPolygon">toPolygon</a></li><li data-type='method'><a href="w-gis.html#.unionMultiPolygon">unionMultiPolygon</a></li><li data-type='method'><a href="w-gis.html#.unionPolygon">unionPolygon</a></li><li data-type='method'><a href="w-gis.html#.writeTiff">writeTiff</a></li></ul></li></ul><h3>Global</h3><ul><li><a href="global.html#DEFAULT_MAX_TIME_MS">DEFAULT_MAX_TIME_MS</a></li><li><a href="global.html#Gaussian">Gaussian</a></li><li><a href="global.html#_makeHullTester">_makeHullTester</a></li><li><a href="global.html#addKernels">addKernels</a></li><li><a href="global.html#addRowsCholeskyCovMatrix">addRowsCholeskyCovMatrix</a></li><li><a href="global.html#addToDiagonal">addToDiagonal</a></li><li><a href="global.html#addVec">addVec</a></li><li><a href="global.html#assert">assert</a></li><li><a href="global.html#calcPolyBool">calcPolyBool</a></li><li><a href="global.html#cholesky">cholesky</a></li><li><a href="global.html#choleskyInverse">choleskyInverse</a></li><li><a href="global.html#choleskySolve">choleskySolve</a></li><li><a href="global.html#classifyFeature">classifyFeature</a></li><li><a href="global.html#columnDot">columnDot</a></li><li><a href="global.html#columnNormSquared">columnNormSquared</a></li><li><a href="global.html#createEmptyResult">createEmptyResult</a></li><li><a href="global.html#diagonal">diagonal</a></li><li><a href="global.html#dot">dot</a></li><li><a href="global.html#ensureRingClosed">ensureRingClosed</a></li><li><a href="global.html#fitAmplitudeVar">fitAmplitudeVar</a></li><li><a href="global.html#fitBandwidthMean">fitBandwidthMean</a></li><li><a href="global.html#fixCloseMultiPolygonCoords">fixCloseMultiPolygonCoords</a></li><li><a href="global.html#fixClosePolygonCoords">fixClosePolygonCoords</a></li><li><a href="global.html#fromVector">fromVector</a></li><li><a href="global.html#getSignedArea">getSignedArea</a></li><li><a href="global.html#gradientMarginalLikelihood">gradientMarginalLikelihood</a></li><li><a href="global.html#hypot">hypot</a></li><li><a href="global.html#identity">identity</a></li><li><a href="global.html#injectTurf">injectTurf</a></li><li><a href="global.html#isSingle">isSingle</a></li><li><a href="global.html#lstsqSolve">lstsqSolve</a></li><li><a href="global.html#makeCholeskyCovMatrix">makeCholeskyCovMatrix</a></li><li><a href="global.html#makeCovarianceMatrix">makeCovarianceMatrix</a></li><li><a href="global.html#makeGp">makeGp</a></li><li><a href="global.html#makeGradientCovarianceMatrices">makeGradientCovarianceMatrices</a></li><li><a href="global.html#makePointMerger">makePointMerger</a></li><li><a href="global.html#makeSegTree">makeSegTree</a></li><li><a href="global.html#matMul">matMul</a></li><li><a href="global.html#matSub">matSub</a></li><li><a href="global.html#matTransposeVec">matTransposeVec</a></li><li><a href="global.html#matVec">matVec</a></li><li><a href="global.html#meshSectionCore">meshSectionCore</a></li><li><a href="global.html#meshSectionGraph">meshSectionGraph</a></li><li><a href="global.html#meshSectionGroup">meshSectionGroup</a></li><li><a href="global.html#meshSectionLines">meshSectionLines</a></li><li><a href="global.html#meshSectionPolygons">meshSectionPolygons</a></li><li><a href="global.html#meshSectionRegion">meshSectionRegion</a></li><li><a href="global.html#meshSectionRelate">meshSectionRelate</a></li><li><a href="global.html#mulKernels">mulKernels</a></li><li><a href="global.html#mulberry32">mulberry32</a></li><li><a href="global.html#norm">norm</a></li><li><a href="global.html#normSquared">normSquared</a></li><li><a href="global.html#optimizeParameters">optimizeParameters</a></li><li><a href="global.html#orientPolygonCoords">orientPolygonCoords</a></li><li><a href="global.html#procSpecPolygon">procSpecPolygon</a></li><li><a href="global.html#processPolygonCoords">processPolygonCoords</a></li><li><a href="global.html#readMesh">readMesh</a></li><li><a href="global.html#readPlane">readPlane</a></li><li><a href="global.html#readSectionOpt">readSectionOpt</a></li><li><a href="global.html#runPolyBool">runPolyBool</a></li><li><a href="global.html#scaleVec">scaleVec</a></li><li><a href="global.html#scaledGradientMarginalLikelihood">scaledGradientMarginalLikelihood</a></li><li><a href="global.html#scaledOptimizeParameters">scaledOptimizeParameters</a></li><li><a href="global.html#simplifyPath">simplifyPath</a></li><li><a href="global.html#solveLowerTri">solveLowerTri</a></li><li><a href="global.html#solveLowerTriVec">solveLowerTriVec</a></li><li><a href="global.html#solveUpperTri">solveUpperTri</a></li><li><a href="global.html#solveUpperTriVec">solveUpperTriVec</a></li><li><a href="global.html#splitAndProcGeoJSON">splitAndProcGeoJSON</a></li><li><a href="global.html#splitGeoJSON">splitGeoJSON</a></li><li><a href="global.html#standardNormal">standardNormal</a></li><li><a href="global.html#subVec">subVec</a></li><li><a href="global.html#toMatrix">toMatrix</a></li><li><a href="global.html#toVector">toVector</a></li><li><a href="global.html#trace">trace</a></li><li><a href="global.html#transpose">transpose</a></li><li><a href="global.html#zeros">zeros</a></li></ul>
+    
+</nav>
+
+<div id="main">
+    
+    <h1 class="page-title">_runPolyBool.mjs</h1>
+    
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import isarr from 'wsemi/src/isarr.mjs'
+import polybooljs from 'polybooljs'
+
+
+//本檔為套件內部使用(不公開): 以polybooljs計算前之容許值設定(帳本R-EPS), clipPolygon、intersectPolygon、unionPolygon、flattenMultiPolygon共用
+//polybooljs之容許值為全域值且為絕對值, 同時用於長度與面積之比較: 座標很小者全部邊長皆小於容許值, 座標很大者捨入誤差大於容許值, 兩者皆會拋錯或算錯
+//故未給opt.epsilon時, 先以2之冪次(不改變有效位數)把座標縮放至範圍約為1再計算, 結果再還原
+//沒有一個容許值適用全部形狀, 故拋錯時改用其他容許值重算
+
+
+//EPS_REL, 縮放後之容許值, 即相對於多邊形範圍之比例
+let EPS_REL = 1e-12
+
+//EPS_ULP, 座標值本身之捨入誤差之倍數: 範圍小而離原點遠者(例如經緯度座標之小地塊), 相鄰多邊形共邊上之點差達此量級
+let EPS_ULP = 16 * Number.EPSILON
+
+//EPS_MAX, 容許值之上限, 避免範圍僅數個捨入單位者被視為同一點
+let EPS_MAX = 1e-3
+
+//EPS_RETRY, 拋錯時容許值放大之倍數: 共邊上之點偏離量(座標只留有限小數位等)與容許值相近時, polybooljs前後判定不一而拋錯, 放大後即視為同一邊
+let EPS_RETRY = 100
+
+//EPS_RETRY_MAX, 放大之上限: 再大則寬度小於範圍十萬分之一之細長結果會消失, 或把鄰近之頂點誤併至邊上
+let EPS_RETRY_MAX = 1e-5
+
+//LOST_MAX, 結果環之總長可短少之比例: polybooljs串接線段時, 無法閉合之鏈會略去而不拋錯, 短少逾此比例者即為缺環
+let LOST_MAX = 1e-3
+
+
+//getExtent, 全部頂點之x、y範圍較大者ext, 與座標絕對值最大者mag; 含非[數值,數值]之頂點者回傳null(不縮放)
+function getExtent(rgss) {
+    let x0 = Infinity
+    let x1 = -Infinity
+    let y0 = Infinity
+    let y1 = -Infinity
+    for (let rgs of rgss) {
+        for (let rs of rgs) {
+            if (!isarr(rs)) {
+                return null
+            }
+            for (let p of rs) {
+                if (!isarr(p) || p.length !== 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) {
+                    return null
+                }
+                x0 = Math.min(x0, p[0])
+                x1 = Math.max(x1, p[0])
+                y0 = Math.min(y0, p[1])
+                y1 = Math.max(y1, p[1])
+            }
+        }
+    }
+    let ext = Math.max(x1 - x0, y1 - y0)
+    if (!(ext > 0 &amp;&amp; ext &lt; Infinity)) {
+        return null
+    }
+    return { ext, mag: Math.max(Math.abs(x0), Math.abs(x1), Math.abs(y0), Math.abs(y1)) }
+}
+
+
+//mulDeep, 各層陣列內之數值皆乘以k, 回傳新陣列
+function mulDeep(v, k) {
+    return isarr(v) ? v.map((vv) => mulDeep(vv, k)) : v * k
+}
+
+
+//getLen, 各線段[起點,終點]之總長
+function getLen(segs) {
+    return segs.reduce((t, [p, q]) => t + Math.hypot(q[0] - p[0], q[1] - p[1]), 0)
+}
+
+
+//splitRing, 環於同一頂點經過兩次者拆成數個環: 兩塊只相接於一點時polybooljs串成8字形之一個環, 兩半之方向相反而使面積相減
+function splitRing(rs) {
+    let rgs = []
+    let ps = []
+    let ks = new Map() //頂點之字串至其於ps之位置
+    for (let p of rs) {
+        let i = ks.get(`${p}`)
+        if (i !== undefined) {
+            let rg = ps.splice(i)
+            rg.forEach((v) => ks.delete(`${v}`))
+            rgs.push(rg)
+        }
+        ks.set(`${p}`, ps.length)
+        ps.push(p)
+    }
+    rgs.push(ps)
+    return rgs
+}
+
+
+/**
+ * 以polybooljs計算兩組環之布林運算
+ *
+ * @param {String} name 輸入polybooljs之選取函數名稱字串，可為selectUnion、selectIntersect、selectDifference、selectXor
+ * @param {Array} rgs1 輸入第1組環之陣列
+ * @param {Array} rgs2 輸入第2組環之陣列
+ * @returns {Array} 回傳結果之環陣列，不含頂點不足3點者(面積小於容許值之碎片)，結果缺環者拋錯
+ */
+export function calcPolyBool(name, rgs1, rgs2) {
+
+    //segs, 同polybooljs之union等函數之步驟, 另取得選中之線段
+    let segs = polybooljs[name](polybooljs.combine(polybooljs.segments({ regions: rgs1 }), polybooljs.segments({ regions: rgs2 })))
+    let rgs = polybooljs.polygon(segs).regions
+
+    //check
+    let lenSegs = getLen(segs.segments.map((v) => [v.start, v.end]))
+    let lenRgs = getLen(rgs.flatMap((rs) => rs.map((p, i) => [p, rs[(i + 1) % rs.length]])))
+    if (lenRgs &lt; lenSegs * (1 - LOST_MAX)) {
+        throw new Error(`can not close all rings of the result, the tolerance[${polybooljs.epsilon()}] is probably too small or too large`)
+    }
+
+    return rgs.flatMap(splitRing).filter((rs) => rs.length >= 3)
+}
+
+
+/**
+ * 設定polybooljs之容許值並計算，未指定容許值而計算拋錯者改用其他容許值重算
+ *
+ * @param {Array} rgss 輸入多組環之陣列，為[[環,環,...],[環,環,...],...]，環為[[x1,y1],[x2,y2],...]
+ * @param {Number|null} epsilon 輸入使用端指定之容許值(座標單位之絕對值)，null代表依多邊形範圍決定
+ * @param {Function} core 輸入計算函數，輸入為rgss或其縮放後之複本，回傳座標之多層陣列
+ * @returns {Array} 回傳core之結果，經縮放者已還原
+ */
+function runPolyBool(rgss, epsilon, core) {
+
+    //e
+    let e = epsilon === null ? getExtent(rgss) : null
+
+    //不縮放: 使用端指定容許值者, 與無法取得範圍者
+    if (e === null) {
+        polybooljs.epsilon(epsilon === null ? EPS_REL : epsilon)
+        return core(rgss)
+    }
+
+    //n, 縮放之冪次, 限制於±1000使2之n次方與其倒數皆為有限值
+    let n = Math.min(1000, Math.max(-1000, -Math.round(Math.log2(e.ext))))
+
+    //epss, 依序嘗試之容許值: 先試最小值(細長尖角之兩邊相距小於容許值者, 容許值小才算得出, 且不會誤併頂點), 再逐級放大
+    let eps0 = Math.min(EPS_MAX, Math.max(EPS_REL, EPS_ULP * e.mag / e.ext))
+    let epss = eps0 > EPS_REL ? [eps0, EPS_REL] : [eps0]
+    for (let eps = eps0 * EPS_RETRY; eps &lt;= EPS_RETRY_MAX; eps *= EPS_RETRY) {
+        epss.push(eps)
+    }
+
+    //rs, 皆拋錯者拋第一次之錯誤
+    let err0 = null
+    for (let eps of epss) {
+        polybooljs.epsilon(eps)
+        try {
+            return mulDeep(core(mulDeep(rgss, 2 ** n)), 2 ** -n)
+        }
+        catch (err) {
+            err0 = err0 || err
+        }
+    }
+    throw err0
+}
+
+
+export default runPolyBool
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+    
+    
+</div>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Wed Dec 30 2026 17:43:19 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+</footer>
+
+<script>prettyPrint();</script>
+<script src="scripts/polyfill.js"></script>
+<script src="scripts/linenumber.js"></script>
+
+
+
+</body>
+</html>

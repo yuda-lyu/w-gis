@@ -12,7 +12,7 @@ catch (err) {
     r = err.message
 }
 console.log(r)
-// => invalid p[[[[[[1,2.5],[1.1,2.3]]]]]]
+// => invalid p: must be coordinates with a point depth from 0 to 3
 
 p = [[[[1, 2.5], [1.1, 2.3]]]]
 r = getPointDepth(p)
@@ -42,7 +42,7 @@ catch (err) {
     r = err.message
 }
 console.log(r)
-// => invalid p[[{"x":1,"y":2.5}]]
+// => invalid p: must be coordinates with a point depth from 0 to 3
 
 
 //node g_getPointDepth.mjs

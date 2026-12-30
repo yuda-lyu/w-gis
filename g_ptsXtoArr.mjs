@@ -31,5 +31,10 @@ console.log(r)
 //   { x: 21, ind: 2 }
 // ]
 
+ps = [{ x: 243 }, { x: 'abc' }, { x: 21 }]
+r = ptsXtoArr(ps, { returnObjArray: false })
+console.log(r)
+// => [ [ 243, 0 ], [ 21, 2 ] ] //各點之末元素為原始索引, 第2點無效故略過
+
 
 //node g_ptsXtoArr.mjs

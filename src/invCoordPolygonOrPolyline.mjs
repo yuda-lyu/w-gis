@@ -8,7 +8,7 @@ import getPointDepth from './getPointDepth.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/invCoordPolygonOrPolyline.test.mjs Github}
  * @memberOf w-gis
- * @param {Array} pgs 輸入Polygon資料陣列，為[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]構成之陣列
+ * @param {Array} pg 輸入Polygon資料陣列，為[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]構成之陣列
  * @returns {Array} 回傳Polygon陣列
  * @example
  *

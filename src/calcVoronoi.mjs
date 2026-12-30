@@ -7,7 +7,7 @@ import size from 'lodash-es/size.js'
 import values from 'lodash-es/values.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
 import isestr from 'wsemi/src/isestr.mjs'
-import isearr from 'wsemi/src/isearr.mjs'
+import isarr from 'wsemi/src/isarr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
@@ -29,7 +29,7 @@ import { Delaunay } from 'd3-delaunay'
  * @param {Object} [opt.box=null] 輸入外框邊界物件{xb0,yb0,xb1,yb1}(左下與右上之座標)，若有輸入非空物件則強制取消scaleBox，四值皆須為有效數字否則拋錯，預設null
  * @param {Boolean} [opt.withFinder=false] 輸入是否多回傳查詢x,y座標所在網格函數布林值，預設false。回傳之funFindIn(p, opt)查詢最近點：p.x、p.y須為有效數字(否則拋固定訊息之錯誤)；預設回傳該點於有效點(略過無效點後，順序同輸入)中之指標，opt.returnPoint為true時回傳對應之原始點
  * @param {Boolean} [opt.withInst=false] 輸入是否多回傳D3的Voronoi建構物件布林值，預設false
- * @returns {Object} 回傳多邊形網格資訊物件，nodes為多邊形網格之節點，polygons依有效點(略過無效點後，順序同輸入)之順序列出各點區塊之節點指標，polygons[i]恆對應第i個有效點(與funFindIn回傳之指標一致)；重合點只有其中一個(即funFindIn回傳者)有區塊，區塊整個落在外框外之點亦無區塊，無區塊之點以空陣列[]佔位；若無任何有效點則回傳錯誤訊息物件{err}
+ * @returns {Object} 回傳多邊形網格資訊物件，nodes為多邊形網格之節點，polygons依有效點(略過無效點後，順序同輸入)之順序列出各點區塊之節點指標，polygons[i]恆對應第i個有效點(與funFindIn回傳之指標一致)；重合點只有其中一個(即funFindIn回傳者)有區塊，區塊整個落在外框外之點亦無區塊，無區塊之點以空陣列[]佔位；若無任何有效點(含points為空陣列)則回傳錯誤訊息物件{err}，points不是陣列者拋錯
  * @example
  *
  * let ps
@@ -157,8 +157,8 @@ import { Delaunay } from 'd3-delaunay'
  */
 function calcVoronoi(points, opt = {}) {
 
-    //check points
-    if (!isearr(points)) {
+    //check points, 空陣列不是錯誤, 由下方回傳錯誤訊息物件(帳本R-EMPTY)
+    if (!isarr(points)) {
         throw new Error(`no points`)
     }
 

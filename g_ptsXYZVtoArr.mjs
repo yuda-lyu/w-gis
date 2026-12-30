@@ -31,5 +31,10 @@ console.log(r)
 //   { x: 21, y: 325, z: 22, v: 7.9, ind: 2 }
 // ]
 
+ps = [{ x: 243, y: 206, z: 95, v: 2.2 }, { x: 233, y: 225, z: 146, v: 'abc' }, { x: 21, y: 325, z: 22, v: 7.9 }]
+r = ptsXYZVtoArr(ps, { returnObjArray: false })
+console.log(r)
+// => [ [ 243, 206, 95, 2.2, 0 ], [ 21, 325, 22, 7.9, 2 ] ] //各點之末元素為原始索引, 第2點無效故略過
+
 
 //node g_ptsXYZVtoArr.mjs

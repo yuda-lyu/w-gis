@@ -1,5 +1,4 @@
 import isestr from 'wsemi/src/isestr.mjs'
-import haskey from 'wsemi/src/haskey.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import turf from './importTurf.mjs'
 import fixCloseMultiPolygonCore from './_fixCloseMultiPolygonCore.mjs'
@@ -62,7 +61,7 @@ import { getReaderHot, readToTurfMultiPolygon, readSupposeType } from './_readOp
  *
  */
 function Build() {
-    let kp = {}
+    let kp = new Map() //名稱由使用端給予而可為任意字串(含與物件內建成員同名者)(帳本R-OWNKEY)
 
     function add(name, pgs, opt = {}) {
 
@@ -81,7 +80,7 @@ function Build() {
         let supposeType = readSupposeType(rd)
 
         //check
-        if (haskey(kp, name)) {
+        if (kp.has(name)) {
             throw new Error(`name has existed`)
         }
 
@@ -105,10 +104,10 @@ function Build() {
         // console.log('bx', bx)
 
         //save
-        kp[name] = {
+        kp.set(name, {
             box: bx,
             pgs,
-        }
+        })
 
     }
 

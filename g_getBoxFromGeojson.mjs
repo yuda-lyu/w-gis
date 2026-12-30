@@ -52,7 +52,7 @@ geojson = {
 }
 r = getBoxFromGeojson(geojson)
 console.log(r)
-// => { xmin: 0, xmax: 2, ymin: 0, ymax: 2 }
+// => { xmin: 0, ymin: 0, xmax: 2, ymax: 2 }
 
 geojson = {
     'type': 'Feature',
@@ -83,7 +83,7 @@ geojson = {
 }
 r = getBoxFromGeojson(geojson)
 console.log(r)
-// => { xmin: -0.2, xmax: 1, ymin: 0, ymax: 1.1 }
+// => { xmin: -0.2, ymin: 0, xmax: 1, ymax: 1.1 }
 
 
 //node g_getBoxFromGeojson.mjs

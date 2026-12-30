@@ -16,6 +16,7 @@
 | `rulebook_entry.md` | 入口可載入、產物、Node 專用與瀏覽器端取得、有效數字、索引對位、網格間距、訊息、opt | R-ENTRY-1～R-ENTRY-4、R-WT、R-D9、R-NUM、R-IDX、R-GRID、R-MSG、R-OPT |
 | `rulebook_interp.md` | interp1、interp2 之清理與失敗、自然鄰點之範圍與權重 | R-I1～R-I3、R-NN1、R-NN2 |
 | `rulebook_geom.md` | geojsonToMultiPolygon、calcMeshSection、calcContours | R-GJ1、R-MS1、R-CT1 |
+| `rulebook_input.md` | 不改寫輸入、GeoJSON 字串之解析、名稱只認自有鍵、空資料與資料不足、多邊形運算之容許值、文件與程式相符 | R-PURE、R-GJ2、R-OWNKEY、R-EMPTY、R-EPS、R-DOC |
 
 ## 一、規則
 
@@ -46,6 +47,7 @@
 
 | 版本(預期) | 變更 | 理由 |
 |---|---|---|
+| 晚於 1.1.86(gi1880,2026-12-30) | `getBoxFromGeojson` 計入 `Point` 並只讀 GeoJSON 結構之鍵(R-GJ2);`splitAndProcGeoJSON` 收 JSON5 與帶 BOM 之字串、修正含高程 `Polygon` 之環方向、新增 `opt`(R-GJ2、R-OPT);無法解析之 GeoJSON 字串改拋固定訊息(R-GJ2);與物件內建成員同名之名稱照一般名稱處理(R-OWNKEY);空字典回 `opt.def`,`calcDelaunay([])`、`calcVoronoi([])` 回 `{ err }`,`interp2Kriging` 之 `invall` 只有 1 個有效點時回固定訊息(R-EMPTY);`interp2` 不再轉傳 `method`、`returnWithVariogram` 給 `interp2Kriging`(R-OPT);`interp2NaturalNeighbor` 任一回呼回傳非有限數者該點為 `null`(R-NN2-g);不再改寫輸入之環(R-PURE);多邊形布林運算未給 `opt.epsilon` 時容許值依範圍決定,算不出者改用其他容許值,缺環即拋錯,相接於一點之環分開(R-EPS);布林運算之結果沒有面積時回 `[]`、`noise` 太小時回固定訊息(R-EMPTY);`scale`、`ls`、`noise` 之無效值取預設,`convertCoordinate` 對無法辨認之名稱拋固定訊息(R-NUM、R-MSG).逐項之改前、改後與使用端作法見 README〈Breaking changes〉 | 外部審查之發現(排程第 1880 項)與排程第 463 項;原則 14 不留舊行為相容 |
 | 晚於 1.1.83(2026-12-27) | `calcContours`:無法計算者一律回 `{ err }`(改前裁切多邊形含空環或非有效數字、門檻值全高於資料、點構不成三角形者拋錯);`thresholds` 自動排序去重,含非有效數字者視為未給;梯度無法內插者用預設色(R-CT1) | 失敗之表達統一;未排序之門檻值原會少掉數層而無訊息 |
 | 下一版(gs951,2026-12-06) | 數值入口改以有效數字判定(R-NUM);`interp2Grid` 遮罩格為 null、zmin／zmax 只取有效值、間距須大於 0(R-IDX、R-GRID);`interp2Raster` `dxAgr` 預設改 `dx×2`;`calcDelaunay` 列全部三角形、`calcVoronoi` 不因無區塊中斷;`aggregatePoints` 略過無效點;`convertCoordinate` 只收長度 2 之有效數字陣列;錯誤訊息改固定詞彙不含值(R-MSG);部分函數之 opt 只讀自有屬性(R-OPT);(gs951b)`calcVoronoi` 之 `polygons` 無區塊點以 `[]` 佔位而恆對應有效點(R-IDX);`funKriging` 回 `{ err }` 時改以固定訊息 reject(R-MSG).逐項見 README〈Breaking changes〉 | 排程第 951 項(wr1206 盤查);原則 14 不留舊行為相容 |
 | 下一版(gi1216,2026-12-21) | 全部公開函數之 opt 讀取改經 `getOptReader`(R-OPT):非一般物件之 opt(陣列、函數、類別實例、`Map`、`Object.create(proto)`、已撤銷之 Proxy)視為未給而各鍵取預設,繼承鍵不再被讀;讀取拋錯之鍵取預設而不中止呼叫(`interp1`／`interp2` 原以 `String(拋出值)` reject);`writeTiff` 之 `typeModel`／`typeGeoKey` 為嚴格鍵(`typeModel: null` 視為未給,非一般物件之 opt 以 `invalid opt: must be a readable object` 拒絕);`interp2Kriging` 不再把 `keyInd`／`returnObjArray` 轉傳給點轉換(原 `returnObjArray: false` 使呼叫拋 `invalid nx`);`interp2NaturalNeighbor` 回呼拋錯不再 `console.log(err)`,改記為 `callbackThrew` 彙總警告(R-MSG).有效輸入之值不變(新舊對拍見 state).逐項見 README〈Breaking changes〉 | gi1216 派工(跨套件規格〈輸入參數之檢測機制〉V4、V11、V20);原則 14 不留舊行為相容 |
@@ -77,4 +79,10 @@
 | L7(`msg.funInv`,已修) | `test/unit-interp2NaturalNeighborFunInv.test.mjs` | `npx mocha --no-parallel test/unit-interp2NaturalNeighborFunInv.test.mjs --timeout 180000`;`W_GIS_SRC_DIR=<src 資料夾>` 可對照修前碼或變異碼 |
 | R-NUM、R-IDX、R-GRID、R-MSG、R-OPT(gs951) | `test/unit-entryGuards.test.mjs`(工具:`test/tools/runCall.mjs`)、`test/calcDelaunay.test.mjs`、`test/getPointDepth.test.mjs`、`test/unit-writeTiff.test.mjs` | `npx mocha --no-parallel test/unit-entryGuards.test.mjs --timeout 180000` |
 | R-OPT(gi1216,全部公開函數之 opt 讀取;敵意 opt 矩陣;共用內部模組之分支與警告固定文字) | `test/unit-optHostile.test.mjs`(工具:`test/tools/hostileOpts.mjs`)、`test/unit-optCoreBranches.test.mjs`(box 核心、`no pgs`、重複 x 訊息、`ptsX*toArr` 各形式輸入、`getReaderHot`、`forwardAll`)、`test/unit-optWarnText.test.mjs`(工具:`test/tools/optWarnCases.mjs`、`test/tools/optWarnProbeChild.mjs`,警告固定文字,子行程執行)、`test/unit-interpModeUnify.test.mjs`、`test/unit-writeTiff.test.mjs`、`test/unit-interp2NaturalNeighborSibson.test.mjs`、`test/geojsonToMultiPolygon.test.mjs` | `npx mocha --no-parallel test/unit-optHostile.test.mjs test/unit-optCoreBranches.test.mjs test/unit-optWarnText.test.mjs --timeout 180000` |
+| R-PURE(gi1880) | `test/unit-inputFrozen.test.mjs`(工具 `test/tools/frozenCases.mjs`) | `npx mocha --no-parallel test/unit-inputFrozen.test.mjs --timeout 180000` |
+| R-GJ2(gi1880) | `test/unit-geojsonInput.test.mjs` | `npx mocha --no-parallel test/unit-geojsonInput.test.mjs --timeout 180000` |
+| R-OWNKEY、R-EMPTY(gi1880) | `test/unit-dictOwnKey.test.mjs`、`test/unit-interpOptForward.test.mjs` | `npx mocha --no-parallel test/unit-dictOwnKey.test.mjs test/unit-interpOptForward.test.mjs --timeout 180000` |
+| R-OPT 之轉傳與不生效選項之提示(gi1880) | `test/unit-interpOptForward.test.mjs` | `npx mocha --no-parallel test/unit-interpOptForward.test.mjs --timeout 180000` |
+| R-EPS(gi1880) | `test/unit-polyBoolEpsilon.test.mjs` | `npx mocha --no-parallel test/unit-polyBoolEpsilon.test.mjs --timeout 180000` |
+| R-DOC(gi1880) | `test/unit-docsMatch.test.mjs`(工具 `test/tools/docParams.mjs`) | `npx mocha --no-parallel test/unit-docsMatch.test.mjs --timeout 180000` |
 | 全部 | — | `npm test` |

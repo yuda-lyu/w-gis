@@ -25,19 +25,19 @@ import { GaussianProcess, Exponential, SquaredExp } from './kriging-friedrich/in
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/interp2Kriging.test.mjs Github}
  * @memberOf w-gis
- * @param {Array} psSrc 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列；x、y、z非有效數字(含Infinity、'0x10')之點略過，內插值非有限數時z為null
+ * @param {Array} psSrc 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列；x、y、z非有效數字(含Infinity、'0x10')之點略過，內插值非有限數時z為null。只有1個有效點時，opt.method為'invall'者因半變異圖至少須2點而回傳錯誤訊息物件，為'friedrich'者各內插點皆為該點之值；只有2個有效點或全部有效點同座標時，為'invall'者可能無法擬合而使原始點以外之內插點z為null
  * @param {Array|Object} psTar 輸入二維座標點陣列或點物件，為[{x:x1,y:y1},{x:x2,y:y2},...]點物件之陣列，或{x:x1,y:y1}點物件
  * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件之x欄位字串，為座標，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y欄位字串，為座標，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z欄位字串，為觀測值，預設'z'
- * @param {Number} [opt.scale=1] 輸入正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，預設1
+ * @param {Number} [opt.scale=1] 輸入正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，須大於0，預設1
  * @param {String} [opt.method='friedrich'] 輸入後端引擎字串，可選'friedrich'(Gaussian Process Regression，核函數，kriging-friedrich)、'invall'(經典Ordinary Kriging，半變異圖擬合，kriging-invall/kriging.mjs)，預設'friedrich'
  * @param {String} [opt.model='exponential'] 輸入擬合模式字串，method='invall'時可選'exponential'、'gaussian'、'spherical'；method='friedrich'時'gaussian'對應SquaredExp、其餘(含spherical)對應Exponential，預設'exponential'
  * @param {Number} [opt.sigma2=0] 輸入自動擬合參數sigma2數值，僅method='invall'時有效，預設0
  * @param {Number} [opt.alpha=100] 輸入自動擬合參數alpha數值，僅method='invall'時有效，預設100
- * @param {Number} [opt.ls=0.5] 輸入friedrich核函數lengthscale數值(對應正規化後值域)，僅method='friedrich'時有效，預設0.5
- * @param {Number} [opt.noise=0.01] 輸入friedrich觀測噪音標準差(對應正規化後值域)，僅method='friedrich'時有效，預設0.01
+ * @param {Number} [opt.ls=0.5] 輸入friedrich核函數lengthscale數值(對應正規化後值域)，須大於0，僅method='friedrich'時有效，預設0.5
+ * @param {Number} [opt.noise=0.01] 輸入friedrich觀測噪音標準差(對應正規化後值域)，不可為負，為0或過小而數據點重複或過近時無法計算，回傳錯誤訊息物件，僅method='friedrich'時有效，預設0.01
  * @param {Boolean} [opt.returnWithVariogram=false] 輸入是否回傳擬合半變異數結果布林值，method='friedrich'時variogram回傳null，預設false
  * @returns {Array|Object} 回傳點物件陣列或點物件，若使用returnWithVariogram=true則回傳物件資訊，若發生錯誤則回傳錯誤訊息物件
  * @example
@@ -266,8 +266,8 @@ function interp2Kriging(psSrc, psTar, opt = {}) {
     //keyZ
     let keyZ = rdKey(rd, 'keyZ')
 
-    //scale, 非有效數字改用預設(帳本R-NUM)
-    let scale = rd.num('scale', 1, {}, 'a valid number')
+    //scale, 須大於0之有效數字, 否則改用預設(帳本R-NUM)
+    let scale = rd.num('scale', 1, { gt: 0 }, 'a positive number')
 
     //method
     let method = rd('method', 'friedrich', (v) => v === 'friedrich' || v === 'invall', `one of 'friedrich', 'invall'`, `'friedrich'`)
@@ -282,10 +282,10 @@ function interp2Kriging(psSrc, psTar, opt = {}) {
     let krigingAlpha = rd.num('alpha', 100, {}, 'a valid number')
 
     //ls, friedrich核函數lengthscale
-    let ls = rd.num('ls', 0.5, {}, 'a valid number')
+    let ls = rd.num('ls', 0.5, { gt: 0 }, 'a positive number')
 
     //noise, friedrich觀測噪音標準差
-    let noise = rd.num('noise', 0.01, {}, 'a valid number')
+    let noise = rd.num('noise', 0.01, { min: 0 }, 'a non-negative number')
 
     //returnWithVariogram
     let returnWithVariogram = rd('returnWithVariogram', false, isbol, 'a boolean', 'false')
@@ -312,6 +312,13 @@ function interp2Kriging(psSrc, psTar, opt = {}) {
         }
     }
     // console.log('ptsXYtoArr psTar', psTar)
+
+    //check, invall由各點對之距離擬合半變異圖, 只有1點時無點對而無法計算
+    if (method === 'invall' && size(psSrc) < 2) {
+        return {
+            err: `invalid psSrc: must contain at least 2 valid points when opt.method is 'invall'`
+        }
+    }
 
     //interp2Normalize
     let itnm = interp2Normalize(psSrc, { scale })
@@ -349,11 +356,20 @@ function interp2Kriging(psSrc, psTar, opt = {}) {
         }
 
         //gp, 固定kernel不做ADAM優化(資料已正規化, 固定lengthscale即合理)
-        let gp = GaussianProcess
-            .builder(inputs, outputs)
-            .setKernel(kernel)
-            .setNoise(noise)
-            .train()
+        let gp = null
+        try {
+            gp = GaussianProcess
+                .builder(inputs, outputs)
+                .setKernel(kernel)
+                .setNoise(noise)
+                .train()
+        }
+        catch (err) {
+            //共變異數矩陣非正定而無法分解: 點重複或相距遠小於lengthscale, 而noise不足以補償(帳本R-EMPTY)
+            return {
+                err: `invalid opt.noise: must be larger because points of psSrc are duplicated or too close`
+            }
+        }
 
         //predict
         predict = (nx, ny) => gp.predict([nx, ny])

@@ -1,10 +1,12 @@
 import get from 'lodash-es/get.js'
 import each from 'lodash-es/each.js'
 import isearr from 'wsemi/src/isearr.mjs'
+import isarr0 from 'wsemi/src/isarr0.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import getPointDepth from './getPointDepth.mjs'
 import { readSupposeType, readEpsilon } from './_readOpt.mjs'
 import fixCloseMultiPolygonCore from './_fixCloseMultiPolygonCore.mjs'
+import runPolyBool, { calcPolyBool } from './_runPolyBool.mjs'
 import polybooljs from 'polybooljs'
 // import * as polyclip from 'polyclip-ts'
 
@@ -19,7 +21,8 @@ import polybooljs from 'polybooljs'
  * @param {Array} pgs 輸入MultiPolygon資料陣列，為[[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]]構成之陣列
  * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.supposeType='polygons'] 輸入提取模式字串，當數據座標深度為2時，使用polygons代表每個其內多邊形為獨立polygon，若為ringStrings則表示其內多邊形為交錯的ringString(代表聯集與剔除)，預設'polygons'。注意GeoJSON之Polygon座標(第1環為外環、其後為內環)須使用ringStrings，用預設polygons會使各環成為獨立polygon而內環成為實心；讀GeoJSON時建議先以geojsonToMultiPolygon依type轉換
- * @returns {Array} 回傳MultiPolygon陣列
+ * @param {Number} [opt.epsilon] 輸入polybooljs計算容許誤差數字，為與座標同單位之絕對值，須大於0；未給或無效者依輸入多邊形之範圍決定(範圍之1e-12倍，座標值遠大於範圍時依浮點數捨入誤差放大)，故結果不因座標之單位或尺度而異
+ * @returns {Array} 回傳MultiPolygon陣列，沒有面積之多邊形不列入，全部皆無面積時為空陣列
  * @example
  *
  * let pgs
@@ -105,7 +108,7 @@ function flattenMultiPolygon(pgs, opt = {}) {
     //supposeType
     let supposeType = readSupposeType(rd)
 
-    //epsilon, 須大於0之有效數字, 否則改用預設(polybooljs以全域值保存, 無效值若直接寫入會沿用前次呼叫之值)
+    //epsilon, 須大於0之有效數字, 否則為null而依各多邊形範圍決定
     let epsilon = readEpsilon(rd)
 
     //fixCloseMultiPolygon裡面已有toMultiPolygon故不用另外呼叫處理
@@ -114,7 +117,6 @@ function flattenMultiPolygon(pgs, opt = {}) {
     pgs = fixCloseMultiPolygonCore(pgs, supposeType)
     // console.log('fixCloseMultiPolygon pgs', JSON.stringify(pgs))
 
-    polybooljs.epsilon(epsilon)
     let xorPolygon = (pgs) => {
 
         //check
@@ -122,21 +124,27 @@ function flattenMultiPolygon(pgs, opt = {}) {
             return []
         }
 
-        //xorPoly
-        let xorPoly = { regions: [pgs[0]] }
-        // console.log('pgs[0]', pgs[0])
-        for (let i = 1; i < pgs.length; i++) {
-            // console.log(`pgs[${i}]`, pgs[i])
-            xorPoly = polybooljs.xor(xorPoly, { regions: [pgs[i]] })
-        }
-
-        //geojson
-        let geojson = polybooljs.polygonToGeoJSON(xorPoly)
-        // console.log('geojson', geojson)
-
         //pgsNew
-        let pgsNew = get(geojson, 'coordinates', [])
+        let pgsNew = runPolyBool([pgs], epsilon, ([rgs]) => {
+
+            //xorPoly
+            let xorPoly = { regions: [rgs[0]] }
+            for (let i = 1; i < rgs.length; i++) {
+                xorPoly = { regions: calcPolyBool('selectXor', xorPoly.regions, [rgs[i]]) }
+            }
+
+            //geojson
+            let geojson = polybooljs.polygonToGeoJSON(xorPoly)
+            // console.log('geojson', geojson)
+
+            return get(geojson, 'coordinates', [])
+        })
         // console.log('pgsNew', pgsNew)
+
+        //check, 沒有面積之多邊形不列入(帳本R-EMPTY)
+        if (isarr0(pgsNew)) {
+            return []
+        }
 
         //d
         let d = getPointDepth(pgsNew)

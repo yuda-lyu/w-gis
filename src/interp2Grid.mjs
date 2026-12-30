@@ -9,7 +9,7 @@ import iseobj from 'wsemi/src/iseobj.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import pmSeries from 'wsemi/src/pmSeries.mjs'
 import _kriging from './interp2Kriging.mjs'
-import { forwardAll } from './_readOpt.mjs'
+import { forwardAll, warnUnknown } from './_readOpt.mjs'
 
 
 //內建interp2Kriging回{ err }之全部固定詞彙(不含輸入值, 可寫入錯誤訊息)
@@ -18,6 +18,8 @@ let KRIGING_ERRORS = [
     'psTar is not an effective object or array',
     'psSrc has no effective data',
     'psTar has no effective data',
+    `invalid psSrc: must contain at least 2 valid points when opt.method is 'invall'`,
+    `invalid opt.noise: must be larger because points of psSrc are duplicated or too close`,
 ]
 
 
@@ -26,7 +28,7 @@ let KRIGING_ERRORS = [
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/interp2Grid.test.mjs Github}
  * @memberOf w-gis
- * @param {Array} pts 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列
+ * @param {Array} pts 輸入二維座標加觀測數據點陣列，為[{x:x1,y:y1,z:z1},{x:x2,y:y2,z:z2},...]點物件之陣列；座標相同之點以最後一筆為準，須取最大或最小者用interp2Raster
  * @param {Number} xmin 輸入網格x向最小座標數字，須為有效數字(數字字串轉值使用)
  * @param {Number} xmax 輸入網格x向最大座標數字，須為有效數字且不小於xmin
  * @param {Number} dx 輸入網格x向間距數字，須大於0且足以使x座標累加前進(大於|xmin|、|xmax|較大者乘Number.EPSILON)
@@ -37,19 +39,18 @@ let KRIGING_ERRORS = [
  * @param {String} [opt.keyX='x'] 輸入點物件之x座標欄位字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y座標欄位字串，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z座標或值欄位字串，預設'z'
- * @param {String} [opt.modePick='min'] 輸入挑選方式字串，可選'min'、'max'，預設'min'
  * @param {Function} [opt.funValid=(x,y)=>{return true}] 輸入確認點座標(x,y)是否有效函數，回傳布林值，可使用Promise回傳，回傳假值之格點為遮罩格：不送入funKriging與funAdjust，grds內其值為null(returnGrid為false時不列入)，預設(x,y)=>{return true}
  * @param {Function} [opt.funKriging=interp2Kriging] 輸入克利金處理函數，預設使用內建interp2Kriging
- * @param {Number} [opt.scale=1] 輸入當funKriging使用interp2Kriging時，正規化範圍數值，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，預設1
+ * @param {Number} [opt.scale=1] 輸入當funKriging使用interp2Kriging時，正規化範圍數值，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，須大於0，預設1
  * @param {String} [opt.method='friedrich'] 輸入當funKriging使用interp2Kriging時，後端引擎字串，可選'friedrich'(Gaussian Process Regression，核函數)、'invall'(經典Ordinary Kriging，半變異圖擬合)，預設'friedrich'
  * @param {String} [opt.model='exponential'] 輸入當funKriging使用interp2Kriging時，擬合模式字串，method='invall'時可選'exponential'、'gaussian'、'spherical'；method='friedrich'時'gaussian'對應SquaredExp、其餘(含spherical)對應Exponential，預設'exponential'
  * @param {Number} [opt.sigma2=0] 輸入當funKriging使用interp2Kriging時，自動擬合參數sigma2數值，僅method='invall'時有效，預設0
  * @param {Number} [opt.alpha=100] 輸入當funKriging使用interp2Kriging時，自動擬合參數alpha數值，僅method='invall'時有效，預設100
- * @param {Number} [opt.ls=0.5] 輸入當funKriging使用interp2Kriging時，friedrich核函數lengthscale數值(對應正規化後值域)，僅method='friedrich'時有效，預設0.5
- * @param {Number} [opt.noise=0.01] 輸入當funKriging使用interp2Kriging時，friedrich觀測噪音標準差(對應正規化後值域)，僅method='friedrich'時有效，預設0.01
+ * @param {Number} [opt.ls=0.5] 輸入當funKriging使用interp2Kriging時，friedrich核函數lengthscale數值(對應正規化後值域)，須大於0，僅method='friedrich'時有效，預設0.5
+ * @param {Number} [opt.noise=0.01] 輸入當funKriging使用interp2Kriging時，friedrich觀測噪音標準差(對應正規化後值域)，不可為負，為0或過小而數據點重複或過近時無法計算，僅method='friedrich'時有效，預設0.01
  * @param {String} [opt.variogram_model] 輸入使用端自給之opt.funKriging(如w-kriging之WKriging)之變異函數模型字串，原樣轉傳，本函數與內建interp2Kriging皆不使用、不檢測，預設由該函數決定
  * @param {Number} [opt.nlags] 輸入使用端自給之opt.funKriging(如w-kriging之WKriging)之分箱數量整數，原樣轉傳，本函數與內建interp2Kriging皆不使用、不檢測，預設由該函數決定
- * @param {Function} [opt.funAdjust=(x,y,z)=>{return z}] 輸入內插後值調整函數，用於修正不合理值或做後處理，回傳布林值，可使用Promise回傳，預設(x,y,z)=>{return z}
+ * @param {Function} [opt.funAdjust=(x,y,z)=>{return z}] 輸入內插後值調整函數，用於修正不合理值或做後處理，回傳值即為該格點之值，null代表無值，可使用Promise回傳，預設(x,y,z)=>{return z}
  * @param {Boolean} [opt.returnGrid=true] 輸入是否回傳規則網格物件布林值，若false則回傳內插後點物件陣列，預設true
  * @param {Boolean} [opt.inverseKeyY=false] 輸入是否反轉y方向索引布林值，用於輸出grds之y向(列)順序，預設false
  * @returns {Object} 回傳規則網格物件，物件內grds為規則網格之二維陣列(遮罩格為null)，zmin、zmax只取有效數字之格值(null等不參與)，無任何有效值時為null；參數無效時reject，訊息為固定詞彙(例如'invalid dx: must be a positive number')，不含輸入值；funKriging回傳{ err }時reject：err為內建interp2Kriging之固定訊息者訊息為'funKriging returned an error: <err>'(例如數據點全無效時'funKriging returned an error: psSrc has no effective data')，其他err(自給funKriging者可能含資料值)訊息僅'funKriging returned an error'；兩者皆將原err置於Error之errKriging欄位
@@ -180,6 +181,18 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
     //inverseKeyY
     let inverseKeyY = rd('inverseKeyY', false, isbol, 'a boolean', 'false')
 
+    //optFwd, 其餘鍵原樣轉傳: 轉傳已讀快照之複本, 各鍵只對原opt讀過一次, 存取器不會被funKriging再觸發; opt非一般物件則無其餘鍵
+    let optFwd = forwardAll(rd, opt)
+
+    //modePick, 座標相同之點以最後一筆為準, 不挑選, 不是本函數之選項
+    warnUnknown('w-gis interp2Grid', rd, ['modePick'])
+
+    //returnWithVariogram, 使內建interp2Kriging不回傳點陣列, 故不轉傳(使用端自給之funKriging照原樣收到)
+    if (funKriging === _kriging) {
+        warnUnknown('w-gis interp2Grid', rd, ['returnWithVariogram'])
+        delete optFwd.returnWithVariogram
+    }
+
     //xnum
     let xnum = 0
     for (let x = xmin; x <= xmax; x += dx) {
@@ -233,10 +246,10 @@ async function interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, opt = {}) {
         throw new Error(`no vpts`)
     }
 
-    //funKriging, 鍵名以本函數解析後者為準(opt其餘鍵原樣轉傳: 轉傳已讀快照之複本, 各鍵只對原opt讀過一次, 存取器不會被funKriging再觸發; opt非一般物件則無其餘鍵)
+    //funKriging, 鍵名以本函數解析後者為準
     let ipts = await funKriging(pts, vpts, {
 
-        ...forwardAll(rd, opt),
+        ...optFwd,
 
         keyX,
         keyY,

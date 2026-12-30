@@ -5,6 +5,7 @@ import isearr from 'wsemi/src/isearr.mjs'
 import turf from './importTurf.mjs'
 import fixCloseMultiPolygonCore from './_fixCloseMultiPolygonCore.mjs'
 import ptXYtoObjCore from './_ptXYtoObjCore.mjs'
+import isKp from './_isKp.mjs'
 import { getReaderHot, rdKey, readDef, readToTurfMultiPolygon, readSupposeType } from './_readOpt.mjs'
 
 
@@ -14,7 +15,7 @@ import { getReaderHot, rdKey, readDef, readToTurfMultiPolygon, readSupposeType }
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/findPointInKpPolygons.test.mjs Github}
  * @memberOf w-gis
  * @param {Array|Object} p 輸入點陣列或點物件，為[x,y]或{x,y}
- * @param {Object} kpPgs 輸入多邊形字典物件，為{key1:pgs1,key2:pgs2,...keyn:pgsn}
+ * @param {Object} kpPgs 輸入多邊形字典物件，為{key1:pgs1,key2:pgs2,...keyn:pgsn}，空物件{}視為查無(回傳def)，不是一般物件者拋錯
  * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件x座標鍵字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件y座標鍵字串，預設'y'
@@ -76,7 +77,7 @@ function findPointInKpPolygons(p, kpPgs, opt = {}) {
     let y = pt.y
 
     //check
-    if (!iseobj(kpPgs)) {
+    if (!isKp(kpPgs)) {
         throw new Error(`kpPgs is not an effective object`)
     }
 

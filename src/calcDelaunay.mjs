@@ -2,7 +2,7 @@ import get from 'lodash-es/get.js'
 import size from 'lodash-es/size.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
 import isestr from 'wsemi/src/isestr.mjs'
-import isearr from 'wsemi/src/isearr.mjs'
+import isarr from 'wsemi/src/isarr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
@@ -22,7 +22,7 @@ import { Delaunay } from 'd3-delaunay'
  * @param {String} [opt.keyY='y'] 輸入點物件之y欄位字串，為座標，預設'y'
  * @param {Boolean} [opt.withFinder=false] 輸入是否多回傳查詢x,y座標所在網格函數布林值，預設false。回傳之funFindIn(p, opt)查詢最近點：p.x、p.y須為有效數字(否則拋固定訊息之錯誤)；預設回傳該點於有效點(略過無效點後，順序同輸入)中之指標，opt.returnPoint為true時回傳對應之原始點
  * @param {Boolean} [opt.withInst=false] 輸入是否多回傳D3的Delaunay建構物件布林值，預設false
- * @returns {Object} 回傳三角網格資訊物件，triangles列出全部三角形，各三角形之n0、n1、n2為有效點(略過無效點後，順序同輸入；全部點有效時即輸入指標)之指標，相異點不足3個時為空陣列；若無任何有效點則回傳錯誤訊息物件{err}
+ * @returns {Object} 回傳三角網格資訊物件，triangles列出全部三角形，各三角形之n0、n1、n2為有效點(略過無效點後，順序同輸入；全部點有效時即輸入指標)之指標，相異點不足3個時為空陣列；若無任何有效點(含points為空陣列)則回傳錯誤訊息物件{err}，points不是陣列者拋錯
  * @example
  *
  * let ps
@@ -68,8 +68,8 @@ import { Delaunay } from 'd3-delaunay'
  */
 function calcDelaunay(points, opt = {}) {
 
-    //check points
-    if (!isearr(points)) {
+    //check points, 空陣列不是錯誤, 由下方回傳錯誤訊息物件(帳本R-EMPTY)
+    if (!isarr(points)) {
         throw new Error(`no points`)
     }
 

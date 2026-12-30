@@ -1,12 +1,11 @@
-import get from 'lodash-es/get.js'
 import isarr from 'wsemi/src/isarr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isarr0 from 'wsemi/src/isarr0.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-import polybooljs from 'polybooljs'
 import { readEpsilon } from './_readOpt.mjs'
 import toPolygon from './toPolygon.mjs'
 import fixClosePolygon from './fixClosePolygon.mjs'
+import runPolyBool, { calcPolyBool } from './_runPolyBool.mjs'
 
 
 /**
@@ -17,8 +16,8 @@ import fixClosePolygon from './fixClosePolygon.mjs'
  * @param {Array} pgs1 輸入第1個Polygon資料陣列，為[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]構成之陣列
  * @param {Array} pgs2 輸入第2個Polygon資料陣列，為[ [[x11,y11],[x12,y12],...], [[x21,y21],[x22,y22],...] ]構成之陣列
  * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
- * @param {Number} [opt.epsilon=0.000000000001] 輸入 polybooljs 計算容許誤差，須大於0，無效改用預設
- * @returns {Array} 回傳Polygon陣列
+ * @param {Number} [opt.epsilon] 輸入polybooljs計算容許誤差數字，為與座標同單位之絕對值，須大於0；未給或無效者依輸入多邊形之範圍決定(範圍之1e-12倍，座標值遠大於範圍時依浮點數捨入誤差放大)，故結果不因座標之單位或尺度而異
+ * @returns {Array} 回傳Polygon陣列，兩者皆無面積時為空陣列
  * @example
  *
  * let pgs1
@@ -98,7 +97,7 @@ function unionPolygon(pgs1, pgs2, opt = {}) {
     //rd, 只讀opt之自有屬性, 每鍵只取一次(帳本R-OPT)
     let rd = getOptReader('w-gis unionPolygon', opt)
 
-    //epsilon, 須大於0之有效數字, 否則改用預設(polybooljs以全域值保存, 無效值若直接寫入會沿用前次呼叫之值)
+    //epsilon, 須大於0之有效數字, 否則為null而依多邊形範圍決定
     let epsilon = readEpsilon(rd)
 
     //toPolygon
@@ -106,15 +105,12 @@ function unionPolygon(pgs1, pgs2, opt = {}) {
     pgs2 = toPolygon(pgs2)
 
     //union
-    polybooljs.epsilon(epsilon)
-    let ints = polybooljs.union(
-        { regions: pgs1 },
-        { regions: pgs2 }
-    )
-    // console.log('ints', ints)
+    let pgs = runPolyBool([pgs1, pgs2], epsilon, ([rgs1, rgs2]) => calcPolyBool('selectUnion', rgs1, rgs2))
 
-    //pgs
-    let pgs = get(ints, 'regions', [])
+    //check, 結果沒有任何區域不是錯誤(帳本R-EMPTY)
+    if (isarr0(pgs)) {
+        return []
+    }
 
     //fixClosePolygon
     pgs = fixClosePolygon(pgs)

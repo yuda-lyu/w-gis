@@ -32,8 +32,8 @@ describe(`unit-optCoreBranches`, function() {
 
     describe(`findPointInKpBoxPolygons(box核心之判定)`, function() {
 
-        //spec: 逐點核心須先確認kpPgs為有效物件, 否則拋錯
-        for (let v of [undefined, null, {}, [], 'abc', 123]) {
+        //spec: 逐點核心須先確認kpPgs為有效物件, 否則拋錯(沒有鍵之一般物件不是錯誤, 見unit-dictOwnKey.test.mjs)
+        for (let v of [undefined, null, [], 'abc', 123]) {
             it(`should throw when kpPgs is not an effective object(${JSON.stringify(v)})`, function() {
                 assert.throws(() => findPointInKpBoxPolygons([0.5, 0.5], v), { message: 'kpPgs is not an effective object' })
             })

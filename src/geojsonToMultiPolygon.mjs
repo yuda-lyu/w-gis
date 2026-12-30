@@ -2,7 +2,7 @@ import isestr from 'wsemi/src/isestr.mjs'
 import isarr from 'wsemi/src/isarr.mjs'
 import isobj from 'wsemi/src/isobj.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-import JSON5 from 'json5'
+import parseGeojson from './_parseGeojson.mjs'
 
 
 let nonArealTypes = ['Point', 'MultiPoint', 'LineString', 'MultiLineString']
@@ -92,7 +92,7 @@ let cpPolygon = (pg, where) => {
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/geojsonToMultiPolygon.test.mjs Github}
  * @memberOf w-gis
- * @param {Object|String} geojson 輸入GeoJSON物件或其JSON字串(可含JSON5寫法)，可為FeatureCollection、Feature、Polygon、MultiPolygon、GeometryCollection，必給，無效(非物件、字串無法解析、type不支援、座標結構不符)時拋錯，錯誤訊息只指出位置與應有種類，不含輸入值
+ * @param {Object|String} geojson 輸入GeoJSON物件或其JSON字串(可含JSON5寫法，開頭可有BOM)，可為FeatureCollection、Feature、Polygon、MultiPolygon、GeometryCollection，必給，無效(非物件、字串無法解析、type不支援、座標結構不符)時拋錯，錯誤訊息只指出位置與應有種類，不含輸入值
  * @param {Object} [opt={}] 輸入設定物件，須為一般物件(原型為Object.prototype或null，不讀Symbol.toStringTag)，非一般物件(陣列、函數、Date、Map、類別實例等)或無法判定(已撤銷之Proxy)者整份視為未給；只讀自有屬性且每鍵只讀一次，各鍵之值非預期或讀取拋錯者視為該鍵未給，預設{}
  * @param {String} [opt.nonAreal='throw'] 輸入遇點或線類幾何(Point、MultiPoint、LineString、MultiLineString)之處置字串，'throw'為拋錯，'skip'為略過，其他值視為未給，預設'throw'
  * @param {Boolean} [opt.debug=false] 輸入opt.nonAreal之值非預期或讀取拋錯而改用預設時是否輸出警告布林值(固定詞彙、不含輸入值與讀取時之錯誤內容，同一鍵每個行程只警告一次)，須恰為true才生效，其他值視為false，預設false
@@ -149,14 +149,9 @@ function geojsonToMultiPolygon(geojson, opt = {}) {
     //nonAreal
     let nonAreal = rd('nonAreal', 'throw', (v) => v === 'throw' || v === 'skip', `one of 'throw', 'skip'`, `'throw'`)
 
-    //geojson為字串時解析, 與getBoxFromGeojson、getKpFeatureFromGeojson同用JSON5解析(wsemi j2o只收嚴格JSON, 且失敗時回{}而無法與合法之{}區分)
+    //geojson為字串時解析, 與其他收GeoJSON字串之函數共用同一解析(帳本R-GJ2), 無法解析時拋固定訊息
     if (isestr(geojson)) {
-        try {
-            geojson = JSON5.parse(geojson)
-        }
-        catch (err) {
-            fail('invalid geojson: must be a valid JSON text')
-        }
+        geojson = parseGeojson(geojson)
     }
 
     //check

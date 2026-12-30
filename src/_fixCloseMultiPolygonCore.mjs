@@ -25,6 +25,7 @@ function fixCloseMultiPolygonCore(pgs, supposeType) {
             let rs0 = rs[i0]
             let rs1 = rs[i1]
             if (!isEqual(rs0, rs1)) {
+                rs = rs.slice() //只複製須補首點之環, 不改寫輸入(帳本R-PURE)
                 rs.push(rs0)
             }
             return rs

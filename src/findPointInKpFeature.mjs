@@ -3,6 +3,7 @@ import isestr from 'wsemi/src/isestr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import turf from './importTurf.mjs'
 import ptXYtoObjCore from './_ptXYtoObjCore.mjs'
+import isKp from './_isKp.mjs'
 import { getReaderHot, rdKey, readDef } from './_readOpt.mjs'
 
 
@@ -14,7 +15,7 @@ import { getReaderHot, rdKey, readDef } from './_readOpt.mjs'
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/findPointInKpFeature.test.mjs Github}
  * @memberOf w-gis
  * @param {Array|Object} p 輸入點陣列或點物件，為[x,y]或{x,y}
- * @param {Object} kpFt 輸入字典物件，為{key1:ft1,key2:ft2,...keyn:ftn}
+ * @param {Object} kpFt 輸入字典物件，為{key1:ft1,key2:ft2,...keyn:ftn}，空物件{}視為查無(回傳def)，不是一般物件者拋錯
  * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件x座標鍵字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件y座標鍵字串，預設'y'
@@ -136,7 +137,7 @@ function findPointInKpFeature(p, kpFt, opt = {}) {
     let y = pt.y
 
     //check
-    if (!iseobj(kpFt)) {
+    if (!isKp(kpFt)) {
         throw new Error(`kpFt is not an effective object`)
     }
 

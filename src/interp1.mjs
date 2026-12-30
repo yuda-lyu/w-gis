@@ -75,16 +75,16 @@ function getPtsX(ps, keyX) {
  * Infinity、-Infinity、NaN、'Infinity'、'0x10'、'0b11'、'0o7'、'1e400'(超出範圍)、'1e-400'(下溢)、包裝物件new Number(1)、布林、null、非數字字串皆為無效值。
  *
  * 無效值之處置：
- * 1. 數據點(ps)之x或y任一為無效值者，該點略過、不參與內插；若無任何有效數據點，失敗，訊息為'psSrc has no effective data'。
- * 2. 內插點(x)為單值但無效(含Infinity、'0x10')，失敗，訊息為'psTar is not a number or an effective object or array'。
- * 3. 內插點(x)為物件或陣列時，無效之內插點略過、不輸出於結果，結果只含有效內插點(依輸入順序)，每點為{ [keyX]: 有效數字, [keyY]: 內插值或null }；若無任何有效內插點，失敗，訊息為'psTar has no effective data'。
+ * 1. 數據點(psSrc)之x或y任一為無效值者，該點略過、不參與內插；若無任何有效數據點，失敗，訊息為'psSrc has no effective data'。
+ * 2. 內插點(psTar)為單值但無效(含Infinity、'0x10')，失敗，訊息為'psTar is not a number or an effective object or array'。
+ * 3. 內插點(psTar)為物件或陣列時，無效之內插點略過、不輸出於結果，結果只含有效內插點(依輸入順序)，每點為{ [keyX]: 有效數字, [keyY]: 內插值或null }；若無任何有效內插點，失敗，訊息為'psTar has no effective data'。
  * 4. 本函數只把有效數字(原始型別number且為有限數)交給wsemi interp1，內插點亦以純數字陣列交付，故wsemi對無效值之處置不影響本函數之結果與回傳形狀。
- * 5. 失敗之表示(兩種模式共用同一份檢測，訊息相同)：非同步模式(預設)reject上述訊息字串；useSync=true時拋出Error，其message等於同一字串；皆不再回傳{ err }。ps非有效陣列時訊息為'psSrc is not an effective array'，另有整組性之錯誤(例如wsemi對整組數據回報之{ err })亦同此表示，執行中例外之訊息為其toString結果(例如'TypeError: ...')。有效內插點但落在數據範圍外或無法內插者不是失敗，該點內插值為null。計算溢位(結果非有限數)者該點亦為null，不是失敗：linear先將x差與y相乘、相加後再除以區段之x差，相乘或相加之絕對值超過約1.8e308即溢位，此時真值可為有限數，內插點恰等於數據點之x時亦同；stairs與blocks直接取數據點之y，不因y之大小溢位。數據點之x差或相鄰兩x之和本身超過約1.8e308者不在此保證內(linear可能得0，stairs可能取到相鄰之階)。
+ * 5. 失敗之表示(兩種模式共用同一份檢測，訊息相同)：非同步模式(預設)reject上述訊息字串；useSync=true時拋出Error，其message等於同一字串；皆不再回傳{ err }。psSrc非有效陣列時訊息為'psSrc is not an effective array'，另有整組性之錯誤(例如wsemi對整組數據回報之{ err })亦同此表示，執行中例外之訊息為其toString結果(例如'TypeError: ...')。有效內插點但落在數據範圍外或無法內插者不是失敗，該點內插值為null。計算溢位(結果非有限數)者該點亦為null，不是失敗：linear先將x差與y相乘、相加後再除以區段之x差，相乘或相加之絕對值超過約1.8e308即溢位，此時真值可為有限數，內插點恰等於數據點之x時亦同；stairs與blocks直接取數據點之y，不因y之大小溢位。數據點之x差或相鄰兩x之和本身超過約1.8e308者不在此保證內(linear可能得0，stairs可能取到相鄰之階)。
  * 6. 數據點可有相同之x(依x排序後相鄰，同x者保持輸入順序)：linear於該x之左側取該組第1個y、右側取末個y，內插點恰等於該x時取第1個y(該組位於起點時為null)；blocks於該x取該組第1個y(位於起點時取第2個y)；stairs於該x取該組第1個y。
  *
  * @memberOf w-gis
- * @param {Array} ps 輸入一維數據，格式可支援兩種，第一種各點為陣列[[x1,y1],[x2,y2],...]，例如[[0.1,5],[0.2,12],...]，第二種各點為物件，屬性至少要有x與y，格式為[{x:x1,y:y1},{x:x2,y:y2},...]，例如[{x:0.1,y:5},{x:0.2,y:12},...]，key值x與y可由opt更換，x與y須為有效數字，無效點略過
- * @param {Number|Object|Array} x 輸入要內插點的x值，可為有效數字，或物件{x}(key值可由opt更換)，或其陣列，例如283、{x:283}、[{x:243},{x:283}]、[243,283]、[[243],[283]]，無效值之處置詳見上述說明
+ * @param {Array} psSrc 輸入一維數據，格式可支援兩種，第一種各點為陣列[[x1,y1],[x2,y2],...]，例如[[0.1,5],[0.2,12],...]，第二種各點為物件，屬性至少要有x與y，格式為[{x:x1,y:y1},{x:x2,y:y2},...]，例如[{x:0.1,y:5},{x:0.2,y:12},...]，key值x與y可由opt更換，x與y須為有效數字，無效點略過
+ * @param {Number|Object|Array} psTar 輸入要內插點的x值，可為有效數字，或物件{x}(key值可由opt更換)，或其陣列，例如283、{x:283}、[{x:243},{x:283}]、[243,283]、[[243],[283]]，無效值之處置詳見上述說明
  * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.method='linear'] 輸入內插方法，可選'linear'、'stairs'、'blocks'，其餘視為未給，預設'linear'
  * @param {String} [opt.keyX='x'] 輸入若數據為物件陣列，取物件x值時的key字串，預設為'x'

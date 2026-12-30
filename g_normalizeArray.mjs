@@ -35,6 +35,7 @@ console.log(r)
 //     min: 21,
 //     max: 1151,
 //     range: 1130,
+//     mid: 586,
 //     avg: 596.2
 //   },
 //   {
@@ -53,6 +54,7 @@ console.log(r)
 //     min: 3,
 //     max: 371,
 //     range: 368,
+//     mid: 187,
 //     avg: 226.8
 //   },
 //   {
@@ -71,6 +73,7 @@ console.log(r)
 //     min: 22,
 //     max: 249,
 //     range: 227,
+//     mid: 135.5,
 //     avg: 119.8
 //   }
 // ]
@@ -99,6 +102,7 @@ console.log(r)
 //   min: 21,
 //   max: 1151,
 //   range: 1130,
+//   mid: 586,
 //   avg: 596.2
 // }
 
@@ -122,6 +126,7 @@ console.log(r)
 //     min: 21,
 //     max: 1151,
 //     range: 1130,
+//     mid: 586,
 //     avg: 596.2
 //   },
 //   {
@@ -140,6 +145,7 @@ console.log(r)
 //     min: 3,
 //     max: 371,
 //     range: 368,
+//     mid: 187,
 //     avg: 226.8
 //   },
 //   {
@@ -158,6 +164,7 @@ console.log(r)
 //     min: 22,
 //     max: 249,
 //     range: 227,
+//     mid: 135.5,
 //     avg: 119.8
 //   }
 // ]

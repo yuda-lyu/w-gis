@@ -31,5 +31,10 @@ console.log(r)
 //   { x: 21, y: 325, ind: 2 }
 // ]
 
+ps = [{ x: 243, y: 206 }, { x: 233, y: 'abc' }, { x: 21, y: 325 }]
+r = ptsXYtoArr(ps, { returnObjArray: false })
+console.log(r)
+// => [ [ 243, 206, 0 ], [ 21, 325, 2 ] ] //各點之末元素為原始索引, 第2點無效故略過
+
 
 //node g_ptsXYtoArr.mjs

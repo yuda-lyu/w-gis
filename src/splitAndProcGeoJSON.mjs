@@ -4,11 +4,12 @@ import map from 'lodash-es/map.js'
 import isEqual from 'lodash-es/isEqual.js'
 import size from 'lodash-es/size.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
+import isarr from 'wsemi/src/isarr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isobj from 'wsemi/src/isobj.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
-import isestr from 'wsemi/src/isestr.mjs'
-import j2o from 'wsemi/src/j2o.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import parseGeojson from './_parseGeojson.mjs'
 import flattenMultiPolygon from './flattenMultiPolygon.mjs'
 
 
@@ -165,6 +166,7 @@ function classifyFeature(feature, result) {
  *   5. 空輸入 / 無效輸入回傳空的分類結果
  *
  * @param {Object|String|null} geoIn 輸入 GeoJSON 資料，可為 FeatureCollection、Feature、裸 Geometry 物件或 JSON 字串
+ * @param {Function} [warnText] 輸入字串無法解析時之通知函數
  * @returns {Object} 回傳分類結果物件，結構為 { points: FeatureCollection, lines: FeatureCollection, polygons: FeatureCollection }
  *
  * @example
@@ -184,7 +186,7 @@ function classifyFeature(feature, result) {
  * console.log(result.polygons.features.length) // 1
  *
  */
-function splitGeoJSON(geoIn) {
+function splitGeoJSON(geoIn, warnText) {
 
     // 建立空的分類結果
     let result = createEmptyResult()
@@ -195,12 +197,14 @@ function splitGeoJSON(geoIn) {
     }
 
     // 支援 JSON 字串輸入
-    if (isestr(geoIn)) {
-        let r = j2o(geoIn, { returnWithStateAndMsg: true })
-        if (r.state === 'error') {
+    if (typeof geoIn === 'string') {
+        try {
+            geoIn = parseGeojson(geoIn)
+        }
+        catch (err) {
+            warnText()
             return result
         }
-        geoIn = r.msg
     }
 
     // 非物件直接回傳空結果
@@ -370,6 +374,42 @@ function procSpecPolygon(polygonsFC) {
 
 
 /**
+ * 取 ring 之帶號面積（逆時針為正），只用各位置前兩個數值，相對於首點計算以減少捨入誤差
+ *
+ * @param {Array} ring 輸入 ring 座標陣列
+ * @returns {Number} 回傳帶號面積，座標無效者為 NaN
+ */
+function getSignedArea(ring) {
+    let [x0, y0] = ring[0]
+    let a = 0
+    for (let i = 0; i < ring.length - 1; i++) {
+        let [x1, y1] = ring[i]
+        let [x2, y2] = ring[i + 1]
+        a += (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+    }
+    return a / 2
+}
+
+
+/**
+ * 修正 Polygon 各 ring 之方向，第 1 環為逆時針、其餘為順時針（RFC 7946），反轉時各位置整組保留（含高程）
+ *
+ * @param {Array} coordinates Polygon 的 coordinates（二維陣列，每個元素為一個 ring）
+ * @returns {Array} 回傳已修正方向的 coordinates，面積為 0 或座標無效之 ring 不變
+ */
+function orientPolygonCoords(coordinates) {
+    return map(coordinates, (ring, ind) => {
+        if (!isearr(ring) || !ring.every(isarr)) {
+            return ring
+        }
+        let a = getSignedArea(ring)
+        let needReverse = ind === 0 ? a < 0 : a > 0
+        return needReverse ? [...ring].reverse() : ring
+    })
+}
+
+
+/**
  * 處理單一 Polygon 的 coordinates
  *
  * @param {Array} coordinates Polygon 的 coordinates（二維陣列，每個元素為一個 ring）
@@ -387,6 +427,11 @@ function processPolygonCoords(coordinates) {
         return { type: 'Polygon', coordinates }
     }
 
+    // 任一位置多於 2 個數值（含高程）者只修正環方向：多層環之合併運算只保留 x、y，會遺失高程
+    if (coordinates.some((ring) => isarr(ring) && ring.some((p) => isarr(p) && p.length > 2))) {
+        return { type: 'Polygon', coordinates: orientPolygonCoords(coordinates) }
+    }
+
     // 使用 flattenMultiPolygon 處理
     // GeoJSON Polygon 之 coordinates 第1環為外環、其後為內環（亦可能為多層套疊，Leaflet evenodd 風格），
     // 不論環數一律使用 ringStrings 模式讓 polybooljs 做 XOR 運算（用 polygons 會使各環成為獨立 polygon 而內環成為實心）
@@ -397,20 +442,16 @@ function processPolygonCoords(coordinates) {
         pgsResult = flattenMultiPolygon(coordinates, { supposeType })
     }
     catch (e) {
-        // fallback：若 flattenMultiPolygon 失敗，原樣回傳
-        return { type: 'Polygon', coordinates }
+        // fallback：若 flattenMultiPolygon 失敗，只修正環方向
+        return { type: 'Polygon', coordinates: orientPolygonCoords(coordinates) }
     }
 
-    // flattenMultiPolygon 回傳的是 MultiPolygon coordinates（depth=3）
+    // flattenMultiPolygon 回傳的是 MultiPolygon coordinates（depth=3），沒有面積（各點共線、兩環相同等）時為空陣列，只修正環方向
     if (!isearr(pgsResult)) {
-        return { type: 'Polygon', coordinates }
+        return { type: 'Polygon', coordinates: orientPolygonCoords(coordinates) }
     }
 
-    let pgCount = size(pgsResult)
-    if (pgCount === 0) {
-        return { type: 'Polygon', coordinates }
-    }
-    else if (pgCount === 1) {
+    if (size(pgsResult) === 1) {
         return { type: 'Polygon', coordinates: pgsResult[0] }
     }
     else {
@@ -428,9 +469,13 @@ function processPolygonCoords(coordinates) {
  *   2. procSpecPolygon：將 polygons 中含有多層套疊 ring 的 Polygon/MultiPolygon
  *      轉換為符合 RFC 7946 規範的標準格式，確保 winding order 正確
  *
+ * 含高程之 Polygon（任一位置多於 2 個數值）不做多層套疊 ring 之合併重整，只修正各 ring 之方向
+ * （第 1 環為逆時針、其餘為順時針），各位置之高程不變；故多層套疊而含高程者，第 3 層起不會成為獨立 polygon。
+ *
  * 此函數設計為方便日後 MapLibre GL JS 渲染使用的一站式前處理函數。
  *
- * @param {Object|String|null} geoIn 輸入 GeoJSON 資料，可為 FeatureCollection、Feature、裸 Geometry 物件或 JSON 字串
+ * @param {Object|String|null} geoIn 輸入 GeoJSON 資料，可為 FeatureCollection、Feature、裸 Geometry 物件或 JSON 字串（可含 JSON5 寫法，開頭可有 BOM），無法解析或無效者回傳空的分類結果而不拋錯
+ * @param {Object} [opt={}] 輸入設定物件，本函數只有共通選項：opt.debug 為 true 時，geoIn 為無法解析之字串者輸出警告，預設 {}
  * @returns {Object} 回傳分類結果物件，結構為 { points: FeatureCollection, lines: FeatureCollection, polygons: FeatureCollection }
  *
  * @example
@@ -460,10 +505,15 @@ function processPolygonCoords(coordinates) {
  * console.log(result.polygons.features.length) // 1（polygon 已被處理為 MultiPolygon）
  *
  */
-function splitAndProcGeoJSON(geoIn) {
+function splitAndProcGeoJSON(geoIn, opt = {}) {
+
+    // rd, 本函數無其他選項, 只讀 opt.debug 與 opt.funLog（帳本 R-OPT）
+    let rd = getOptReader('w-gis splitAndProcGeoJSON', opt, { known: [], names: { geoIn: 'geoIn' } })
 
     // 步驟一：使用 splitGeoJSON 拆分幾何類型
-    let splitted = splitGeoJSON(geoIn)
+    let splitted = splitGeoJSON(geoIn, () => {
+        rd.warn('geoIn', 'a valid JSON text')
+    })
 
     // 步驟二：使用 procSpecPolygon 處理 polygon 數據
     let processedPolygons = procSpecPolygon(splitted.polygons)

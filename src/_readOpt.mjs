@@ -1,5 +1,6 @@
 import isestr from 'wsemi/src/isestr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
@@ -65,15 +66,28 @@ function forwardAll(rd, opt) {
 }
 
 
+//warnUnknown, 會把opt轉傳給下層之函數, 其下層可讀之鍵無法逐一宣告(不可用ropt.known), 故只對指定之鍵提示不生效: 只於opt.debug為true且有給該鍵時輸出
+function warnUnknown(tag, rd, keys) {
+    if (!rd.debug) {
+        return
+    }
+    let ks = keys.filter((k) => rd.status(k) !== 'absent')
+    if (ks.length > 0) {
+        getOptReader(tag, rd.pick([...ks, 'debug', 'funLog']), { known: [] })
+    }
+}
+
+
 //readSupposeType, 讀取opt.supposeType: 'polygons'或'ringStrings', 其餘(含未給)為'polygons'
 function readSupposeType(rd) {
     return rd('supposeType', 'polygons', isSupposeType, DESC_SUPPOSE_TYPE, `'polygons'`)
 }
 
 
-//readEpsilon, 讀取opt.epsilon: 須為大於0之有效數字(含數字字串, 取轉換值), 否則改用預設(polybooljs以全域值保存, 無效值若直接寫入會沿用前次呼叫之值)
+//readEpsilon, 讀取opt.epsilon: 須為大於0之有效數字(含數字字串, 取轉換值), 否則為null, 由_runPolyBool依多邊形範圍決定(帳本R-EPS), 警告以文字說明而不寫null
 function readEpsilon(rd) {
-    return rd.num('epsilon', 0.000000000001, { gt: 0 }, 'a positive number')
+    let epsilon = rd('epsilon', null, (v) => isenum(v, { gt: 0 }), 'a positive number', 'the value derived from the extent of the polygons')
+    return epsilon === null ? null : Number(epsilon)
 }
 
 
@@ -117,4 +131,4 @@ function rdKey(rd, name) {
 }
 
 
-export { getReaderHot, forwardAll, readSupposeType, readEpsilon, readToTurfMultiPolygon, readReturnObjArray, readDef, readUnits, rdKey }
+export { getReaderHot, forwardAll, warnUnknown, readSupposeType, readEpsilon, readToTurfMultiPolygon, readReturnObjArray, readDef, readUnits, rdKey }

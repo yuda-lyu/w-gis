@@ -2,7 +2,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
 import interp2NaturalNeighbor from './interp2NaturalNeighbor.mjs'
 import interp2Kriging from './interp2Kriging.mjs'
 import runByMode, { readUseSync } from './_runByMode.mjs'
-import { forwardAll } from './_readOpt.mjs'
+import { forwardAll, warnUnknown } from './_readOpt.mjs'
 
 
 /**
@@ -26,15 +26,17 @@ import { forwardAll } from './_readOpt.mjs'
  * @param {String} [opt.keyX='x'] 輸入點物件之x座標欄位字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y座標欄位字串，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z座標或值欄位字串，預設'z'
- * @param {Number} [opt.scale=1] 輸入正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，預設1
- * @param {String} [opt.method='naturalNeighbor'] 輸入內插方法字串，可選'naturalNeighbor'、'kriging'，預設'naturalNeighbor'；method='kriging'時呼叫interp2Kriging並固定使用其friedrich引擎(經interp2無法選用invall引擎)
+ * @param {Number} [opt.scale=1] 輸入正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，須大於0，預設1
+ * @param {String} [opt.method='naturalNeighbor'] 輸入內插方法字串，可選'naturalNeighbor'、'kriging'，預設'naturalNeighbor'；method='kriging'時呼叫interp2Kriging並固定使用其friedrich引擎(經interp2無法選用invall引擎)，且只回傳內插點，不提供interp2Kriging之returnWithVariogram選項(給予者不生效)
  * @param {String} [opt.model='exponential'] 輸入若method='kriging'時之核函數對應模式字串，'gaussian'對應SquaredExp、其餘(含'exponential'、'spherical')對應Exponential，預設'exponential'
- * @param {Number} [opt.ls=0.5] 輸入若method='kriging'時之friedrich核函數lengthscale數值(對應正規化後值域)，預設0.5
- * @param {Number} [opt.noise=0.01] 輸入若method='kriging'時之friedrich觀測噪音標準差(對應正規化後值域)，預設0.01
+ * @param {Number} [opt.ls=0.5] 輸入若method='kriging'時之friedrich核函數lengthscale數值(對應正規化後值域)，須大於0，預設0.5
+ * @param {Number} [opt.noise=0.01] 輸入若method='kriging'時之friedrich觀測噪音標準差(對應正規化後值域)，不可為負，為0或過小而數據點重複或過近時無法計算，預設0.01
  * @param {Number} [opt.sigma2=0] (僅舊invall引擎之半變異圖擬合參數，因interp2之kriging固定走friedrich故不生效) 輸入自動擬合參數sigma2數值，預設0
  * @param {Number} [opt.alpha=100] (僅舊invall引擎之半變異圖擬合參數，因interp2之kriging固定走friedrich故不生效) 輸入自動擬合參數alpha數值，預設100
- * @param {Boolean} [opt.returnWithVariogram=false] (僅舊invall引擎參數，因interp2之kriging固定走friedrich故不生效，friedrich無半變異圖) 輸入是否回傳擬合半變異數結果布林值，預設false
  * @param {Boolean} [opt.limitInsideHull=true] 輸入若method='naturalNeighbor'時，是否只內插位於原始點凸包內(含邊界)之內插點布林值，true代表凸包外之內插點z為null，false代表凸包外之內插點投影至最近凸包邊並以該邊兩端點線性內插(屬外推，不受正規化正方形限制)，僅收true與false，其他值視為未給，method='kriging'時無效，預設true
+ * @param {Function} [opt.funInterpFragment=null] 輸入若method='naturalNeighbor'時，各原始點貢獻之回呼函數，詳見interp2NaturalNeighbor，預設null
+ * @param {Function} [opt.funInterpFragments=null] 輸入若method='naturalNeighbor'時，內插點之回呼函數，詳見interp2NaturalNeighbor，預設null
+ * @param {Function} [opt.funInterpError=null] 輸入若method='naturalNeighbor'時，內插點無法內插之回呼函數，詳見interp2NaturalNeighbor，預設null
  * @param {Boolean} [opt.useSync=false] 輸入是否使用同步模式布林值，給了而非布林值(例如'true'、1、null)或讀取拋錯者視為未給，取預設false
  * @returns {Promise|Array|Object} 非同步模式(預設)回傳Promise，resolve為點物件陣列或點物件，失敗時reject訊息字串；useSync=true時直接回傳同一點物件陣列或點物件(不是Promise)，失敗時拋出Error，其message等於非同步reject之字串；兩種模式皆不回傳{ err }，失敗之說明詳見上述失敗之表示
  * @example
@@ -168,8 +170,12 @@ function interp2Core(psSrc, psTar, rd, opt) {
     //method
     let method = rd('method', 'naturalNeighbor', (v) => v === 'naturalNeighbor' || v === 'kriging', `one of 'naturalNeighbor', 'kriging'`, `'naturalNeighbor'`)
 
+    //returnWithVariogram, 本函數不回傳半變異圖, 不是本函數之選項
+    warnUnknown('w-gis interp2', rd, ['returnWithVariogram'])
+
     //optFwd, 轉傳給內插函數之opt為已讀快照之複本(各鍵只對原opt讀過一次, 存取器不會被內插函數再觸發; 內插函數各自檢測所讀之鍵)
-    let optFwd = forwardAll(rd, opt)
+    //method於interp2Kriging為引擎名稱而與本函數同名異義, returnWithVariogram會改變回傳之形狀, 兩者皆不轉傳(帳本R-OPT)
+    let { method: _method, returnWithVariogram: _returnWithVariogram, ...optFwd } = forwardAll(rd, opt)
 
     let r = null
     if (method === 'naturalNeighbor') {

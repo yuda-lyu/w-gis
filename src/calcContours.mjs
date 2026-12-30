@@ -124,6 +124,7 @@ function getContours(pts, thresholds) {
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/calcContours.test.mjs Github}
  * @memberOf w-gis
  * @param {Array} points 輸入點陣列，各點可為[{x:x1,y:y1},{x:x2,y:y2},...]物件型態，或可為[[x1,y1],[x2,y2],...]陣列型態
+ * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyX='x'] 輸入點物件之x座標欄位字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y座標欄位字串，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z座標或值欄位字串，預設'z'
@@ -135,14 +136,17 @@ function getContours(pts, thresholds) {
  * @param {Object} [opt.kpGradientColor={0: 'rgb(255, 255, 255)',0.2: 'rgb(254, 178, 76)',0.4: 'rgb(252, 78, 42)',0.6: 'rgb(220, 58, 38)',0.8: 'rgb(200, 40, 23)',1: 'rgb(180, 30, 60)'}] 輸入內插顏色用梯度物件，預設{0: 'rgb(255, 255, 255)',0.2: 'rgb(254, 178, 76)',0.4: 'rgb(252, 78, 42)',0.6: 'rgb(220, 58, 38)',0.8: 'rgb(200, 40, 23)',1: 'rgb(180, 30, 60)'}
  * @param {Function} [opt.funGetFillColor=null] 輸入內插面顏色用函數，輸入為(k,n)，分別代表當前等值線指標與最大指標(也就是等值線數-1)，不提供函數時使用預設kpGradientColor進行內插，預設null
  * @param {Number} [opt.fillOpacity=0.2] 輸入面顏色透明度數字，0至1，0為有效值，超出範圍或非有效數字改用預設0.2
- * @param {Number} [opt.lineColor=''] 輸入線顏色字串，若有funGetLineColor則優先使用，若無則預設使用面顏色，預設''
+ * @param {String} [opt.lineColor=''] 輸入線顏色字串，若有funGetLineColor則優先使用，若無則預設使用面顏色，預設''
  * @param {Function} [opt.funGetLineColor=null] 輸入內插線顏色用函數，若有給予則覆蓋lineColor，輸入為(k,n)，分別代表當前等值線指標與最大指標(也就是等值線數-1)，不提供函數時使用預設為面顏色，預設null
  * @param {Number} [opt.lineOpacity=1] 輸入線顏色透明度數字，0至1，0為有效值，超出範圍或非有效數字改用預設1
  * @param {Number} [opt.lineWidth=1] 輸入線寬度數字，0以上，0為有效值，負值或非有效數字改用預設1
  * @param {Boolean} [opt.returnGeojson=false] 輸入是否回傳GeoJSON布林值，若為true會強制withStyle給予true，預設false
- * @param {Boolean} [opt.inverseCoordinate=false] 輸入是否交換經緯度布林值，因GeoJSON之各點為經緯度，而Leaflet為緯經度，若座標來源與輸出須交換經緯度則使用此設定。預設false
+ * @param {Boolean} [opt.inverseCoordinate=false] 輸入是否交換經緯度布林值，因GeoJSON之各點為經緯度，而Leaflet為緯經度，若座標來源與輸出須交換經緯度則使用此設定。只作用於returnGeojson為true時之GeoJSON輸出，回傳等值區物件陣列時各座標一律與輸入同序，不受此設定影響(須交換者以invCoordMultiPolygonOrMultiPolyline處理latLngs)。預設false
  * @returns {Array|Object} 回傳各等值區物件陣列，若使用returnGeojson=true則回傳GeoJSON物件，無法計算時回傳錯誤訊息物件{err}而不拋錯，惟使用端所給之函數拋錯者照拋
  * @example
+ *
+ * import fs from 'fs'
+ * import calcContours from 'w-gis/src/calcContours.mjs'
  *
  * let opt
  * let pgs
@@ -190,50 +194,50 @@ function getContours(pts, thresholds) {
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 8816415983.520641,
- * //     effectAreaCentroid: [ 23.973333333333333, 121.13616666666665 ],
+ * //     effectArea: 8796720558.80376,
+ * //     effectAreaCentroid: [ 23.973333333333333, 121.13616666666667 ],
  * //     range: { text: '0 - 10', low: 0, up: 10 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array], [Array] ],
- * //     effectArea: 6313849792.51668,
+ * //     effectArea: 6299744973.336892,
  * //     effectAreaCentroid: [ 23.80531082115246, 121.00212446033244 ],
  * //     range: { text: '10 - 20', low: 10, up: 20 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 4644527033.145393,
+ * //     effectArea: 4634151396.072602,
  * //     effectAreaCentroid: [ 23.791076270349798, 120.96719391394832 ],
  * //     range: { text: '20 - 30', low: 20, up: 30 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 3211476473.817216,
+ * //     effectArea: 3204302198.778729,
  * //     effectAreaCentroid: [ 24.025569342289934, 121.2215115677248 ],
  * //     range: { text: '30 - 40', low: 30, up: 40 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 2077979122.6009896,
+ * //     effectArea: 2073337022.971323,
  * //     effectAreaCentroid: [ 24.155744629924033, 121.28620957869633 ],
  * //     range: { text: '40 - 50', low: 40, up: 50 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 1165016840.7246127,
+ * //     effectArea: 1162414252.3799534,
  * //     effectAreaCentroid: [ 24.45565142857143, 121.3283007142857 ],
  * //     range: { text: '50 - 60', low: 50, up: 60 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   }
  * // ]
  *
@@ -250,66 +254,66 @@ function getContours(pts, thresholds) {
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 8816415983.520641,
- * //     effectAreaCentroid: [ 23.973333333333333, 121.13616666666665 ],
+ * //     effectArea: 8796720558.80376,
+ * //     effectAreaCentroid: [ 23.973333333333333, 121.13616666666667 ],
  * //     range: { text: '0 - 10', low: 0, up: 10 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array], [Array], [Array] ],
- * //     effectArea: 6313849792.51668,
+ * //     effectArea: 6299744973.336892,
  * //     effectAreaCentroid: [ 23.80531082115246, 121.00212446033244 ],
  * //     range: { text: '10 - 20', low: 10, up: 20 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array], [Array], [Array], [Array] ],
- * //     effectArea: 4644527033.145393,
+ * //     effectArea: 4634151396.072602,
  * //     effectAreaCentroid: [ 23.791076270349798, 120.96719391394832 ],
  * //     range: { text: '20 - 30', low: 20, up: 30 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array], [Array], [Array] ],
- * //     effectArea: 3211476473.817216,
+ * //     effectArea: 3204302198.778729,
  * //     effectAreaCentroid: [ 24.025569342289934, 121.2215115677248 ],
  * //     range: { text: '30 - 40', low: 30, up: 40 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 2077979122.6009896,
+ * //     effectArea: 2073337022.971323,
  * //     effectAreaCentroid: [ 24.155744629924033, 121.28620957869633 ],
  * //     range: { text: '40 - 50', low: 40, up: 50 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 1165016840.7246127,
+ * //     effectArea: 1162414252.3799534,
  * //     effectAreaCentroid: [ 24.45565142857143, 121.3283007142857 ],
  * //     range: { text: '50 - 60', low: 50, up: 60 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 517569529.67260885,
+ * //     effectArea: 516413305.6778758,
  * //     effectAreaCentroid: [ 24.49676761904762, 121.33386714285714 ],
  * //     range: { text: '60 - 70', low: 60, up: 70 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: 'top',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 129338350.80859056,
+ * //     effectArea: 129049415.51379699,
  * //     effectAreaCentroid: [ 24.537883809523812, 121.33943357142857 ],
  * //     range: { text: '70 - 80', low: 70, up: 80 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   }
  * // ]
  *
@@ -326,66 +330,66 @@ function getContours(pts, thresholds) {
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 8816415983.520641,
- * //     effectAreaCentroid: [ 23.973333333333333, 121.13616666666665 ],
+ * //     effectArea: 8796720558.80376,
+ * //     effectAreaCentroid: [ 23.973333333333333, 121.13616666666667 ],
  * //     range: { text: '0 - 10', low: 0, up: 10 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 6313849792.51668,
+ * //     effectArea: 6299744973.336892,
  * //     effectAreaCentroid: [ 23.80531082115246, 121.00212446033244 ],
  * //     range: { text: '10 - 20', low: 10, up: 20 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array], [Array], [Array] ],
- * //     effectArea: 4644527033.145393,
+ * //     effectArea: 4634151396.072602,
  * //     effectAreaCentroid: [ 23.791076270349798, 120.96719391394832 ],
  * //     range: { text: '20 - 30', low: 20, up: 30 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array], [Array] ],
- * //     effectArea: 3211476473.817216,
+ * //     effectArea: 3204302198.778729,
  * //     effectAreaCentroid: [ 24.025569342289934, 121.2215115677248 ],
  * //     range: { text: '30 - 40', low: 30, up: 40 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 2077979122.6009896,
+ * //     effectArea: 2073337022.971323,
  * //     effectAreaCentroid: [ 24.155744629924033, 121.28620957869633 ],
  * //     range: { text: '40 - 50', low: 40, up: 50 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 1165016840.7246127,
+ * //     effectArea: 1162414252.3799534,
  * //     effectAreaCentroid: [ 24.45565142857143, 121.3283007142857 ],
  * //     range: { text: '50 - 60', low: 50, up: 60 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 517569529.67260885,
+ * //     effectArea: 516413305.6778758,
  * //     effectAreaCentroid: [ 24.49676761904762, 121.33386714285714 ],
  * //     range: { text: '60 - 70', low: 60, up: 70 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: 'top',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 129338350.80859056,
+ * //     effectArea: 129049415.51379699,
  * //     effectAreaCentroid: [ 24.537883809523812, 121.33943357142857 ],
  * //     range: { text: '70 - 80', low: 70, up: 80 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   }
  * // ]
  *
@@ -402,66 +406,66 @@ function getContours(pts, thresholds) {
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 8816415983.520641,
- * //     effectAreaCentroid: [ 23.973333333333333, 121.13616666666665 ],
+ * //     effectArea: 8796720558.80376,
+ * //     effectAreaCentroid: [ 23.973333333333333, 121.13616666666667 ],
  * //     range: { text: '0 - 5', low: 0, up: 5 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 7186533231.875366,
+ * //     effectArea: 7170478882.295176,
  * //     effectAreaCentroid: [ 23.802593637502845, 121.01686739291412 ],
  * //     range: { text: '5 - 10', low: 5, up: 10 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 6313849792.51668,
+ * //     effectArea: 6299744973.336892,
  * //     effectAreaCentroid: [ 23.80531082115246, 121.00212446033244 ],
  * //     range: { text: '10 - 20', low: 10, up: 20 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 4644527033.145393,
+ * //     effectArea: 4634151396.072602,
  * //     effectAreaCentroid: [ 23.791076270349798, 120.96719391394832 ],
  * //     range: { text: '20 - 30', low: 20, up: 30 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 3211476473.817216,
+ * //     effectArea: 3204302198.778729,
  * //     effectAreaCentroid: [ 24.025569342289934, 121.2215115677248 ],
  * //     range: { text: '30 - 40', low: 30, up: 40 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 2077979122.6009896,
+ * //     effectArea: 2073337022.971323,
  * //     effectAreaCentroid: [ 24.155744629924033, 121.28620957869633 ],
  * //     range: { text: '40 - 55', low: 40, up: 55 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 808871008.3417139,
+ * //     effectArea: 807064031.665463,
  * //     effectAreaCentroid: [ 24.476209523809523, 121.33108392857142 ],
  * //     range: { text: '55 - 70', low: 55, up: 70 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   },
  * //   {
  * //     sepZone: 'top',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 129338350.80859056,
+ * //     effectArea: 129049415.51379699,
  * //     effectAreaCentroid: [ 24.537883809523812, 121.33943357142857 ],
  * //     range: { text: '70 - 85', low: 70, up: 85 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ]
+ * //     center: [ 23.973333333333333, 121.13616666666667 ]
  * //   }
  * // ]
  *
@@ -476,10 +480,10 @@ function getContours(pts, thresholds) {
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 8816415983.520641,
- * //     effectAreaCentroid: [ 23.973333333333333, 121.13616666666665 ],
+ * //     effectArea: 8796720558.80376,
+ * //     effectAreaCentroid: [ 23.973333333333333, 121.13616666666667 ],
  * //     range: { text: '0 - 10', low: 0, up: 10 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ],
+ * //     center: [ 23.973333333333333, 121.13616666666667 ],
  * //     style: {
  * //       color: 'rgba(255, 255, 255, 1)',
  * //       weight: 1,
@@ -495,10 +499,10 @@ function getContours(pts, thresholds) {
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 6313849792.51668,
+ * //     effectArea: 6299744973.336892,
  * //     effectAreaCentroid: [ 23.80531082115246, 121.00212446033244 ],
  * //     range: { text: '10 - 20', low: 10, up: 20 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ],
+ * //     center: [ 23.973333333333333, 121.13616666666667 ],
  * //     style: {
  * //       color: 'rgba(254, 200, 127, 1)',
  * //       weight: 1,
@@ -514,10 +518,10 @@ function getContours(pts, thresholds) {
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 4644527033.145393,
+ * //     effectArea: 4634151396.072602,
  * //     effectAreaCentroid: [ 23.791076270349798, 120.96719391394832 ],
  * //     range: { text: '20 - 30', low: 20, up: 30 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ],
+ * //     center: [ 23.973333333333333, 121.13616666666667 ],
  * //     style: {
  * //       color: 'rgba(253, 135, 61, 1)',
  * //       weight: 1,
@@ -533,10 +537,10 @@ function getContours(pts, thresholds) {
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 3211476473.817216,
+ * //     effectArea: 3204302198.778729,
  * //     effectAreaCentroid: [ 24.025569342289934, 121.2215115677248 ],
  * //     range: { text: '30 - 40', low: 30, up: 40 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ],
+ * //     center: [ 23.973333333333333, 121.13616666666667 ],
  * //     style: {
  * //       color: 'rgba(247, 75, 41, 1)',
  * //       weight: 1,
@@ -552,10 +556,10 @@ function getContours(pts, thresholds) {
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array], [Array] ],
- * //     effectArea: 2077979122.6009896,
+ * //     effectArea: 2073337022.971323,
  * //     effectAreaCentroid: [ 24.155744629924033, 121.28620957869633 ],
  * //     range: { text: '40 - 50', low: 40, up: 50 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ],
+ * //     center: [ 23.973333333333333, 121.13616666666667 ],
  * //     style: {
  * //       color: 'rgba(225, 61, 39, 1)',
  * //       weight: 1,
@@ -571,10 +575,10 @@ function getContours(pts, thresholds) {
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 1165016840.7246127,
+ * //     effectArea: 1162414252.3799534,
  * //     effectAreaCentroid: [ 24.45565142857143, 121.3283007142857 ],
  * //     range: { text: '50 - 60', low: 50, up: 60 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ],
+ * //     center: [ 23.973333333333333, 121.13616666666667 ],
  * //     style: {
  * //       color: 'rgba(209, 48, 29, 1)',
  * //       weight: 1,
@@ -590,10 +594,10 @@ function getContours(pts, thresholds) {
  * //   {
  * //     sepZone: '',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 517569529.67260885,
+ * //     effectArea: 516413305.6778758,
  * //     effectAreaCentroid: [ 24.49676761904762, 121.33386714285714 ],
  * //     range: { text: '60 - 70', low: 60, up: 70 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ],
+ * //     center: [ 23.973333333333333, 121.13616666666667 ],
  * //     style: {
  * //       color: 'rgba(194, 37, 34, 1)',
  * //       weight: 1,
@@ -609,10 +613,10 @@ function getContours(pts, thresholds) {
  * //   {
  * //     sepZone: 'top',
  * //     latLngs: [ [Array] ],
- * //     effectArea: 129338350.80859056,
+ * //     effectArea: 129049415.51379699,
  * //     effectAreaCentroid: [ 24.537883809523812, 121.33943357142857 ],
  * //     range: { text: '70 - 80', low: 70, up: 80 },
- * //     center: [ 23.973333333333333, 121.13616666666665 ],
+ * //     center: [ 23.973333333333333, 121.13616666666667 ],
  * //     style: {
  * //       color: 'rgba(180, 30, 60, 1)',
  * //       weight: 1,
@@ -700,6 +704,9 @@ function calcContours(points, opt = {}) {
 
     //inverseCoordinate
     let inverseCoordinate = rd('inverseCoordinate', false, isbol, 'a boolean', 'false')
+    if (inverseCoordinate && !returnGeojson) {
+        rd.warn('inverseCoordinate', 'used with opt.returnGeojson true') //只作用於GeoJSON輸出, 給了而不生效
+    }
 
     //ptsXYZtoArr
     points = ptsXYZtoArr(points, { keyX, keyY, keyZ, returnObjArray: false }) //只交付已檢測之值, 不展開opt(避免再讀opt之鍵)

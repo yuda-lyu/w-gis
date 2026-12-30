@@ -1,7 +1,32 @@
 import isarr from 'wsemi/src/isarr.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
-import haskey from 'wsemi/src/haskey.mjs'
 import proj4 from 'proj4'
+
+
+//KP_CODE, 本套件提供之座標系統名稱與其EPSG代碼(以Map查詢, 名稱與物件內建成員同名者不命中, 帳本R-OWNKEY)
+let KP_CODE = new Map([
+
+    ['TWD97', 'EPSG:3824'],
+    ['TWD97TM2', 'EPSG:3826'],
+    ['TWD67', 'EPSG:3821'],
+    ['TWD67TM2', 'EPSG:3828'],
+
+    ['TWD97:121', 'EPSG:3824'],
+    ['TWD97TM2:121', 'EPSG:3826'],
+    ['TWD67:121', 'EPSG:3821'],
+    ['TWD67TM2:121', 'EPSG:3828'],
+
+    // ['TWD97:119', 'EPSG:3824'],
+    ['TWD97TM2:119', 'EPSG:3825'],
+    // ['TWD67:119', 'EPSG:3821'],
+    ['TWD67TM2:119', 'EPSG:3827'],
+
+    ['UTMTM6', 'EPSG:3829'],
+    ['UTMTM6:51N', 'EPSG:3829'],
+
+    ['WGS84', 'EPSG:4326'],
+
+])
 
 
 //defs
@@ -47,6 +72,17 @@ proj4.defs([
 ])
 
 
+//toProj, 建立座標系統; 無法辨認之名稱由proj4拋出含輸入值之字串, 改拋固定訊息(帳本R-MSG)
+function toProj(cd, name) {
+    try {
+        return new proj4.Proj(cd)
+    }
+    catch (err) {
+        throw new Error(`invalid ${name}: must be a supported coordinate system`)
+    }
+}
+
+
 /**
  * 座標轉換
  *
@@ -54,8 +90,8 @@ proj4.defs([
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/convertCoordinate.test.mjs Github}
  * @memberOf w-gis
- * @param {String} cdFrom 輸入來源座標系統字串
- * @param {String} cdTo 輸入轉出座標系統字串
+ * @param {String} cdFrom 輸入來源座標系統字串，可為本套件之名稱(例如'TWD97TM2'，見下例)，或proj4可辨認之EPSG代碼、proj字串與WKT，無法辨認者拋錯'invalid cdFrom: must be a supported coordinate system'
+ * @param {String} cdTo 輸入轉出座標系統字串，同cdFrom，無法辨認者拋錯'invalid cdTo: must be a supported coordinate system'
  * @param {Array} ps 輸入座標(x,y)陣列，長度須為2且兩元素皆為有效數字(含數字字串，轉值後使用)；其餘(非陣列含{x,y}物件與TypedArray、長度非2、元素無效)一律拋錯'invalid ps: must be an array of 2 valid numbers'
  * @returns {Array} 回傳轉換之座標陣列
  * @example
@@ -134,12 +170,12 @@ proj4.defs([
  * ps = [120.99185287062672, 24.001775588106103]
  * r = convertCoordinate('TWD67', 'TWD67TM2', ps)
  * console.log('TWD67', 'to', 'TWD67TM2', r)
- * // => TWD67 to TWD67TM2 [ 249171.1063953548, 2655228.969012536 ]
+ * // => TWD67 to TWD67TM2 [ 249171.10333948207, 2655228.9697416592 ]
  *
  * ps = [120.99185287062672, 24.001775588106103]
  * r = convertCoordinate('TWD67', 'UTMTM6', ps)
  * console.log('TWD67', 'to', 'UTMTM6', r)
- * // => TWD67 to UTMTM6 [ 295715.51731826895, 2655913.4976365822 ]
+ * // => TWD67 to UTMTM6 [ 295715.5142731895, 2655913.4984038025 ]
  *
  * //from TWD97TM2
  * ps = [250000, 2655023.124957118]
@@ -181,7 +217,7 @@ proj4.defs([
  * ps = [249171.1063953548, 2655228.969012536]
  * r = convertCoordinate('TWD67TM2', 'TWD67', ps)
  * console.log('TWD67TM2', 'to', 'TWD67', r)
- * // => TWD67TM2 to TWD67 [ 120.99185287062672, 24.001775588106096 ]
+ * // => TWD67TM2 to TWD67 [ 120.99185284059037, 24.001775594688155 ]
  *
  * ps = [249171.1063953548, 2655228.969012536]
  * r = convertCoordinate('TWD67TM2', 'TWD97TM2', ps)
@@ -191,7 +227,7 @@ proj4.defs([
  * ps = [249171.1063953548, 2655228.969012536]
  * r = convertCoordinate('TWD67TM2', 'UTMTM6', ps)
  * console.log('TWD67TM2', 'to', 'UTMTM6', r)
- * // => TWD67TM2 to UTMTM6 [ 295715.51731826895, 2655913.4976365822 ]
+ * // => TWD67TM2 to UTMTM6 [ 295715.5142731895, 2655913.4984038025 ]
  *
  * //from UTMTM6
  * ps = [295715.5173190569, 2655913.497631182]
@@ -207,17 +243,17 @@ proj4.defs([
  * ps = [295715.5173190569, 2655913.497631182]
  * r = convertCoordinate('UTMTM6', 'TWD67', ps)
  * console.log('UTMTM6', 'to', 'TWD67', r)
- * // => UTMTM6 to TWD67 [ 120.99185287063509, 24.00177558805831 ]
+ * // => UTMTM6 to TWD67 [ 120.99185284112247, 24.001775594525597 ]
  *
  * ps = [295715.5173190569, 2655913.497631182]
  * r = convertCoordinate('UTMTM6', 'TWD97TM2', ps)
  * console.log('UTMTM6', 'to', 'TWD97TM2', r)
- * // =>UTMTM6 to TWD97TM2 [ 249999.99699827324, 2655023.1256682333 ]
+ * // => UTMTM6 to TWD97TM2 [ 249999.99699827324, 2655023.1256682333 ]
  *
  * ps = [295715.5173190569, 2655913.497631182]
  * r = convertCoordinate('UTMTM6', 'TWD67TM2', ps)
  * console.log('UTMTM6', 'to', 'TWD67TM2', r)
- * // => UTMTM6 to TWD67TM2 [ 249171.10639620616, 2655228.9690072443 ]
+ * // => UTMTM6 to TWD67TM2 [ 249171.1033936166, 2655228.969723653 ]
  *
  */
 function convertCoordinate(cdFrom, cdTo, ps) {
@@ -233,38 +269,14 @@ function convertCoordinate(cdFrom, cdTo, ps) {
     }
     ps = [Number(px), Number(py)]
 
-    //kp
-    let kp = {
-
-        'TWD97': 'EPSG:3824',
-        'TWD97TM2': 'EPSG:3826',
-        'TWD67': 'EPSG:3821',
-        'TWD67TM2': 'EPSG:3828',
-
-        'TWD97:121': 'EPSG:3824',
-        'TWD97TM2:121': 'EPSG:3826',
-        'TWD67:121': 'EPSG:3821',
-        'TWD67TM2:121': 'EPSG:3828',
-
-        // 'TWD97:119': 'EPSG:3824',
-        'TWD97TM2:119': 'EPSG:3825',
-        // 'TWD67:119': 'EPSG:3821',
-        'TWD67TM2:119': 'EPSG:3827',
-
-        'UTMTM6': 'EPSG:3829',
-        'UTMTM6:51N': 'EPSG:3829',
-
-        'WGS84': 'EPSG:4326',
-    }
-
     //check cdFrom
-    if (haskey(kp, cdFrom)) {
-        cdFrom = kp[cdFrom]
+    if (KP_CODE.has(cdFrom)) {
+        cdFrom = KP_CODE.get(cdFrom)
     }
 
     //check cdTo
-    if (haskey(kp, cdTo)) {
-        cdTo = kp[cdTo]
+    if (KP_CODE.has(cdTo)) {
+        cdTo = KP_CODE.get(cdTo)
     }
 
     //proj4
@@ -272,8 +284,8 @@ function convertCoordinate(cdFrom, cdTo, ps) {
     // let EPSG3828 = new proj4.Proj('EPSG:3828') //TWD67 TM2(121分帶)
     // let EPSG4326 = new proj4.Proj('EPSG:4326') //WGS84
     // proj4(EPSG4326, EPSG3826, ps)
-    let pj4From = new proj4.Proj(cdFrom)
-    let pj4To = new proj4.Proj(cdTo)
+    let pj4From = toProj(cdFrom, 'cdFrom')
+    let pj4To = toProj(cdTo, 'cdTo')
     let r = proj4(pj4From, pj4To, ps)
 
     return r

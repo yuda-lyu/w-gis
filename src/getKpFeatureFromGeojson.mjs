@@ -3,12 +3,13 @@ import each from 'lodash-es/each.js'
 import join from 'lodash-es/join.js'
 import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
+import isarr0 from 'wsemi/src/isarr0.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import cstr from 'wsemi/src/cstr.mjs'
-import haskey from 'wsemi/src/haskey.mjs'
+import setOwnKey from 'wsemi/src/setOwnKey.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-import JSON5 from 'json5'
+import parseGeojson from './_parseGeojson.mjs'
 import turf from './importTurf.mjs'
 import { readDef } from './_readOpt.mjs'
 
@@ -18,13 +19,13 @@ import { readDef } from './_readOpt.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-gis/blob/master/test/getKpFeatureFromGeojson.test.mjs Github}
  * @memberOf w-gis
- * @param {String|Object} geojson 輸入geojson字串或物件
+ * @param {String|Object} geojson 輸入GeoJSON物件或其JSON字串(可含JSON5寫法，開頭可有BOM)，字串無法解析時拋錯，錯誤訊息不含輸入值
  * @param {Object} [opt={}] 輸入設定物件，只讀一般物件之自有屬性，無效之值改用預設，預設{}
  * @param {String} [opt.keyFeatures='geometry.coordinates.features'] 輸入geojson轉換至Turf的MultiPolygon物件時，取得Features數據之鍵名路徑字串，預設'geometry.coordinates.features'
  * @param {Array|String} [opt.keysPick=[]] 輸入由特徵取得做為鍵名之路徑字串，預設[]
  * @param {String} [opt.sepKeysPick='|'] 輸入由keysPick取得多鍵名之組裝用分隔字串，預設'|'
  * @param {String} [opt.def='unknow'] 輸入回傳預設鍵名字串，代表features內找不到opt.key則使用opt.def做鍵名，而若有多個找不到情形則複寫處理，也就是取最末者。預設'unknow'
- * @returns {Object} 回傳字典物件
+ * @returns {Object} 回傳字典物件，鍵名可為任意字串(含'__proto__'等與內建成員同名者，皆為自有屬性)；features為空陣列時回傳空物件
  * @example
  *
  * let geojson
@@ -99,7 +100,7 @@ function getKpFeatureFromGeojson(geojson, opt = {}) {
 
     //check
     if (isestr(geojson)) {
-        geojson = JSON5.parse(geojson)
+        geojson = parseGeojson(geojson)
         // console.log('geojson', geojson)
     }
 
@@ -142,16 +143,21 @@ function getKpFeatureFromGeojson(geojson, opt = {}) {
     // console.log('geojson', geojson)
 
     //features
-    let features = get(geojson, keyFeatures, [])
+    let features = get(geojson, keyFeatures)
     // console.log('features', features)
+
+    //check, 沒有任何特徵(不是錯誤, 帳本R-EMPTY)
+    if (isarr0(features)) {
+        return {}
+    }
 
     //check
     if (!isearr(features)) {
         throw new Error(`features of geojson is not an effective array`)
     }
 
-    //kp
-    let kp = {}
+    //kpm, 鍵名來自資料而可為任意字串(含與物件內建成員同名者), 故以Map記錄(帳本R-OWNKEY)
+    let kpm = new Map()
     each(features, (v, ind) => {
         // console.log('v', v) //v可視為Turf的Feature, 於Turf內函數亦會自動轉MultiPolygon
 
@@ -170,22 +176,28 @@ function getKpFeatureFromGeojson(geojson, opt = {}) {
 
         //kp
         if (isestr(k)) {
-            if (haskey(kp, k)) {
+            if (kpm.has(k)) {
                 console.log(`features[${ind}]: duplicate key, set with the index suffix`) //不回顯鍵值(帳本R-MSG)
-                kp[`${k}_${ind}`] = v
+                kpm.set(`${k}_${ind}`, v)
             }
             else {
-                kp[k] = v
+                kpm.set(k, v)
             }
         }
         else if (isestr(def)) {
-            kp[def] = v
+            kpm.set(def, v)
         }
         else {
             console.log(`features[${ind}]: can not get opt.keysPick in the feature, or invalid opt.keysPick or invalid opt.def`)
         }
 
     })
+
+    //kp
+    let kp = {}
+    for (let [k, v] of kpm) {
+        setOwnKey(kp, k, v)
+    }
     // console.log('kp', kp)
     // console.log('keys(kp)', keys(kp))
 

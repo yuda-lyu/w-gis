@@ -260,8 +260,8 @@ let area2Big = (poly) => {
  * @param {String} [opt.keyZ='z'] 輸入點物件之z欄位字串，為觀測值，預設'z'
  * @param {Number} [opt.scale=1] 輸入正規化範圍數值，正規化為0至scale之間，影響回呼之v、z、area、areaTotal與funInv所用之正規化值；權重與可否內插不受scale影響(幾何運算於內部座標進行)，非正數或非有限數視為未給，預設1
  * @param {Boolean} [opt.limitInsideHull=true] 輸入是否只內插位於原始點凸包內(含邊上與容許值內)之內插點布林值，true代表凸包外之內插點回傳z為null且不呼叫funInterpFragment與funInterpFragments，false代表凸包外之內插點投影至最近凸包邊並以該邊兩端點線性內插(屬外推，不受正規化正方形限制，詳見上列可內插範圍)，僅收true與false，其他值視為未給，預設true
- * @param {Function} [opt.funInterpFragment=null] 輸入各原始點貢獻之回呼函數，輸入物件{v,area,areaTotal,areaRatio,z,indSrc,indTar,method}，v為areaRatio*z(z為正規化值)，回傳值為該原始點之貢獻(正規化值)，預設null
- * @param {Function} [opt.funInterpFragments=null] 輸入內插點之回呼函數，輸入物件{ps,v,indTar,method,funInv}，ps為各原始點貢獻之陣列，v為其v之總和，funInv可將正規化值還原為原始z之尺度(僅供讀取)，回傳值為內插點之正規化值，預設null
+ * @param {Function} [opt.funInterpFragment=null] 輸入各原始點貢獻之回呼函數，輸入物件{v,area,areaTotal,areaRatio,z,indSrc,indTar,method}，v為areaRatio*z(z為正規化值)，回傳值為該原始點之貢獻(正規化值)，任一回傳非有限數時該內插點之z為null(同時給予funInterpFragments者亦同)，預設null
+ * @param {Function} [opt.funInterpFragments=null] 輸入內插點之回呼函數，輸入物件{ps,v,indTar,method,funInv}，ps為各原始點貢獻之陣列，v為其v之總和，funInv可將正規化值還原為原始z之尺度(僅供讀取)，回傳值為內插點之正規化值，回傳非有限數時該內插點之z為null，預設null
  * @param {Function} [opt.funInterpError=null] 輸入內插點無法內插(未通過檢查或座標非有限數)時之回呼函數，輸入物件{indTar,x,y,reason}，x與y為原始座標，reason為原因字串，未給時以console.warn彙總，預設null
  * @returns {Array|Object} 回傳點物件陣列或點物件，若發生錯誤則回傳錯誤訊息物件
  * @example
@@ -1718,7 +1718,8 @@ function interp2NaturalNeighbor(psSrc, psTar, opt = {}) {
             for (let p of ps) {
                 vt += p.v
             }
-            if (!ps.every((p) => typeof p.v === 'number' && Number.isFinite(p.v))) {
+            let bFinite = ps.every((p) => typeof p.v === 'number' && Number.isFinite(p.v))
+            if (!bFinite) {
                 vt = NaN //funInterpFragment回傳非有限數(含null、字串), 不得隱式轉為0而加總
             }
             if (useFunInterpFragments) {
@@ -1730,8 +1731,8 @@ function interp2NaturalNeighbor(psSrc, psTar, opt = {}) {
                     funInv,
                 })
             }
-            if (!(typeof vt === 'number' && Number.isFinite(vt))) {
-                vt = null //回呼回傳非有限數者該點為null
+            if (!bFinite || !(typeof vt === 'number' && Number.isFinite(vt))) {
+                vt = null //任一回呼回傳非有限數者該點為null, 不論funInterpFragments另給何值
             }
         }
         catch (err) {

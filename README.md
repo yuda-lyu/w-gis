@@ -33,7 +33,7 @@ A tool for geotech analysis.
 | buildFindPointInKpBoxPolygons |  | 判斷點陣列[x,y]或點物件{x,y}是否位於某一多邊形與其邊界內之字典物件，若有則回傳該特徵之鍵名，若無則回傳def值 |
 | buildFindPointInKpPolygons |  | 判斷點陣列[x,y]或點物件{x,y}是否位於某一多邊形內之字典物件，若有則回傳該多邊形之鍵名，若無則回傳def值 |
 | buildFindPointInTiff |  | 查詢點陣列[x,y]或點物件{x,y}於指定Tiff點陣圖內數值，若無則回傳def值 |
-| calcContours | points, [opt.keyX], [opt.keyY], [opt.keyZ], [opt.containInner], [opt.clipInner], [opt.clipOuter], [opt.thresholds], [opt.withStyle], [opt.kpGradientColor], [opt.funGetFillColor], [opt.fillOpacity], [opt.lineColor], [opt.funGetLineColor], [opt.lineOpacity], [opt.lineWidth], [opt.returnGeojson], [opt.inverseCoordinate] | 不規則點基於三角化網格計算等值線圖 |
+| calcContours | points, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.containInner], [opt.clipInner], [opt.clipOuter], [opt.thresholds], [opt.withStyle], [opt.kpGradientColor], [opt.funGetFillColor], [opt.fillOpacity], [opt.lineColor], [opt.funGetLineColor], [opt.lineOpacity], [opt.lineWidth], [opt.returnGeojson], [opt.inverseCoordinate] | 不規則點基於三角化網格計算等值線圖 |
 | calcDelaunay | points, [opt], [opt.keyX], [opt.keyY], [opt.withFinder], [opt.withInst] | 計算Delaunay三角網格 |
 | calcMeshSection | mesh, mesh.positions, [mesh.indices], plane, plane.origin, plane.normal, [plane.u], [opt], [opt.tolPlane], [opt.tolMerge], [opt.tolSimplify] | 計算三維三角網格被平面切割之切面，回傳切面之多邊形與不封閉處之折線，為同步函數 |
 | calcVoronoi | points, [opt], [opt.keyX], [opt.keyY], [opt.scaleBox], [opt.box], [opt.withFinder], [opt.withInst] | 計算Voronoi多邊形網格 |
@@ -47,11 +47,11 @@ A tool for geotech analysis.
 | fixCloseMultiPolygon | pgs, [opt], [opt.supposeType] | 修復MultiPolygon內各RingString為閉合 |
 | fixClosePolygon | pgs, [opt] | 修復Polygon內各RingString為閉合 |
 | fixGeometryMultiPolygon | pgs, [opt], [opt.supposeType], [opt.w], [opt.units] | 針對MultiPolygon基於buffer技術進行修復交疊處理 |
-| flattenMultiPolygon | pgs, [opt], [opt.supposeType] | 針對MultiPolygon進行扁平化處理，適配GeoJSON規範要求 |
+| flattenMultiPolygon | pgs, [opt], [opt.supposeType], [opt.epsilon] | 針對MultiPolygon進行扁平化處理，適配GeoJSON規範要求 |
 | geojsonToMultiPolygon | geojson, [opt], [opt.nonAreal], [opt.debug], [opt.funLog] | 依GeoJSON之type(而非座標深度)轉換成MultiPolygon，Polygon之第1環為外環、其後為內環(洞)，內環保留為洞 |
 | getAreaMultiPolygon | pgs, [opt], [opt.supposeType] | 計算MultiPolygon面積 |
 | getAreaMultiPolygonSm | pgs, [opt], [opt.supposeType] | 計算MultiPolygon面積，輸入各點為經緯度座標，輸出為平方公尺面積 |
-| getAreaPolygon | pg | 計算Polygon面積 |
+| getAreaPolygon | pg, [opt] | 計算Polygon面積 |
 | getAreaRingString | rs, [opt], [opt.useAbs] | 計算RingString面積 |
 | getBox | fts | 計算點、線、面陣列之外接矩形範圍 |
 | getBoxFromGeojson | geojson, [opt], [opt.toTurfMultiPolygon] | 計算Geojson的點、線、面陣列之外接矩形範圍 |
@@ -60,23 +60,23 @@ A tool for geotech analysis.
 | getCentroidMultiPolygon | pgs, [opt], [opt.supposeType] | 計算MultiPolygon形心座標 |
 | getKpFeatureFromGeojson | geojson, [opt], [opt.keyFeatures], [opt.keysPick], [opt.sepKeysPick], [opt.def] | 由geojson內features提取指定key做鍵之字典物件 |
 | getPointDepth | p | 計算數據內點物件深度 |
-| interp1 | ps, x, [opt], [opt.method], [opt.keyX], [opt.keyY], [opt.xMin], [opt.xMax], [opt.useSync] | 針對不規則一維數據進行指定內插點數值 |
-| interp2 | psSrc, psTar, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.scale], [opt.method], [opt.model], [opt.ls], [opt.noise], [opt.sigma2], [opt.alpha], [opt.returnWithVariogram], [opt.limitInsideHull], [opt.useSync] | 針對不規則二維數據進行指定內插點數值 |
-| interp2Grid | pts, xmin, xmax, dx, ymin, ymax, dy, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.modePick], [opt.funValid], [opt.funKriging], [opt.scale], [opt.method], [opt.model], [opt.sigma2], [opt.alpha], [opt.ls], [opt.noise], [opt.variogram_model], [opt.nlags], [opt.funAdjust], [opt.returnGrid], [opt.inverseKeyY] | 不規則點內插至規則網格 |
+| interp1 | psSrc, psTar, [opt], [opt.method], [opt.keyX], [opt.keyY], [opt.xMin], [opt.xMax], [opt.useSync] | 針對不規則一維數據進行指定內插點數值 |
+| interp2 | psSrc, psTar, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.scale], [opt.method], [opt.model], [opt.ls], [opt.noise], [opt.sigma2], [opt.alpha], [opt.limitInsideHull], [opt.funInterpFragment], [opt.funInterpFragments], [opt.funInterpError], [opt.useSync] | 針對不規則二維數據進行指定內插點數值 |
+| interp2Grid | pts, xmin, xmax, dx, ymin, ymax, dy, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.funValid], [opt.funKriging], [opt.scale], [opt.method], [opt.model], [opt.sigma2], [opt.alpha], [opt.ls], [opt.noise], [opt.variogram_model], [opt.nlags], [opt.funAdjust], [opt.returnGrid], [opt.inverseKeyY] | 不規則點內插至規則網格 |
 | interp2Kriging | psSrc, psTar, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.scale], [opt.method], [opt.model], [opt.sigma2], [opt.alpha], [opt.ls], [opt.noise], [opt.returnWithVariogram] | 克利金法(Kriging)內外插點數值 |
 | interp2NaturalNeighbor | psSrc, psTar, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.scale], [opt.limitInsideHull], [opt.funInterpFragment], [opt.funInterpFragments], [opt.funInterpError] | 自然鄰點內插法(Natural Neighbor Interpolation, Sibson)內插點數值 |
 | interp2Normalize | ps, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.keyInd], [opt.scale] | 內插用正規化數據 |
-| interp2Raster | ops, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.modePick], [opt.dx], [opt.dy], [opt.dxAgr], [opt.dyAgr], [opt.funValid], [opt.funKriging], [opt.funAdjust], [opt.scale], [opt.method], [opt.model], [opt.sigma2], [opt.alpha], [opt.ls], [opt.noise] | 不規則點資料先聚合再內插至規則網格 |
+| interp2Raster | ops, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.modePick], [opt.dx], [opt.dy], [opt.dxAgr], [opt.dyAgr], [opt.funValid], [opt.funKriging], [opt.funAdjust], [opt.scale], [opt.method], [opt.model], [opt.sigma2], [opt.alpha], [opt.ls], [opt.noise], [opt.variogram_model], [opt.nlags] | 不規則點資料先聚合再內插至規則網格 |
 | intersectMultiPolygon | pgs1, pgs2, [opt], [opt.supposeType] | 針對MultiPolygon進行交集(intersect)處理 |
 | intersectPolygon | pgs1, pgs2, [opt], [opt.epsilon] | 針對Polygon進行交集(intersect)處理 |
 | invCoordMultiPolygon | pgs | 針對MultiPolygon進行(x,y)座標交換 |
 | invCoordMultiPolygonOrMultiPolyline | pgs | 針對MultiPolygon進行(x,y)座標交換，因為turf的point是先經再緯，於GeoJSON也是，但跟leaflet相反，故需交換座標 |
 | invCoordMultiPolyline | pgs | 針對MultiPolyline進行(x,y)座標交換 |
-| invCoordPolygon | pgs | 針對Polygon進行(x,y)座標交換，主要因為turf的point是先經再緯，於GeoJSON也是，但跟leaflet相反，故需交換座標 |
-| invCoordPolygonOrPolyline | pgs | 針對Polygon進行(x,y)座標交換，主要因為turf的point是先經再緯，於GeoJSON也是，但跟leaflet相反，故需交換座標 |
-| invCoordPolyline | pgs | 針對Polyline進行(x,y)座標交換，主要因為turf的point是先經再緯，於GeoJSON也是，但跟leaflet相反，故需交換座標 |
+| invCoordPolygon | pg | 針對Polygon進行(x,y)座標交換，主要因為turf的point是先經再緯，於GeoJSON也是，但跟leaflet相反，故需交換座標 |
+| invCoordPolygonOrPolyline | pg | 針對Polygon進行(x,y)座標交換，主要因為turf的point是先經再緯，於GeoJSON也是，但跟leaflet相反，故需交換座標 |
+| invCoordPolyline | pg | 針對Polyline進行(x,y)座標交換，主要因為turf的point是先經再緯，於GeoJSON也是，但跟leaflet相反，故需交換座標 |
 | isPointInPolygons | p, pgs, [opt], [opt.keyX], [opt.keyY], [opt.supposeType], [opt.toTurfMultiPolygon] | 判斷點陣列[x,y]或點物件{x,y}是否位於多邊形陣列內 |
-| normalizeArray | arr | 針對一維或二維陣列正規化 |
+| normalizeArray | arr, [keys] | 針對一維或二維陣列正規化 |
 | ptsXtoArr | ps, [opt], [opt.keyX], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0]或{x}或指定鍵值成為點{x}物件陣列 |
 | ptsXYtoArr | ps, [opt], [opt.keyX], [opt.keyY], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0,1]或{x,y}或指定鍵值成為點{x,y}物件陣列 |
 | ptsXYZtoArr | ps, [opt], [opt.keyX], [opt.keyY], [opt.keyZ], [opt.keyInd], [opt.returnObjArray] | 提取點陣列內之點[0,1,2]或{x,y,z}或指定鍵值成為點{x,y,z}物件陣列 |
@@ -84,7 +84,7 @@ A tool for geotech analysis.
 | ptXYtoObj | p, [opt], [opt.keyX], [opt.keyY] | 提取點陣列[x,y]或點物件{x,y}為點物件{x,y} |
 | simplifyMultiPolygon | pgs, [opt], [opt.supposeType], [opt.tolerance], [opt.highQuality] | 針對MultiPolygon進行Simplify處理 |
 | splineMultiPolygon | pgs, [opt], [opt.supposeType], [opt.resolution], [opt.sharpness] | 針對MultiPolygon進行BezierSpline處理 |
-| splitAndProcGeoJSON | geoIn | 將任意 GeoJSON 資料拆分為依幾何類型分類的多個 FeatureCollection， |
+| splitAndProcGeoJSON | geoIn, [opt] | 將任意 GeoJSON 資料拆分為依幾何類型分類的多個 FeatureCollection， |
 | toMultiPoint | v | 轉換點陣列成為MultiPoint |
 | toMultiPolygon | v, [opt], [opt.supposeType] | 轉換RingString、polygon、MultiPolygon成為MultiPolygon |
 | toPolygon | v | 轉換RingString、polygon、MultiPolygon成為Polygon |
@@ -188,7 +188,67 @@ console.log(JSON.stringify(bd.getSection({ origin: [1, 0, 0], normal: [1, 0, 0] 
 - `tolMerge` 於切面上以三軸容許值投影至 u、v 兩軸後之和判定:兩軸未皆與座標軸平行時,亦可能合併某軸之差超過其容許值之點(三軸相同者至多約 2.4 倍,三軸懸殊者可達較大者之量級)。
 - `tolSimplify` 減點後,環與環之相交、包含關係有增減者用未減點之環;只相接於頂點或沿邊相接而未穿過者不算相交。
 
+### 共通選項
+API 一覽有 `opt` 之函數,以及 `build*` 所建物件之 `init`、`add`、`getPoint`、`getSection`,`calcDelaunay` 與 `calcVoronoi` 回傳之 `funFindIn`,其 `opt` 另收下列兩個選項,各函數之說明不逐一列出(`fixClosePolygon`、`getAreaPolygon` 沒有任何選項):
+- `opt.debug`:布林值,預設 `false`。為 `true` 時,選項之值無效而改用預設者,以及給了而不生效之選項,各輸出一則警告。警告只含函數名、選項名與應有之種類,不含傳入之值;同一函數之同一選項,每個行程只警告一次。
+- `opt.funLog`:警告之出口函數 `(msg, { fn, reason, key }) => {}`,只於 `opt.debug` 為 `true` 時使用,未給者以 `console.warn` 輸出。
+
+### 各函數之注意事項
+- `interp2Grid`:座標相同之點以最後一筆為準,沒有 `modePick` 選項;須取最大或最小者用 `interp2Raster`,其 `opt.modePick` 可選 `'min'`、`'max'`。
+- `interp2Grid`、`interp2Raster` 之 `opt.funAdjust(x, y, z)`:回傳值即為該格點之值,`null` 代表無值。
+- `interp2` 之 `method` 為內插方法(`'naturalNeighbor'`、`'kriging'`),與 `interp2Kriging` 之 `method`(引擎名稱 `'friedrich'`、`'invall'`)不同;`interp2` 不收 `returnWithVariogram`,須取得半變異圖或選用引擎者直接呼叫 `interp2Kriging`。
+- `interp2Kriging` 以 `method: 'invall'` 計算時至少須 2 個有效點,不足者回傳 `{ err }`;`'friedrich'` 只有 1 個有效點時,各內插點皆為該點之值。
+- `calcContours` 之 `opt.inverseCoordinate` 只作用於 `opt.returnGeojson` 為 `true` 時之 GeoJSON 輸出。回傳等值區物件陣列時,`latLngs`、`center` 等座標一律與輸入同序。
+- `clipPolygon`、`intersectPolygon`、`unionPolygon`、`flattenMultiPolygon` 之 `opt.epsilon` 為與座標同單位之絕對值。未給者依多邊形之範圍決定(範圍之 1e-12 倍,座標值遠大於範圍時依浮點數捨入誤差放大),結果不因座標之單位或尺度而異;該容許值算不出結果時自動改用其他容許值重算,有給 `opt.epsilon` 者只以該值計算一次,算不出即拋錯。
+- `getBoxFromGeojson` 依 GeoJSON 之結構取座標,`properties`、`bbox` 之內容不計;各位置只取前兩個數值,高程不計。
+- `splitAndProcGeoJSON` 對含高程之 Polygon 只修正各環之方向,不做多層套疊環之合併重整。
+- `ptsXtoArr`、`ptsXYtoArr`、`ptsXYZtoArr`、`ptsXYZVtoArr` 於 `returnObjArray: false` 時,各點陣列之末元素為該點於輸入之原始索引,例如 `ptsXYtoArr` 為 `[x, y, ind]`;無效點略過,故索引未必連續。
+- `normalizeArray(arr, keys)`:`arr` 之元素為物件時,以第 2 個參數 `keys` 給予所取之鍵名,每個鍵各回傳一個物件。
+
+```alias
+import wg from 'w-gis'
+
+//各點陣列之末元素為原始索引, 第2點之y無效故略過
+console.log(wg.ptsXYtoArr([{ x: 243, y: 206 }, { x: 233, y: 'abc' }, { x: 21, y: 325 }], { returnObjArray: false }))
+// => [ [ 243, 206, 0 ], [ 21, 325, 2 ] ]
+console.log(wg.ptsXtoArr([[243], [21]], { returnObjArray: false }))
+// => [ [ 243, 0 ], [ 21, 1 ] ]
+console.log(wg.ptsXYZtoArr([[243, 206, 95]], { returnObjArray: false }))
+// => [ [ 243, 206, 95, 0 ] ]
+console.log(wg.ptsXYZVtoArr([[243, 206, 95, 2.2]], { returnObjArray: false }))
+// => [ [ 243, 206, 95, 2.2, 0 ] ]
+
+//物件陣列以keys指定所取之鍵
+console.log(wg.normalizeArray([{ a: 1, b: 10 }, { a: 3, b: 30 }], ['b']))
+// => [ { arr: [ 0, 1 ], min: 10, max: 30, range: 20, mid: 20, avg: 20 } ]
+```
+
 ## Breaking changes
+
+### Releases after 1.1.86
+- `getBoxFromGeojson` follows the structure of GeoJSON:
+    - `Point` geometries are counted. Previously they were ignored: a GeoJSON with only points returned four `null`, and points beside other geometries did not enlarge the box. A single point now returns its own coordinates as the four values. To keep points out, remove them from the input.
+    - Only `features`, `geometry`, `geometries` and `coordinates` are read. Previously any key named `coordinates` at any depth was counted, including the ones inside `properties`. A plain dictionary of features (such as the result of `getKpFeatureFromGeojson`) now returns four `null`; pass `{ type: 'FeatureCollection', features: Object.values(kp) }` instead.
+    - Positions with elevation are accepted and the elevation is ignored. Previously `LineString` and `Polygon` with elevation threw.
+- `splitAndProcGeoJSON`:
+    - A JSON string that begins with a BOM, or is written in JSON5, is parsed. Previously it returned the empty result without a message. A string that can not be parsed still returns the empty result; with `{ debug: true }` as the new second parameter it also gives a warning.
+    - The rings of a `Polygon` / `MultiPolygon` with elevation are now oriented (the first ring counterclockwise, the others clockwise), and the elevation is kept. Previously they were returned as given. Their nested rings are not merged into separate polygons; remove the elevation first if you need that.
+- `getBoxFromGeojson`, `getKpFeatureFromGeojson` and `buildFindPointInGeojson`: a string that can not be parsed throws `invalid geojson: must be a valid JSON text` (previously the message of the JSON5 parser). Code that compares the old message must be changed.
+- `getKpFeatureFromGeojson` and `buildFindPointInKpBoxPolygons` accept names that are the same as built-in members of an object, such as `constructor` or `toString`. Previously `getKpFeatureFromGeojson` renamed them (`constructor_0`) and `add` threw `name has existed`. Remove any workaround for the renamed keys.
+- `findPointInKpFeature`, `findPointInKpPolygons`, `findPointInKpBoxPolygons`: an empty object `{}` as the dictionary returns `opt.def`. Previously it threw. `getKpFeatureFromGeojson` returns `{}` for an empty `features`, and `buildFindPointInGeojson`, `buildFindPointInKpPolygons` and `buildFindPointInKpBoxPolygons` with no region return `opt.def`. If you relied on the error to detect missing data, check for the empty object yourself. Other invalid dictionaries still throw.
+- `calcDelaunay` and `calcVoronoi`: an empty array, or an array without any effective point, returns `{ err: 'points has no effective data' }`. Previously `[]` threw `no points`. Check `err` instead of catching the error. A value that is not an array still throws `no points`.
+- `interp2Kriging` with `method: 'invall'` and only 1 effective point returns `{ err: "invalid psSrc: must contain at least 2 valid points when opt.method is 'invall'" }`, and `interp2Grid` / `interp2Raster` reject with this message. Previously a native `TypeError` was thrown.
+- `interp2Kriging` with `method: 'friedrich'` (the default) returns `{ err: 'invalid opt.noise: must be larger because points of psSrc are duplicated or too close' }` when `opt.noise` is `0` or too small for points that are duplicated or very close. Previously a native error was thrown. `interp2`, `interp2Grid` and `interp2Raster` reject with this message. The default `noise` of `0.01` is not affected.
+- `interp2Kriging` and `interp2Normalize` (also through `interp2`, `interp2Grid` and `interp2Raster`): `opt.scale` and `opt.ls` must be greater than 0 and `opt.noise` must not be negative. Other values use the default. Previously they threw, or a negative `ls` was used in the calculation.
+- `clipPolygon`, `intersectPolygon`, `unionPolygon`: a result without any area is `[]`, the same as `clipMultiPolygon`, `intersectMultiPolygon` and `unionMultiPolygon`. Previously `no pgs` was thrown, such as when the polygons do not overlap. Check the length of the result instead of catching the error.
+- `flattenMultiPolygon`: a polygon without any area is left out, and the result is `[]` when none has an area. Previously one such polygon made the whole call throw.
+- `interp2` ignores `opt.returnWithVariogram`. Previously, with `method: 'kriging'`, it changed the result into `{ result, variogram }`. Call `interp2Kriging` for that shape.
+- `interp2NaturalNeighbor` (and `interp2`): when both `funInterpFragment` and `funInterpFragments` are given and `funInterpFragment` returns a non-finite number, the point is `null`. Previously the result of `funInterpFragments` could replace it with a finite value. Return a finite number from `funInterpFragment` to get a value.
+- The functions no longer add the closing point to the rings of your input. Previously a ring that was not closed got one more point in your own array. If you relied on this, use the return value of `fixCloseMultiPolygon`.
+- `clipPolygon`, `intersectPolygon`, `unionPolygon`, `flattenMultiPolygon`: without `opt.epsilon` the tolerance follows the extent of the polygons instead of the absolute value `1e-12`. Very small polygons (such as an extent of 1e-6) and polygons that share edges at large coordinates no longer throw. A given `opt.epsilon` is still an absolute value; remove it if it was only a workaround for these errors.
+- `clipPolygon`, `intersectPolygon`, `unionPolygon`, `flattenMultiPolygon`: when the calculation fails with the tolerance above, other tolerances are tried. Previously about 3% of the calls with adjacent polygons whose coordinates are rounded (such as 7 decimals of longitude and latitude) threw `PolyBool: Zero-length segment detected`. With a given `opt.epsilon` only that value is used, and a result with missing rings now throws `can not close all rings of the result` instead of being returned without a message.
+- `clipPolygon`, `intersectPolygon`, `unionPolygon`: rings of the result that touch at one point are returned as separate rings. Previously they could be joined into one ring that passes the point twice, and the area of that ring was the difference of the two parts.
+- `convertCoordinate`: an unsupported name throws an `Error` with the message `invalid cdFrom: must be a supported coordinate system` (or `cdTo`). Previously a string that contained the given name was thrown by proj4. Code that compares the old message must be changed.
 
 ### Releases after 1.1.83
 - `calcContours` returns `{ err }` instead of throwing when it can not calculate: a polygon of `containInner`, `clipInner` or `clipOuter` with an empty ring or a non-effective number (the message names the option), thresholds that are all above the data, or points that form no triangle. Code that catches the error must check `err`. Errors thrown by your own `funGetFillColor` and `funGetLineColor` are still thrown.
