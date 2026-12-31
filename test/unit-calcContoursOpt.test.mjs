@@ -2,7 +2,7 @@
 //
 // 規格句(src/calcContours.mjs 之 JSDoc):
 //   J-thr  thresholds: 「不拘順序，相同者只計一次，含非有效數字者視為未給而自動計算」
-//   J-clip containInner、clipInner、clipOuter: 「含空環或非有效數字而無法計算者回傳錯誤訊息物件」
+//   J-clip containInner、clipInner、clipOuter: 「空陣列視為未給，含空環(包括只有一個空環之[[]])或非有效數字而無法計算者回傳錯誤訊息物件」
 //   J-grad kpGradientColor: 「無法內插者改用預設」
 //   J-err  「無法計算時回傳錯誤訊息物件{err}而不拋錯，惟使用端所給之函數拋錯者照拋」
 import assert from 'assert/strict'
@@ -56,6 +56,14 @@ describe('unit-calcContoursOpt', function() {
             let want = { err: `can not clip contours by opt.${key}, must be a polygon or multipolygon of effective numbers without empty rings` }
             for (let v of [[[[]]], [[[[]]]], [ring, []], [[ring], []], [[[NaN, 1], [2, 3], [4, 5]]], ['a', 'b']]) assert.deepEqual(calcContours(points, { [key]: v }), want, `${key} ${JSON.stringify(v)}`) //J-clip
             for (let v of ['x', { a: 1 }, [], null]) assert.deepEqual(calcContours(points, { [key]: v }), auto, `${key} ${JSON.stringify(v)} 視為未給`)
+        }
+    })
+
+    it('J-clip 給了非空陣列即檢核: 只有一個元素而內容無效者(如[[]])同其他無效內容, 空陣列視為未給', function() {
+        for (let key of ['containInner', 'clipInner', 'clipOuter']) {
+            let want = { err: `can not clip contours by opt.${key}, must be a polygon or multipolygon of effective numbers without empty rings` }
+            for (let [name, v] of [['[[]]', [[]]], ['[null]', [null]], ['[undefined]', [undefined]], ['[""]', ['']], ['[{}]', [{}]], ['[NaN]', [NaN]]]) assert.deepEqual(calcContours(points, { [key]: v }), want, `${key} ${name}`) //J-clip
+            assert.deepEqual(calcContours(points, { [key]: [] }), auto, `${key} []`) //J-clip
         }
     })
 

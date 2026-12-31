@@ -10,6 +10,7 @@ import sortBy from 'lodash-es/sortBy.js'
 import sortedUniq from 'lodash-es/sortedUniq.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
 import isearr from 'wsemi/src/isearr.mjs'
+import isarr1 from 'wsemi/src/isarr1.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
@@ -128,7 +129,7 @@ function getContours(pts, thresholds) {
  * @param {String} [opt.keyX='x'] 輸入點物件之x座標欄位字串，預設'x'
  * @param {String} [opt.keyY='y'] 輸入點物件之y座標欄位字串，預設'y'
  * @param {String} [opt.keyZ='z'] 輸入點物件之z座標或值欄位字串，預設'z'
- * @param {Array} [opt.containInner=null] 輸入等值線圖須保留之MultiPolygon陣列，也就是等值線圖取交集，含空環或非有效數字而無法計算者回傳錯誤訊息物件，clipInner與clipOuter亦同，預設null
+ * @param {Array} [opt.containInner=null] 輸入等值線圖須保留之MultiPolygon陣列，也就是等值線圖取交集，空陣列視為未給，含空環(包括只有一個空環之[[]])或非有效數字而無法計算者回傳錯誤訊息物件，clipInner與clipOuter亦同，預設null
  * @param {Array} [opt.clipInner=null] 輸入等值線圖須剔除以內之MultiPolygon陣列，也就是等值線圖取差集，預設null
  * @param {Array} [opt.clipOuter=null] 輸入等值線圖須剔除以外之MultiPolygon陣列，效果同containInner是等值線圖取交集，預設null
  * @param {Array} [opt.thresholds=null] 輸入指定等值線切分值陣列，不拘順序，相同者只計一次，含非有效數字者視為未給而自動計算，預設null
@@ -718,14 +719,14 @@ function calcContours(points, opt = {}) {
         }
     }
 
-    //containInner
-    let containInner = rd('containInner', null, isearr, 'an effective array', 'null')
+    //containInner, 裁切三鍵只看是否為非空陣列, 內容由裁切時檢核: 改用isearr者, 只有一個空環之[[]]會視為未給(帳本R-CT1)
+    let containInner = rd('containInner', null, isarr1, 'an effective array', 'null')
 
     //clipInner
-    let clipInner = rd('clipInner', null, isearr, 'an effective array', 'null')
+    let clipInner = rd('clipInner', null, isarr1, 'an effective array', 'null')
 
     //clipOuter
-    let clipOuter = rd('clipOuter', null, isearr, 'an effective array', 'null')
+    let clipOuter = rd('clipOuter', null, isarr1, 'an effective array', 'null')
 
     //thresholds
     let thresholds = rd('thresholds', null, isThresholds, 'an array of effective numbers', 'null')

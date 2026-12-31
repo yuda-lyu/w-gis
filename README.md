@@ -199,6 +199,9 @@ API 一覽有 `opt` 之函數,以及 `build*` 所建物件之 `init`、`add`、`
 - `interp2` 之 `method` 為內插方法(`'naturalNeighbor'`、`'kriging'`),與 `interp2Kriging` 之 `method`(引擎名稱 `'friedrich'`、`'invall'`)不同;`interp2` 不收 `returnWithVariogram`,須取得半變異圖或選用引擎者直接呼叫 `interp2Kriging`。
 - `interp2Kriging` 以 `method: 'invall'` 計算時至少須 2 個有效點,不足者回傳 `{ err }`;`'friedrich'` 只有 1 個有效點時,各內插點皆為該點之值。
 - `calcContours` 之 `opt.inverseCoordinate` 只作用於 `opt.returnGeojson` 為 `true` 時之 GeoJSON 輸出。回傳等值區物件陣列時,`latLngs`、`center` 等座標一律與輸入同序。
+- `calcContours` 之 `opt.containInner`、`opt.clipInner`、`opt.clipOuter`:空陣列 `[]` 視為未給,其他陣列一律檢核,含空環(例如 `[[]]`)或非有效數字者回傳 `{ err }`。
+- 點同時位於多個區域(重疊或共用邊界)時,`buildFindPointInKpBoxPolygons` 回傳先以 `add` 加入者;以物件給予區域之 `findPointInKpBoxPolygons`、`findPointInKpPolygons`、`findPointInKpFeature`、`buildFindPointInKpPolygons`,以及 `buildFindPointInGeojson`,依物件鍵之次序:整數字串之鍵(例如 `'2'`、`'10'`)由小到大在前,其餘依加入次序。須自訂優先次序者用 `buildFindPointInKpBoxPolygons`。
+- `writeTiff` 之 `fpOut` 為相對路徑時,以呼叫當時之工作目錄解析。
 - `clipPolygon`、`intersectPolygon`、`unionPolygon`、`flattenMultiPolygon` 之 `opt.epsilon` 為與座標同單位之絕對值。未給者依多邊形之範圍決定(範圍之 1e-12 倍,座標值遠大於範圍時依浮點數捨入誤差放大),結果不因座標之單位或尺度而異;該容許值算不出結果時自動改用其他容許值重算,有給 `opt.epsilon` 者只以該值計算一次,算不出即拋錯。
 - `getBoxFromGeojson` 依 GeoJSON 之結構取座標,`properties`、`bbox` 之內容不計;各位置只取前兩個數值,高程不計。
 - `splitAndProcGeoJSON` 對含高程之 Polygon 只修正各環之方向,不做多層套疊環之合併重整。
@@ -225,6 +228,10 @@ console.log(wg.normalizeArray([{ a: 1, b: 10 }, { a: 3, b: 30 }], ['b']))
 
 ## Breaking changes
 
+### Releases after 1.1.87
+- `calcContours`: any array with at least one element given as `opt.containInner`, `opt.clipInner` or `opt.clipOuter` is checked. `[[]]` (a single empty ring) and other single invalid elements such as `[null]` return `{ err }` with the same message as `[ring, []]`. To clip nothing, give `[]` or `null`, or leave the option out.
+- `writeTiff`: a relative `fpOut` is resolved against the working directory at the moment of the call. Changing the working directory before the returned promise settles does not affect where the file is written.
+
 ### Releases after 1.1.86
 - `getBoxFromGeojson` follows the structure of GeoJSON:
     - `Point` geometries are counted. Previously they were ignored: a GeoJSON with only points returned four `null`, and points beside other geometries did not enlarge the box. A single point now returns its own coordinates as the four values. To keep points out, remove them from the input.
@@ -235,6 +242,7 @@ console.log(wg.normalizeArray([{ a: 1, b: 10 }, { a: 3, b: 30 }], ['b']))
     - The rings of a `Polygon` / `MultiPolygon` with elevation are now oriented (the first ring counterclockwise, the others clockwise), and the elevation is kept. Previously they were returned as given. Their nested rings are not merged into separate polygons; remove the elevation first if you need that.
 - `getBoxFromGeojson`, `getKpFeatureFromGeojson` and `buildFindPointInGeojson`: a string that can not be parsed throws `invalid geojson: must be a valid JSON text` (previously the message of the JSON5 parser). Code that compares the old message must be changed.
 - `getKpFeatureFromGeojson` and `buildFindPointInKpBoxPolygons` accept names that are the same as built-in members of an object, such as `constructor` or `toString`. Previously `getKpFeatureFromGeojson` renamed them (`constructor_0`) and `add` threw `name has existed`. Remove any workaround for the renamed keys.
+- `buildFindPointInKpBoxPolygons`: a point that is in more than one region (overlapping regions, or a shared border) returns the name that was added first, whatever the names are, also when they are integers in text such as `'2'` and `'10'`. To give a region priority, add it earlier. The functions that take an object (`findPointInKpBoxPolygons`, `findPointInKpPolygons`, `findPointInKpFeature`, `buildFindPointInKpPolygons`), and `buildFindPointInGeojson`, follow the key order of the object: integers in text first, in ascending order, then the others in the order they were added.
 - `findPointInKpFeature`, `findPointInKpPolygons`, `findPointInKpBoxPolygons`: an empty object `{}` as the dictionary returns `opt.def`. Previously it threw. `getKpFeatureFromGeojson` returns `{}` for an empty `features`, and `buildFindPointInGeojson`, `buildFindPointInKpPolygons` and `buildFindPointInKpBoxPolygons` with no region return `opt.def`. If you relied on the error to detect missing data, check for the empty object yourself. Other invalid dictionaries still throw.
 - `calcDelaunay` and `calcVoronoi`: an empty array, or an array without any effective point, returns `{ err: 'points has no effective data' }`. Previously `[]` threw `no points`. Check `err` instead of catching the error. A value that is not an array still throws `no points`.
 - `interp2Kriging` with `method: 'invall'` and only 1 effective point returns `{ err: "invalid psSrc: must contain at least 2 valid points when opt.method is 'invall'" }`, and `interp2Grid` / `interp2Raster` reject with this message. Previously a native `TypeError` was thrown.

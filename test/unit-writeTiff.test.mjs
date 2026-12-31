@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import assert from 'assert'
+import { spawnSync } from 'child_process'
 import { fromArrayBuffer } from 'geotiff'
 import writeTiff from '../src/writeTiff.mjs'
 import interp2Grid from '../src/interp2Grid.mjs'
@@ -25,6 +26,38 @@ describe(`unit-writeTiff`, function() {
     async function rejectsWithoutFile(pm, fp, message) {
         await assert.rejects(pm, { message })
         assert.strict.equal(fs.existsSync(fp), false)
+    }
+
+    //filesOf, 資料夾內全部檔案之相對路徑
+    function filesOf(fdIn) {
+        return fs.readdirSync(fdIn, { recursive: true, withFileTypes: true })
+            .filter((v) => v.isFile())
+            .map((v) => path.relative(fdIn, path.join(v.parentPath, v.name)).replaceAll('\\', '/'))
+            .sort()
+    }
+
+    //runChdir, 於子行程之甲夾(fdA, 只有空資料夾sub)呼叫writeTiff後隨即切換至乙夾(fdB, 各可能之寫出處皆放有同名之檔)
+    let relsInB = ['none/out.tif', 'out.tif', 'sub/out.tif']
+    function runChdir(name, toFp) {
+        let fdA = path.resolve(fd, name, 'a')
+        let fdB = path.resolve(fd, name, 'b')
+        fs.mkdirSync(path.resolve(fdA, 'sub'), { recursive: true })
+        for (let rel of relsInB) {
+            fs.mkdirSync(path.dirname(path.resolve(fdB, rel)), { recursive: true })
+            fs.writeFileSync(path.resolve(fdB, rel), `keep ${rel}`)
+        }
+        let child = path.resolve('./test/tools/writeTiffChdirChild.mjs')
+        let p = spawnSync(process.execPath, [child, JSON.stringify(toFp(fdA)), fdB], { cwd: fdA, encoding: 'utf8', timeout: 60000, windowsHide: true })
+        assert.strict.equal(p.status, 0, p.stderr)
+        return { r: JSON.parse(p.stdout), fdA, fdB }
+    }
+
+    //assertFdBKept, 乙夾之檔案與內容不變
+    function assertFdBKept(fdB) {
+        assert.strict.deepStrictEqual(filesOf(fdB), relsInB)
+        for (let rel of relsInB) {
+            assert.strict.equal(fs.readFileSync(path.resolve(fdB, rel), 'utf8').slice(0, 100), `keep ${rel}`)
+        }
     }
 
     before(function() {
@@ -196,6 +229,43 @@ describe(`unit-writeTiff`, function() {
         let ras = await img.readRasters()
         assert.strict.deepStrictEqual(Array.from(ras[0]), grdsMixed.flat().map(Math.fround)) //0.1非float32可精確表示之值, 讀回為Math.fround(0.1)
         assert.strict.deepStrictEqual(Array.from(ras[0]).slice(0, 5), [-1.5, 0.25, 300.75, -1024, 65536.5])
+    })
+
+    //spec: 相對路徑以呼叫當時之工作目錄解析, 呼叫後改變工作目錄不影響寫出位置(R-PATH)
+    //於子行程之甲夾呼叫後隨即切換至乙夾, 乙夾放有同名之檔; toFp由甲夾之絕對路徑得所給之路徑, rel為應寫出處(相對甲夾)
+    for (let [name, toFp, rel] of [
+        ['a file name', () => 'out.tif', 'out.tif'],
+        ['a relative path in a folder', () => './sub/out.tif', 'sub/out.tif'],
+        ['an absolute path', (fdA) => path.resolve(fdA, 'sub/out.tif'), 'sub/out.tif'],
+    ]) {
+        it(`should write to the folder that was current at the call when the working directory changes afterwards: ${name} (R-PATH)`, async function() {
+            let { r, fdA, fdB } = runChdir(name, toFp)
+            assert.strict.deepStrictEqual(r, { ok: true, cwd: fdB })
+            let { img } = await readTiff(path.resolve(fdA, rel))
+            let ras = await img.readRasters()
+            assert.strict.deepStrictEqual(Array.from(ras[0]), [1, 2, 3, 4, 5, 255])
+            assert.strict.deepStrictEqual(filesOf(fdA), [rel])
+            assertFdBKept(fdB)
+        })
+    }
+
+    it(`should reject when the folder does not exist where it was called, even if it exists in the later working directory (R-PATH)`, function() {
+        let { r, fdA, fdB } = runChdir('no folder', () => './none/out.tif')
+        assert.strict.equal(r.cwd, fdB)
+        assert.strict.equal(r.ok, false)
+        assert.strict.equal(r.code, 'ENOENT')
+        assert.strict.deepStrictEqual(filesOf(fdA), [])
+        assertFdBKept(fdB)
+    })
+
+    it(`should reject an ineffective fpOut with the error of the given value and write nothing (R-PATH)`, async function() {
+        let names = filesOf(fd)
+        await assert.rejects(writeTiff(...g, grds, ''), { code: 'ENOENT', message: `ENOENT: no such file or directory, open ''` }) //不得成為工作目錄本身
+        await assert.rejects(writeTiff(...g, grds, 'a\0b.tif'), { code: 'ERR_INVALID_ARG_VALUE', message: /Received 'a\\x00b\.tif'$/ }) //訊息為所給之值, 不是轉換後之路徑
+        for (let v of [undefined, null, {}, true]) {
+            await assert.rejects(writeTiff(...g, grds, v), { code: 'ERR_INVALID_ARG_TYPE' }, String(v))
+        }
+        assert.strict.deepStrictEqual(filesOf(fd), names)
     })
 
 })

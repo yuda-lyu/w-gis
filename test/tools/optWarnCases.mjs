@@ -13,6 +13,7 @@ import interp2Grid from '../../src/interp2Grid.mjs'
 import interp2Kriging from '../../src/interp2Kriging.mjs'
 import interp2NaturalNeighbor from '../../src/interp2NaturalNeighbor.mjs'
 import writeTiff from '../../src/writeTiff.mjs'
+import calcContours from '../../src/calcContours.mjs'
 import calcMeshSection from '../../src/calcMeshSection.mjs'
 import buildCalcMeshSection from '../../src/buildCalcMeshSection.mjs'
 import { box } from './meshSectionKit.mjs'
@@ -30,6 +31,7 @@ import { box } from './meshSectionKit.mjs'
 //輸入資料
 let A = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]
 let B = [[2, 2], [4, 2], [4, 4], [2, 4], [2, 2]]
+let C = [[200, 100], [800, 100], [800, 300], [200, 300], [200, 100]]
 let ps = [{ x: 243, y: 206, z: 95 }, { x: 233, y: 225, z: 146 }, { x: 21, y: 325, z: 22 }, { x: 953, y: 28, z: 223 }, { x: 1092, y: 290, z: 39 }, { x: 744, y: 200, z: 191 }, { x: 174, y: 3, z: 22 }, { x: 537, y: 368, z: 249 }, { x: 1151, y: 371, z: 86 }, { x: 814, y: 252, z: 125 }]
 let geoFc = {
     type: 'FeatureCollection',
@@ -45,6 +47,7 @@ let funKriging = (pts, vpts) => vpts.map((p) => ({ ...p, z: p.x + p.y * 10 }))
 let S_STR = 'a non-empty string'
 let S_BOL = 'a boolean'
 let S_FUN = 'a function'
+let S_ARR = 'an effective array'
 let S_NNEG = 'a non-negative number'
 let S_TOLM = 'a positive number or an array of 3 positive numbers'
 let S_BYMESH = 'the value derived from the size of the mesh'
@@ -95,6 +98,11 @@ function buildCases(dir) {
         c('interp2NaturalNeighbor funInterpFragment', 'w-gis interp2NaturalNeighbor', 'funInterpFragment', 'x', (m) => m.v, S_FUN, 'none', (o) => interp2NaturalNeighbor(cl(ps), { x: 243, y: 207 }, o)),
         c('interp2NaturalNeighbor funInterpFragments', 'w-gis interp2NaturalNeighbor', 'funInterpFragments', 'x', (m) => m.v, S_FUN, 'none', (o) => interp2NaturalNeighbor(cl(ps), { x: 243, y: 207 }, o)),
         c('interp2NaturalNeighbor funInterpError', 'w-gis interp2NaturalNeighbor', 'funInterpError', 'x', () => {}, S_FUN, 'none', (o) => interp2NaturalNeighbor(cl(ps), { x: 243, y: 207 }, o)),
+
+        //等值區之裁切三鍵(只看是否為非空陣列)
+        c('calcContours containInner', 'w-gis calcContours', 'containInner', 'x', C, S_ARR, 'null', (o) => calcContours(cl(ps), o)),
+        c('calcContours clipInner', 'w-gis calcContours', 'clipInner', 'x', C, S_ARR, 'null', (o) => calcContours(cl(ps), o)),
+        c('calcContours clipOuter', 'w-gis calcContours', 'clipOuter', [], C, S_ARR, 'null', (o) => calcContours(cl(ps), o)),
 
         //三維網格切面(兩函數共用同一份讀取, 只有tag不同)
         c('calcMeshSection tolPlane', 'w-gis calcMeshSection', 'tolPlane', -1, 0, S_NNEG, S_BYMESH, (o) => calcMeshSection(mesh, plane, o)),

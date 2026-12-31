@@ -95,6 +95,41 @@ describe(`unit-dictOwnKey`, function() {
             assert.equal(await bd.getPoint([0.5, 0.5]), 'b')
         })
 
+        //spec: 重疊或共用邊界者, 以add逐一加入者回傳先加入者(與名稱內容無關), 以物件給予者依物件鍵之次序(整數字串由小到大在前, 其餘依加入次序)
+        for (let [names, nameAdd, nameObj] of [[['10', '2'], '10', '2'], [['b', '10', '2'], 'b', '2'], [['b', 'a'], 'b', 'b']]) {
+            it(`should follow the order of adding for add, and the key order for an object, when ${names.join(', ')} overlap`, async function() {
+                let box = { xmin: 0, ymin: 0, xmax: 1, ymax: 1 }
+                let kpPgs = toKp(...names.map((name) => [name, A]))
+                let fc = toFc(...names.map((name) => toFt(name, A)))
+                for (let p of [[0.5, 0.5], [1, 0.5]]) { //內部, 邊界上
+
+                    //add
+                    let BD = buildFindPointInKpBoxPolygons
+                    let bd = new BD()
+                    for (let name of names) {
+                        bd.add(name, A)
+                    }
+                    assert.equal(await bd.getPoint(p), nameAdd)
+
+                    //object
+                    assert.equal(findPointInKpPolygons(p, kpPgs), nameObj)
+                    assert.equal(findPointInKpFeature(p, toKp(...names.map((name) => [name, toFt(name, A)]))), nameObj)
+                    assert.equal(findPointInKpBoxPolygons(p, toKp(...names.map((name) => [name, { box, pgs: A }]))), nameObj)
+
+                    //由物件或特徵集合初始化者亦依物件鍵之次序
+                    let BP = buildFindPointInKpPolygons
+                    let bp = new BP()
+                    await bp.init(kpPgs)
+                    assert.equal(await bp.getPoint(p), nameObj)
+                    let BG = buildFindPointInGeojson
+                    let bg = new BG()
+                    await bg.init(fc, { keysPick: 'properties.name' })
+                    assert.equal(await bg.getPoint(p), nameObj)
+
+                }
+            })
+        }
+
         //spec: 本套件未提供之座標系統名稱(含與物件內建成員同名者)之錯誤皆同
         for (let name of ['constructor', 'toString', 'hasOwnProperty', '__proto__']) {
             it(`should treat ${name} as an unknown coordinate system: convertCoordinate`, function() {

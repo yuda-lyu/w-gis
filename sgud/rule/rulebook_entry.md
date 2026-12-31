@@ -27,7 +27,7 @@
 
 - **規則**:`src/` 頂層公開模組之靜態引用不得有 `module.isBuiltin(spec)` 為真者,以保證 bundler(webpack 5 web 不再自動 polyfill)可打包主入口與索引.Node 專用能力於執行期以 `process.getBuiltinModule` 取得.
 - **盤點指令**:`git grep -n -E "from '(node:)?(fs|path|os|child_process|crypto|stream|url|util|worker_threads|events|http|https)'" -- src`(只應命中 `src/kriging-friedrich/verify_golden.mjs`).
-- **站點全集**:已套 `src/writeTiff.mjs`(2026-10-14 改用 `process.getBuiltinModule('fs')`);刻意不套 `src/kriging-friedrich/verify_golden.mjs`(開發腳本,非公開模組,import 即執行).
+- **站點全集**:已套 `src/writeTiff.mjs`(2026-10-14 改用 `process.getBuiltinModule('fs')`,2026-12-31 起 `path` 亦同);刻意不套 `src/kriging-friedrich/verify_golden.mjs`(開發腳本,非公開模組,import 即執行).
 - **測試**:`test/unit-entrySrc.test.mjs` 案 3.
 
 ### R-WT writeTiff 為 Node 專用,執行期取得 fs
@@ -43,7 +43,15 @@
   - 原點運算所用之參數:xmin、ymin 須為有效數字;dx、dy 須為大於 0 之有效數字(`isenum`);xnum、ynum 須為正整數(`iseint`);取 `Number()` 轉換值(R-NUM);不符即 reject,訊息為固定詞彙 `invalid <名稱>: must be <種類>`,不含值(R-MSG;2026-12-06 依 dspec K9 改,原訊息格式同當時之 interp2Grid 而回顯輸入值).
   - 所有 reject 皆發生於寫檔之前,不留檔.
   - **盤點指令**:`rg -n "GTModelTypeGeoKey|GTRasterTypeGeoKey|ModelTiepoint|ProjectedCSTypeGeoKey|GeographicTypeGeoKey|writeArrayBuffer" src`.**站點全集**:已套 `src/writeTiff.mjs`(本套件唯一寫出 GeoTIFF 之處).
-- **測試**:`test/unit-writeTiff.test.mjs`(12 案:尺寸解析度與原點、地理型別 GeoKey、投影型別 GeoKey、無效 typeModel、投影缺有效代碼、像素中心＝interp2Grid 格點(範圍不整除)、原點參數之數字字串轉型、原點參數無效、無 getBuiltinModule、float32 單波段標籤、像素值、小數負數與大於 255 之值).輸入空間表 30 格以 src 與 dist、geotiff.js 與 GDAL 讀回之驗收,紀錄暫存於 `./tmp/run04/`(主控複審後可清);以 GDAL 讀回之作法(gdal3.js 裝於 tmp,非專案依賴)見 `sgud/exp/experience.md` run04 節.
+- **測試**:`test/unit-writeTiff.test.mjs`(12 案:尺寸解析度與原點、地理型別 GeoKey、投影型別 GeoKey、無效 typeModel、投影缺有效代碼、像素中心＝interp2Grid 格點(範圍不整除)、原點參數之數字字串轉型、原點參數無效、無 getBuiltinModule、float32 單波段標籤、像素值、小數負數與大於 255 之值).輸入空間表 30 格以 src 與 dist、geotiff.js 與 GDAL 讀回之驗收,紀錄暫存於 `./tmp/run04/`(主控複審後可清);以 GDAL 讀回之作法(gdal3.js 裝於 tmp,非專案依賴)見 `sgud/exp/experience_20261102.md` run04 節.
+
+### R-PATH 相對路徑於呼叫當時定案(2026-12-31;dspec〈輸入參數之檢測機制〉V25)
+
+- **規則**:收檔案或資料夾路徑之對外函數,於檢測之後、任何等待(含交給第三方套件或串流延後開檔)之前以 `path.resolve` 轉為絕對路徑,其後只用該值;呼叫端其後切換工作目錄不影響結果.不是有效路徑者(wsemi `chkPath` 不為 `''`:非字串、空字串、含 NUL)不轉,原值交給檔案函數而得原有之錯誤;空字串轉為絕對路徑者即為工作目錄本身.`path` 與 `fs` 相同,以 `process.getBuiltinModule` 取得(R-ENTRY-4).
+- **why**:`writeTiff` 於寫檔前等候一次編碼,等候期間工作目錄改變者,檔案寫到他處並覆寫該處之同名檔.
+- **盤點指令**:`git grep -n -E "getBuiltinModule\('|createReadStream|createWriteStream|(read|write)File" -- src`(2026-12-31 實跑 14 命中:`writeTiff` 4 處,其中 `fs`、`path` 之取得各 1、寫檔 1、註解 1;`calcContours` 之範例註解 7 處;`buildFindPointInTiff` 之註解 1 處;`kriging-friedrich/verify_golden.mjs` 2 處,為開發腳本).
+- **站點全集**:已套 `src/writeTiff.mjs` 之 `fpOut`(本套件唯一收路徑之對外入口).不適用:`buildFindPointInTiff` 之 `init` 收 `ArrayBuffer`、`Uint8Array`、`Blob`,不收路徑;其餘公開函數不讀寫檔案.
+- **測試**:`test/unit-writeTiff.test.mjs` 之 R-PATH 各案(工具 `test/tools/writeTiffChdirChild.mjs`:於子行程之甲夾呼叫後隨即切換至放有同名檔之乙夾,斷言寫於甲夾而乙夾不變;不在測試行程內切換工作目錄).
 
 ### R-D9 瀏覽器端取得 turf 之方式
 
