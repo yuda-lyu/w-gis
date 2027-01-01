@@ -37,35 +37,6 @@ let isSupposeType = (v) => v === 'polygons' || v === 'ringStrings'
 //DESC_SUPPOSE_TYPE, 提取模式之種類描述(警告用, 固定詞彙)
 let DESC_SUPPOSE_TYPE = `one of 'polygons', 'ringStrings'`
 
-//forwardAll, 取opt所有自有可列舉屬性之複本, 供轉傳給其他函數(含第三方函數)讀取: 值取自rd之快照(rd已讀過之鍵不再觸發存取器, 其餘每鍵只讀一次), 讀取拋錯之鍵不放入; opt非一般物件(或取鍵即拋錯)回傳{}(此時各鍵本就視為未給)
-function forwardAll(rd, opt) {
-    let o = {}
-    if (rd.opt !== 'object') {
-        return o
-    }
-    let ks = []
-    try {
-        ks = Object.keys(opt)
-    }
-    catch (err) {
-        return o
-    }
-    for (let k of ks) {
-        if (rd.status(k) === 'unreadable') {
-            continue
-        }
-        let v = rd.read(k)
-        if (k === '__proto__') {
-            Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true }) //與展開運算子同義, 不觸發原型設定器
-        }
-        else {
-            o[k] = v
-        }
-    }
-    return o
-}
-
-
 //warnUnknown, 會把opt轉傳給下層之函數, 其下層可讀之鍵無法逐一宣告(不可用ropt.known), 故只對指定之鍵提示不生效: 只於opt.debug為true且有給該鍵時輸出
 function warnUnknown(tag, rd, keys) {
     if (!rd.debug) {
@@ -131,4 +102,4 @@ function rdKey(rd, name) {
 }
 
 
-export { getReaderHot, forwardAll, warnUnknown, readSupposeType, readEpsilon, readToTurfMultiPolygon, readReturnObjArray, readDef, readUnits, rdKey }
+export { getReaderHot, warnUnknown, readSupposeType, readEpsilon, readToTurfMultiPolygon, readReturnObjArray, readDef, readUnits, rdKey }

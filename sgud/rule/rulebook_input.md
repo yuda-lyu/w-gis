@@ -33,8 +33,8 @@
 
 - **規則**:以使用端給予之名稱或資料內之值為鍵者,內部以 `Map` 存放,回傳之字典以 wsemi `setOwnKey` 寫入一般物件;不以 `物件[名稱]` 或 `haskey` 判斷是否已存在.與物件內建成員同名之名稱,其行為與一般名稱相同.
 - **次序(2026-12-31 補明)**:點同時位於多個區域(重疊或共用邊界)時取次序在先者.`buildFindPointInKpBoxPolygons` 以 `Map` 存放,回先加入者,與名稱內容無關;以物件給予區域者(`findPointInKp*`、`buildFindPointInKpPolygons`)與經 `getKpFeatureFromGeojson` 之 `buildFindPointInGeojson` 依物件鍵之次序:整數字串由小到大在前,其餘依加入次序.兩者不強求一致:物件本身即不保留整數字串鍵之加入次序.
-- **盤點指令**:`git grep -n -E "new Map\(|setOwnKey\(|haskey\(" -- src ':!src/_meshSection*' ':!src/_turfCoreBrowser.mjs' ':!src/kriging-*'`(2026-12-30 實跑 12 命中).
-- **站點全集**:已套 `buildFindPointInKpBoxPolygons`(`add` 之名稱)、`getKpFeatureFromGeojson`(取自屬性之鍵名)、`convertCoordinate`(座標系統名稱)、`getBoxFromGeojson`(幾何成員表).刻意不套:`aggregatePoints` 之 `haskey`(鍵為格點索引)、`interp2Kriging` 之 `haskey`(鍵為座標字串),兩者不可能與內建成員同名.其餘 `new Map` 為 `interp2NaturalNeighbor` 4 處(座標、指標、原因代碼)與 `_importTurfBrowser` 之註解 1 處.
+- **盤點指令**:`git grep -n -E "new Map\(|setOwnKey\(|haskey\(" -- src ':!src/_meshSection*' ':!src/_turfCoreBrowser.mjs' ':!src/kriging-*'`(2027-01-01 實跑 14 命中).
+- **站點全集**:已套 `buildFindPointInKpBoxPolygons`(`add` 之名稱)、`getKpFeatureFromGeojson`(取自屬性之鍵名)、`_ptsToArr`(`opt.keyInd` 為輸出物件之鍵)、`convertCoordinate`(座標系統名稱)、`getBoxFromGeojson`(幾何成員表).刻意不套:`aggregatePoints` 之 `haskey`(鍵為格點索引)、`interp2Kriging` 之 `haskey`(鍵為座標字串),兩者不可能與內建成員同名.其餘 `new Map` 為 `interp2NaturalNeighbor` 4 處(座標、指標、原因代碼)、`_runPolyBool` 1 處(頂點之字串)與 `_importTurfBrowser` 之註解 1 處.
 - **測試**:`test/unit-dictOwnKey.test.mjs`.
 
 ### R-EMPTY 空資料與資料不足不是程式錯誤(2026-12-30, gi1880)

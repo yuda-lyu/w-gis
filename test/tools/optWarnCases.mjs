@@ -100,6 +100,7 @@ function buildCases(dir) {
         c('interp2NaturalNeighbor funInterpError', 'w-gis interp2NaturalNeighbor', 'funInterpError', 'x', () => {}, S_FUN, 'none', (o) => interp2NaturalNeighbor(cl(ps), { x: 243, y: 207 }, o)),
 
         //等值區之裁切三鍵(只看是否為非空陣列)
+        c('calcContours thresholds', 'w-gis calcContours', 'thresholds', [2, undefined, 6], [2, 6], 'an array of effective numbers', 'null', (o) => calcContours(cl(ps), o)),
         c('calcContours containInner', 'w-gis calcContours', 'containInner', 'x', C, S_ARR, 'null', (o) => calcContours(cl(ps), o)),
         c('calcContours clipInner', 'w-gis calcContours', 'clipInner', 'x', C, S_ARR, 'null', (o) => calcContours(cl(ps), o)),
         c('calcContours clipOuter', 'w-gis calcContours', 'clipOuter', [], C, S_ARR, 'null', (o) => calcContours(cl(ps), o)),

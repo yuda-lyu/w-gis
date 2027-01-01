@@ -5,6 +5,7 @@ import isenum from 'wsemi/src/isenum.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isarr from 'wsemi/src/isarr.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
+import setOwnKey from 'wsemi/src/setOwnKey.mjs'
 import { rdKey, readReturnObjArray } from './_readOpt.mjs'
 
 
@@ -80,12 +81,7 @@ function ptsToArr(kind, ps, opt) {
         for (let i = 0; i < n; i++) {
             o[outs[i]] = Number(vs[i])
         }
-        if (keyInd === '__proto__') {
-            Object.defineProperty(o, keyInd, { value: k, writable: true, enumerable: true, configurable: true }) //與物件字面值之計算鍵同義, 不觸發原型設定器
-        }
-        else {
-            o[keyInd] = k
-        }
+        setOwnKey(o, keyInd, k)
         rs.push(o)
 
     })

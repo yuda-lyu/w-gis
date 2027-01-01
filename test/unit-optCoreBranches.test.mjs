@@ -1,5 +1,4 @@
 import assert from 'assert'
-import getOptReader from 'wsemi/src/getOptReader.mjs'
 import findPointInKpBoxPolygons from '../src/findPointInKpBoxPolygons.mjs'
 import fixCloseMultiPolygon from '../src/fixCloseMultiPolygon.mjs'
 import toMultiPolygon from '../src/toMultiPolygon.mjs'
@@ -11,7 +10,7 @@ import ptsXtoArr from '../src/ptsXtoArr.mjs'
 import ptsXYtoArr from '../src/ptsXYtoArr.mjs'
 import ptsXYZtoArr from '../src/ptsXYZtoArr.mjs'
 import ptsXYZVtoArr from '../src/ptsXYZVtoArr.mjs'
-import { getReaderHot, forwardAll, rdKey } from '../src/_readOpt.mjs'
+import { getReaderHot, rdKey } from '../src/_readOpt.mjs'
 
 
 //套件內部共用模組(_findPointInKpBoxPolygonsCore、_fixCloseMultiPolygonCore、_toMultiPolygonCore、_interp1DupX、_ptsToArr、_readOpt)之分支與邊界(規則帳本R-OPT)
@@ -367,55 +366,6 @@ describe(`unit-optCoreBranches`, function() {
             let rd = getReaderHot('t', trap)
             assert.strict.notEqual(rd.opt, 'absent')
             assert.strict.equal(rdKey(rd, 'keyX'), 'x')
-        })
-
-    })
-
-    describe(`_readOpt forwardAll(轉傳給第三方函數之opt複本)`, function() {
-
-        //複本含全部自有可列舉鍵(值取自快照), 與展開運算子同義
-        it(`should copy the own enumerable keys as data properties`, function() {
-            let opt = { a: 1, b: 'x', c: null, d: undefined }
-            let o = forwardAll(getOptReader('t', opt), opt)
-            assert.strict.notEqual(o, opt)
-            assert.strict.deepStrictEqual(o, { a: 1, b: 'x', c: null, d: undefined })
-            assert.strict.deepStrictEqual(Object.getOwnPropertyDescriptor(o, 'a'), { value: 1, writable: true, enumerable: true, configurable: true })
-        })
-
-        //自有之'__proto__'鍵複製為自有資料屬性(同展開運算子), 不改變複本之原型
-        it(`should copy an own __proto__ key as an own data property without changing the prototype`, function() {
-            let opt = JSON.parse('{"__proto__":{"a":1},"b":2}')
-            let o = forwardAll(getOptReader('t', opt), opt)
-            assert.strict.equal(Object.getPrototypeOf(o), Object.prototype)
-            assert.strict.deepStrictEqual(Object.getOwnPropertyNames(o), ['__proto__', 'b'])
-            assert.strict.deepStrictEqual(Object.getOwnPropertyDescriptor(o, '__proto__'), { value: { a: 1 }, writable: true, enumerable: true, configurable: true })
-            assert.strict.equal(o.a, undefined)
-            assert.strict.deepStrictEqual({ ...opt }, JSON.parse(JSON.stringify(o))) //對照: 展開運算子之結果
-        })
-
-        //讀取拋錯之鍵不放入; 每個鍵對原opt只讀一次(讀過者取快照)
-        it(`should skip an unreadable key and read each key only once`, function() {
-            let reads = 0
-            let opt = { a: 1 }
-            Object.defineProperty(opt, 'bad', { enumerable: true, get: throwErr })
-            Object.defineProperty(opt, 'cnt', { enumerable: true, get: () => ++reads })
-            let rd = getOptReader('t', opt)
-            assert.strict.equal(rd('cnt', 0, (v) => Number.isFinite(v), 'a number', '0'), 1)
-            let o = forwardAll(rd, opt)
-            assert.strict.deepStrictEqual(o, { a: 1, cnt: 1 })
-            assert.strict.equal(reads, 1)
-        })
-
-        //opt非一般物件或不可列舉鍵名者回傳空物件
-        it(`should return {} for non-plain opt and for an opt whose keys cannot be listed`, function() {
-            for (let v of [undefined, null, [1], 'abc', 123, () => 1, new Map([['a', 1]])]) {
-                assert.strict.deepStrictEqual(forwardAll(getOptReader('t', v), v), {})
-            }
-            let revoked = Proxy.revocable({ a: 1 }, {})
-            revoked.revoke()
-            assert.strict.deepStrictEqual(forwardAll(getOptReader('t', revoked.proxy), revoked.proxy), {})
-            let trap = new Proxy({ a: 1 }, { ownKeys: throwErr })
-            assert.strict.deepStrictEqual(forwardAll(getOptReader('t', trap), trap), {})
         })
 
     })

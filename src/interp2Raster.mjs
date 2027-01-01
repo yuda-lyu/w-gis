@@ -8,7 +8,6 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
 import _kriging from './interp2Kriging.mjs'
 import aggregatePoints from './aggregatePoints.mjs'
 import interp2Grid from './interp2Grid.mjs'
-import { forwardAll } from './_readOpt.mjs'
 
 
 /**
@@ -27,7 +26,7 @@ import { forwardAll } from './_readOpt.mjs'
  * @param {Number} [opt.dxAgr=opt.dx*2] 輸入先聚合時網格x向間距數字，須大於0，未給或無效改用opt.dx*2
  * @param {Number} [opt.dyAgr=opt.dy*2] 輸入先聚合時網格y向間距數字，須大於0，未給或無效改用opt.dy*2
  * @param {Function} [opt.funValid=(x,y)=>{return true}] 輸入確認點座標(x,y)是否有效函數，回傳布林值，可使用Promise回傳，預設(x,y)=>{return true}
- * @param {Function} [opt.funKriging=interp2Kriging] 輸入克利金處理函數，預設使用內建interp2Kriging
+ * @param {Function} [opt.funKriging=interp2Kriging] 輸入克利金處理函數，第3參數為本函數之opt之複本，內含讀取即拋錯之鍵時，於該函數讀取或展開該鍵時拋出固定訊息，預設使用內建interp2Kriging
  * @param {Function} [opt.funAdjust=(x,y,z)=>{return z}] 輸入內插後值調整函數，用於修正不合理值或做後處理，回傳值即為該格點之值，null代表無值，可使用Promise回傳，預設(x,y,z)=>{return z}
  * @param {Number} [opt.scale=1] 輸入當funKriging使用interp2Kriging時，正規化範圍數值，因處理多邊形時有數值容許誤差，故須通過縮放值域來減少問題，預設1是正規化0至1之間，使用scaleXY則是正規化為0至scaleXY之間，須大於0，預設1
  * @param {String} [opt.method='friedrich'] 輸入當funKriging使用interp2Kriging時，後端引擎字串，可選'friedrich'(Gaussian Process Regression，核函數)、'invall'(經典Ordinary Kriging，半變異圖擬合)，預設'friedrich'
@@ -161,20 +160,19 @@ async function interp2Raster(ops, opt = {}) {
     })
     // console.log('pts', take(pts, 5), size(pts))
 
-    //optFwd, 須提供自定義參數給funKriging使用(轉傳已讀快照之複本, 各鍵只對原opt讀過一次)
-    let optFwd = forwardAll(rd, opt)
+    //optFwd, 須提供自定義參數給funKriging使用(轉傳已讀快照之複本, 各鍵只對原opt讀過一次); 讀取拋錯之鍵為會拋錯之存取器, 故optFwd不可展開或直接讀值
+    let optFwd = rd.rest(['keyX', 'keyY', 'keyZ', 'funKriging', 'funValid', 'funAdjust', 'returnGrid', 'inverseKeyY'])
 
-    //modePick, 已於聚合時使用, 不是interp2Grid之選項, 故只交給使用端自給之funKriging
+    //modePick, 已於聚合時使用, 不是interp2Grid之選項, 故只交給使用端自給之funKriging(以屬性描述搬移, 不讀值)
     let funKrigingFwd = funKriging
-    if (funKriging !== _kriging && 'modePick' in optFwd) {
-        let v = optFwd.modePick
-        funKrigingFwd = (psSrc, psTar, o) => funKriging(psSrc, psTar, { ...o, modePick: v })
+    let dpModePick = Object.getOwnPropertyDescriptor(optFwd, 'modePick')
+    if (funKriging !== _kriging && dpModePick !== undefined) {
+        funKrigingFwd = (psSrc, psTar, o) => funKriging(psSrc, psTar, Object.defineProperty(o, 'modePick', dpModePick))
     }
     delete optFwd.modePick
 
     //rg
-    let rg = await interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, {
-        ...optFwd,
+    let rg = await interp2Grid(pts, xmin, xmax, dx, ymin, ymax, dy, Object.assign(optFwd, {
         keyX,
         keyY,
         keyZ,
@@ -183,7 +181,7 @@ async function interp2Raster(ops, opt = {}) {
         funAdjust,
         returnGrid: true,
         inverseKeyY: true,
-    })
+    }))
     // console.log('rg', rg)
     // console.log('keys(rg)', keys(rg))
     // keys(rg) [

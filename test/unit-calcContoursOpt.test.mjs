@@ -39,6 +39,39 @@ describe('unit-calcContoursOpt', function() {
         }
     })
 
+    it('J-thr 稀疏陣列之空位同undefined, 整個陣列視為未給', function() {
+        //以索引寫入造出空位, 不以字面值寫(eslint no-sparse-arrays)
+        let hole = (n, kp) => {
+            let v = new Array(n)
+            for (let i of Object.keys(kp)) v[i] = kp[i]
+            return v
+        }
+        for (let [name, v] of [['頭', hole(3, { 1: 2, 2: 6 })], ['中', hole(3, { 0: 2, 2: 6 })], ['尾', hole(3, { 0: 2, 1: 6 })], ['全空', new Array(3)], ['只1格', new Array(1)]]) {
+            assert.deepEqual(calcContours(points, { thresholds: v }), auto, name) //J-thr
+        }
+        assert.deepEqual(texts(calcContours(points, { thresholds: [2, 6] })), ['2 - 6'], '對照: 無空位者照用')
+    })
+
+    it('J-thr 視為未給者首末區之界為資料之最小最大值; 給定者為門檻值本身', function() {
+        let ps = points.map(([x, y, v]) => [x, y, v === 0 ? 3 : v === 80 ? 77 : v])
+        for (let thresholds of [undefined, null, [], ['x'], new Array(2)]) {
+            let rs = texts(calcContours(ps, { thresholds }))
+            assert.ok(rs[0].startsWith('3 - ') && rs[rs.length - 1].endsWith(' - 77'), `${String(thresholds)}: ${rs.join()}`) //J-thr
+        }
+        assert.deepEqual(texts(calcContours(ps, { thresholds: [0, 30, 90] })), ['0 - 30', '30 - 90'], '對照: 給定者不受資料範圍影響')
+    })
+
+    it('J-thr 每個元素只讀一次: 檢測之值即使用之值', function() {
+        let n = 0
+        let thresholds = [0, 30, 90]
+        Object.defineProperty(thresholds, 1, { enumerable: true, get: () => (++n === 1 ? 30 : 'x') })
+        assert.deepEqual(texts(calcContours(points, { thresholds })), ['0 - 30', '30 - 90'])
+        assert.equal(n, 1)
+        let bad = [0, 30, 90]
+        Object.defineProperty(bad, 1, { enumerable: true, get: throwMine })
+        assert.deepEqual(calcContours(points, { thresholds: bad }), auto, '讀取即拋錯之元素為無效')
+    })
+
     it('J-err 門檻值全在資料之外、只有一個、點構不成三角形: 回錯誤訊息物件而不拋錯', function() {
         for (let thresholds of [[100, 200], [200, 100], [-20, -10], [10]]) assert.deepEqual(calcContours(points, { thresholds }), errCenter, String(thresholds)) //J-err
         for (let ps of [points.slice(0, 1), points.slice(0, 2), [[23, 120, 0], [23, 120, 5], [23, 120, 10]], [[23, 120, 5], [24, 120, 5], [23, 121, 5]]]) assert.deepEqual(calcContours(ps), errCenter, JSON.stringify(ps)) //J-err

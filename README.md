@@ -228,6 +228,10 @@ console.log(wg.normalizeArray([{ a: 1, b: 10 }, { a: 3, b: 30 }], ['b']))
 
 ## Breaking changes
 
+### Releases after 1.1.88
+- `calcContours`: an array with an empty slot given as `opt.thresholds` (such as `[2, , 6]`) is treated as not given, the same as an array with any other invalid element, and the thresholds are calculated from the data. To use the other values, remove the empty slots first, for example `thresholds.filter(() => true)`.
+- `interp2Grid` / `interp2Raster`: the third parameter given to your own `opt.funKriging` also has the keys of `opt` that can not be read (a getter that throws). Reading or spreading such a key inside `funKriging` throws `invalid opt.<key>: must be a readable value`, and the call rejects. Previously the key was left out. Remove such keys from `opt`. The built-in `interp2Kriging` and `interp2NaturalNeighbor` use the default of the key, and give a warning with `opt.debug: true`.
+
 ### Releases after 1.1.87
 - `calcContours`: any array with at least one element given as `opt.containInner`, `opt.clipInner` or `opt.clipOuter` is checked. `[[]]` (a single empty ring) and other single invalid elements such as `[null]` return `{ err }` with the same message as `[ring, []]`. To clip nothing, give `[]` or `null`, or leave the option out.
 - `writeTiff`: a relative `fpOut` is resolved against the working directory at the moment of the call. Changing the working directory before the returned promise settles does not affect where the file is written.

@@ -53,12 +53,6 @@ function isGradient(v) {
 }
 
 
-//是否為門檻值陣列
-function isThresholds(v) {
-    return isearr(v) && v.every((t) => isenum(t))
-}
-
-
 function getContours(pts, thresholds) {
 
     //tricontour
@@ -729,7 +723,7 @@ function calcContours(points, opt = {}) {
     let clipOuter = rd('clipOuter', null, isarr1, 'an effective array', 'null')
 
     //thresholds
-    let thresholds = rd('thresholds', null, isThresholds, 'an array of effective numbers', 'null')
+    let thresholds = rd.arr('thresholds', null, { check: (t) => isenum(t), min: 1 }, 'an array of effective numbers', 'null') //逐元素檢測並取副本, 稀疏陣列之空位同undefined為無效
 
     //由小到大且不重複: 各等值區由相鄰兩門檻值構成, 次序不對者會少區或無法計算
     if (thresholds !== null) {

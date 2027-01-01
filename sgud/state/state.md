@@ -10,7 +10,7 @@
 | 公開模組不靜態引用 Node 內建 | 完成 | R-ENTRY-4 | `test/unit-entrySrc.test.mjs` 案 3 |
 | 建置產物 `dist/w-gis.umd.js`、`dist/interp2.wk.umd.js` 之外部清單、匯出與行為 | 完成 | R-ENTRY-2、R-ENTRY-3 | `test/unit-entryDist.test.mjs`(副本並指定 cwd 執行 `toolg/gDistRollup.mjs`) |
 | 瀏覽器端取得 turf(注入、宿主還原、失敗降級、worker 全域) | 完成;已知限制見帳本 | R-D9-a/b/c | `test/unit-importTurf.test.mjs`、`test/unit-entryDist.test.mjs` 案 6～10 |
-| `calcContours` 之門檻值不拘順序、裁切與失敗之表達(晚於 1.1.83);裁切三鍵給了非空陣列即檢核,`[[]]` 亦回 `{ err }`(晚於 1.1.87) | 完成(2026-12-27、2026-12-31);破壞性變更見帳本三 | R-CT1 | `test/unit-calcContoursOpt.test.mjs` |
+| `calcContours` 之門檻值不拘順序、裁切與失敗之表達(晚於 1.1.83);裁切三鍵給了非空陣列即檢核,`[[]]` 亦回 `{ err }`(晚於 1.1.87);`thresholds` 含空位者視為未給(晚於 1.1.88) | 完成(2026-12-27、2026-12-31、2027-01-01);破壞性變更見帳本三 | R-CT1 | `test/unit-calcContoursOpt.test.mjs` |
 | `writeTiff`(Node 專用,float32 單波段,地理參照);相對路徑於呼叫當時定案(晚於 1.1.87),為本套件唯一收路徑之對外入口 | 完成 | R-WT、R-PATH | `test/unit-writeTiff.test.mjs` |
 | `interp1` 交給 wsemi 之數據點與內插點先清理為有效數字(`isenum`＋`Number()`),內插點以純數字陣列交付;輸出只交付有限數或 `null`(計算溢位之點為 `null` 而不是 `±Number.MAX_VALUE`,不是失敗;晚於 1.1.81);`opt.xMin`／`opt.xMax` 非有效數字者視為未給,有效而與數據矛盾者各點為 `null`;無效值由本套件略過或視為失敗(2026-12-21 起失敗為拋錯／reject,不回 `{ err }`,見 R-I3),處置寫於 JSDoc;有效輸入結果與修前逐字相同;已以「第 3 輪嚴格版」wsemi 替身前瞻驗證 | 完成(2026-11-02 r3gis,1.1.14 起;2026-12-23 gi1441 改輸出,晚於 1.1.81);已知限制 L13(x 跨距溢位) | R-I1 | `test/interp1.test.mjs`、`test/unit-interp1WsemiStrict.test.mjs` |
 | `interp1` 之數據點含相同 x 時輸出沿用 wsemi 1.9.108 之取值(`src/_interp1DupX.mjs` 處理後才呼叫 wsemi),在「重複 x 即回 `{ err }`」之 wsemi 後續版下結果相同;wsemi 回整組 `{ err }` 時以失敗回報(2026-12-21 起為拋錯／reject,見 R-I3;原為 `useSync` 回 `{ err }`、否則 reject) | 完成(2026-12-08 gg1009,1.1.69 起) | R-I2 | `test/interp1.test.mjs`、`test/unit-interp1WsemiStrict.test.mjs` |
@@ -26,7 +26,7 @@
 | 名稱來自使用端或資料者只認自有鍵;區域重疊時以 `add` 加入者回先加入者,以物件給予者依物件鍵之次序(文件與測試已補明);空字典回 `opt.def`;點陣列為空或無有效點者回 `{ err }`;`interp2Kriging` 之 `invall` 少於 2 個有效點、`friedrich` 之 `noise` 太小者回固定訊息;布林運算之結果沒有面積者回 `[]` | 完成(2026-12-30 gi1880,晚於 1.1.86) | R-OWNKEY、R-EMPTY | `test/unit-dictOwnKey.test.mjs`、`test/unit-interpOptForward.test.mjs` |
 | 全部公開函數不改寫輸入(深層凍結之輸入可用) | 完成(2026-12-30 gi1880,晚於 1.1.86) | R-PURE | `test/unit-inputFrozen.test.mjs`(工具 `test/tools/frozenCases.mjs`) |
 | `clipPolygon`、`intersectPolygon`、`unionPolygon`、`flattenMultiPolygon` 之容許值:未給 `opt.epsilon` 時依多邊形範圍決定,算不出者改用其他容許值;缺環不靜默回傳;相接於一點之環分開 | 完成(2026-12-30 gi1880,晚於 1.1.86) | R-EPS | `test/unit-polyBoolEpsilon.test.mjs` |
-| `interp2`、`interp2Grid`、`interp2Raster` 不轉傳同名異義與會改變下層回傳形狀之選項;不生效之選項於 `opt.debug` 提示 | 完成(2026-12-30 gi1880,晚於 1.1.86) | R-OPT〈轉傳與同名異義之選項〉 | `test/unit-interpOptForward.test.mjs` |
+| `interp2`、`interp2Grid`、`interp2Raster` 不轉傳同名異義與會改變下層回傳形狀之選項;不生效之選項於 `opt.debug` 提示;轉傳以 wsemi `rd.rest`,讀取拋錯之鍵照帶為會拋固定訊息之存取器(晚於 1.1.88) | 完成(2026-12-30 gi1880,晚於 1.1.86;2027-01-01) | R-OPT〈轉傳與同名異義之選項〉 | `test/unit-interpOptForward.test.mjs` |
 | JSDoc、README 之 API 表、範例匯入路徑與程式相符 | 完成(2026-12-30 gi1880) | R-DOC | `test/unit-docsMatch.test.mjs`(工具 `test/tools/docParams.mjs`) |
 | 其餘等值線、內插、多邊形運算等函數 | 既有 | — | `test/<函數名>.test.mjs` |
 
@@ -71,5 +71,6 @@
 - 2026-12-27(R-CT1,晚於 1.1.83;wsemi 1.9.127):`calcContours` 之門檻值檢測與排序、空區先剔除再裁切、一切無法計算者回 `{ err }`、無法內插之梯度改用預設;新增 `unit-calcContoursOpt` 8 案,`unit-entryGuards` 釘住「裁切失敗時拋錯」之一案依 R-CT1 改寫;隨機之有效輸入 1,000 組與改前逐值相同;全套 `npm test` **1221 passing、0 failing、0 pending**.
 - 2026-12-30(gi1880,晚於 1.1.86;wsemi 1.9.132):外部審查發現之修正(R-PURE、R-GJ2、R-OWNKEY、R-EMPTY、R-EPS、R-DOC,與 R-OPT 之轉傳).全套 `npm test` **1,847 passing、0 failing**;新測試 6 檔對改前之 `src` 有案轉紅,逐項改回皆轉紅;有效輸入之新舊對拍除裁定修正者外 0 差異(公開函數 4,857 次、多邊形運算 80,000 組、文件與範例 125 例);改動行之機械變異 508 項,首輪 477 被殺,存活 31 項中 15 項補案後被殺、16 項等價附證據;eslint 改動檔 0 錯誤.`dist/`、`docs/` 未重建.
 - 2027-01-01(ft2054,晚於 1.1.87):外部審查發現之修正(R-CT1 之裁切三鍵、R-PATH、R-OWNKEY〈次序〉之文件與釘住案).全套 `npm test` **1,888 passing、0 failing、0 pending**;新測試對改前之 `src` 4 案轉紅,逐項改回 7 項皆轉紅;改動行之機械變異 28 項,首輪 18 被殺,存活 10 項中 9 項補案後被殺(`unit-optWarnText` 增裁切三鍵)、1 項等價附證據;eslint 改動檔 0 錯誤.`dist/`、`docs/` 未重建.未於 Linux 實測:`writeTiff` 之 `fpOut` 以 `/` 結尾者,轉絕對路徑時結尾斜線會去掉.
-- `package.json` 版本:1.1.87(R-CT1 隨 1.1.84;gi1880 各項隨 1.1.87).
+- 2027-01-01(gt2142,晚於 1.1.88;wsemi 1.9.135):`thresholds` 改以 `rd.arr` 讀取(R-CT1);轉傳 opt 改用 `rd.rest`,自寫之 `forwardAll` 移除(R-OPT);`_ptsToArr` 改用 `setOwnKey`(R-OWNKEY).全套 `npm test` **1,895 passing、0 failing、0 pending**;新測試對改前之 `src` 8 案轉紅,逐項改回 7 項皆轉紅;新舊對拍:有效輸入 0 差異,有變者只有稀疏陣列、第二次讀取才變值之元素、讀取即拋錯之鍵;改動行之機械變異 63 項,首輪 59 被殺,存活 4 項中 3 項補案後被殺、1 項等價附證據;eslint 改動檔 0 錯誤.`dist/`、`docs/` 未重建.
+- `package.json` 版本:1.1.88(R-CT1 隨 1.1.84;gi1880 各項隨 1.1.87;ft2054 各項隨 1.1.88).
 - 2026-12-30(gi1880 驗收補正,晚於 1.1.86):布林運算之空結果回 `[]`、算不出者改用其他容許值、缺環不靜默回傳、相接於一點之環分開(R-EMPTY、R-EPS);`friedrich` 之 `noise` 太小回固定訊息;`scale`、`ls`、`noise` 之無效值取預設;`convertCoordinate` 之名稱錯誤改固定訊息.全套 `npm test` **1,876 passing、0 failing**;自訂變異 18 項皆被殺;布林運算、格網、座標轉換以另寫之判準(點抽樣、面積恆等式)核對,種子 1～3、11～14 每次 5,709 項皆符合.

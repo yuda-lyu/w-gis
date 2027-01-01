@@ -39,10 +39,12 @@ import interp2Normalize from '../src/interp2Normalize.mjs'
 import interp2Kriging from '../src/interp2Kriging.mjs'
 import interp2NaturalNeighbor from '../src/interp2NaturalNeighbor.mjs'
 import interp2Grid from '../src/interp2Grid.mjs'
+import interp2Raster from '../src/interp2Raster.mjs'
 import writeTiff from '../src/writeTiff.mjs'
 import calcMeshSection from '../src/calcMeshSection.mjs'
 import buildCalcMeshSection from '../src/buildCalcMeshSection.mjs'
 import b642u8arr from 'wsemi/src/b642u8arr.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { makeHostileOpts, catchConsole, assertHostileCase, SECRET } from './tools/hostileOpts.mjs'
 import { box } from './tools/meshSectionKit.mjs'
 
@@ -442,7 +444,7 @@ describe(`unit-optHostile`, function() {
         })
     })
 
-    //forwardAll(interp2之派發與interp2Grid、interp2Raster之funKriging轉傳): 每個鍵只對使用端之opt讀一次, 存取器不被再度觸發, 讀取拋錯之鍵不轉傳
+    //轉傳(interp2之派發與interp2Grid、interp2Raster之funKriging): 每個鍵只對使用端之opt讀一次, 存取器不被再度觸發; 讀取拋錯之鍵照帶, 下層讀到者為固定訊息而非使用端拋出之值
     describe(`forwarded opt (each key is read once)`, function() {
 
         it(`should read each user accessor once when interp2 dispatches to a method`, async function() {
@@ -465,7 +467,7 @@ describe(`unit-optHostile`, function() {
             }
         })
 
-        it(`should not forward a key whose read throws and still compute (interp2 dispatcher, interp2Grid funKriging)`, async function() {
+        it(`should forward a key whose read throws as a key that throws a fixed message, and still compute (interp2 dispatcher, interp2Grid funKriging)`, async function() {
             let o = { method: 'kriging' }
             Object.defineProperty(o, 'sigma2', {
                 enumerable: true,
@@ -495,8 +497,69 @@ describe(`unit-optHostile`, function() {
             assert.strict.ok(keys.includes('custom') && keys.includes('nlags'), keys.join())
             assert.strict.equal(seen.custom, 'x') //使用端自定之鍵原樣轉傳給funKriging
             assert.strict.equal(seen.nlags, 5)
-            assert.strict.ok(!keys.includes('broken'), keys.join())
+            assert.strict.ok(keys.includes('broken'), keys.join()) //照帶, 使funKriging能分辨未給與讀不到
+            assert.strict.throws(() => seen.broken, { message: 'invalid opt.broken: must be a readable value' })
         })
+
+        //withBad, 於opt之複本加上讀取即拋錯之鍵
+        let withBad = (o, key) => Object.defineProperty({ ...o }, key, {
+            enumerable: true,
+            get() {
+                throw new Error(SECRET)
+            },
+        })
+        let ops = [{ x: 0, y: 0, z: 1 }, { x: 4, y: 0, z: 2 }, { x: 0, y: 4, z: 3 }, { x: 4, y: 4, z: 5 }]
+        let forwards = [
+            { name: 'interp2', base: { method: 'kriging' }, run: (o) => interp2(cl(ps), { x: 243, y: 207 }, o) },
+            { name: 'interp2Grid', base: {}, run: (o) => interp2Grid(cl(ps), 0, 2, 1, 0, 2, 1, o) },
+            { name: 'interp2Raster', base: { dx: 2, dy: 2 }, run: (o) => interp2Raster(cl(ops), o) },
+        ]
+
+        //內建之下層函數: 讀取拋錯之鍵取預設(結果同未給), opt.debug時由讀該鍵之函數提示一次
+        for (let { name, base, run } of forwards) {
+            it(`should compute as if an unreadable key were not given and warn once by the function that reads it: ${name}`, async function() {
+                let want = await run(base)
+                getOptReader.resetWarned()
+                let msgs = []
+                let r = await run(withBad({ ...base, debug: true, funLog: (m) => msgs.push(m) }, 'scale'))
+                assert.strict.deepStrictEqual(r, want)
+                assert.strict.deepStrictEqual(msgs, ['[w-gis interp2Kriging] invalid opt.scale: must be a positive number, using default 1'])
+            })
+        }
+
+        //轉傳途中不讀值: 座標鍵以本函數解析後之預設轉傳, modePick照帶而由funKriging自行讀取
+        for (let { name, base, run } of forwards.slice(1)) {
+            it(`should not read an unreadable key while forwarding: ${name}`, async function() {
+                let seen = null
+                let funKriging = (pts, vpts, op) => {
+                    seen = op
+                    return vpts.map((p) => ({ ...p, z: 1 }))
+                }
+                for (let key of ['keyX', 'keyY', 'keyZ']) {
+                    let r = await run(withBad({ ...base, funKriging }, key))
+                    assert.strict.equal(r.grds[0][0], 1)
+                    assert.strict.deepStrictEqual([seen.keyX, seen.keyY, seen.keyZ], ['x', 'y', 'z'], key)
+                    assert.strict.equal('modePick' in seen, false)
+                }
+                let r = await run(withBad({ ...base, funKriging }, 'modePick'))
+                assert.strict.equal(r.grds[0][0], 1)
+                assert.strict.throws(() => seen.modePick, { message: 'invalid opt.modePick: must be a readable value' })
+            })
+
+            //自有之'__proto__'鍵照帶為自有資料屬性, 不改變複本之原型
+            it(`should forward an own __proto__ key without changing the prototype: ${name}`, async function() {
+                let seen = null
+                let funKriging = (pts, vpts, op) => {
+                    seen = op
+                    return vpts.map((p) => ({ ...p, z: 1 }))
+                }
+                await run(Object.assign(JSON.parse('{"__proto__":{"a":1},"b":2}'), base, { funKriging }))
+                assert.strict.equal(Object.getPrototypeOf(seen), Object.prototype)
+                assert.strict.deepStrictEqual(Object.getOwnPropertyDescriptor(seen, '__proto__').value, { a: 1 })
+                assert.strict.equal(seen.a, undefined)
+                assert.strict.equal(seen.b, 2)
+            })
+        }
 
         it(`should read each user accessor of interp2Grid once even when forwarding to funKriging`, async function() {
             let counts = { custom: 0, nlags: 0, keyZ: 0 }
